@@ -27,5 +27,6 @@ En una spec inferida, `[x]` significa "un test existente cubre este criterio" y 
 | [016](016-faqs/spec.md) | Preguntas frecuentes | Contenido y sitio público | inferred | alta |
 | [017](017-sitio-publico/spec.md) | Sitio público | Contenido y sitio público | inferred | alta |
 | [018](018-base-tests-autenticacion/spec.md) | Base de tests, integración continua y autenticación | Calidad | released | — |
+| [019](019-consultorio-iot-acceso/spec.md) | Maqueta del consultorio: acceso con QR, sala y turno | Maqueta IoT | approved | — |
 
 Las pantallas de cada feature están en el inventario de vistas de [docs/design/system.md](../design/system.md).
