@@ -11,6 +11,7 @@
     <!-- Sin respaldo en la nube: la sesión (JWT) no sale del dispositivo (TM13).
          HTTP en claro prohibido aquí; solo el build debug lo permite (src/debug). -->
     <application
+        android:name=".ConsultorioApp"
         android:allowBackup="false"
         android:usesCleartextTraffic="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
