@@ -578,3 +578,43 @@ ion-icon.peligro {
 .barra-boton {
   color: var(--color-on-primary);
 }
+
+/* ---- Escáner con cámara propia: la cámara queda detrás del WebView ---- */
+body.barcode-scanner-active {
+  visibility: hidden;
+  --background: transparent;
+  --ion-background-color: transparent;
+  background: transparent;
+}
+
+body.barcode-scanner-active ion-content {
+  --background: transparent;
+}
+
+.barcode-scanner-modal {
+  visibility: visible;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-grande);
+  padding: var(--margen-pantalla);
+}
+
+.marco-escaner {
+  width: var(--marco-escaner);
+  aspect-ratio: 1;
+  border: var(--espacio-chico) solid var(--primary-700);
+  border-radius: var(--radio);
+}
+
+.ayuda-escaner {
+  margin: 0;
+  padding: var(--espacio-chico) var(--espacio);
+  border-radius: var(--radio);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-weight: 600;
+}

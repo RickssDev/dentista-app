@@ -1,25 +1,24 @@
-// Escáner del QR de la cita (CA3, CA21). Un código leído produce UNA validación; todo lo leído se
-// envía a la API, aunque no tenga el formato (el aviso previo solo informa). "Pegar código" aparece
-// en el navegador y, en Android, si falta el permiso o el módulo de Google (decisión del usuario).
+// Escáner del QR de la cita (CA3, CA21) con vista de cámara propia: la cámara queda detrás de la
+// app y encima va nuestro marco con la ayuda y "Cancelar" (design.md). Un código leído produce UNA
+// validación; todo lo leído se envía a la API (el aviso previo solo informa). "Pegar código" aparece
+// en el navegador y, en el celular, si se niega el permiso de cámara.
 import { IonButton, IonIcon, IonSpinner } from '@ionic/react'
 import { qrCodeOutline } from 'ionicons/icons'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Aviso } from '../componentes/Estados'
 import { escanerNativo, PROBLEMAS } from '../datos/escaner'
 import { pareceDeCita } from '../util/qr'
 
-const AVISO_PROBLEMA = {
-  [PROBLEMAS.SIN_PERMISO]: 'Para leer el código QR de la cita, permite el uso de la cámara.',
-  [PROBLEMAS.SIN_MODULO]: 'Se está instalando el lector de códigos de Google. Intenta en un momento o pega el código.',
-}
-
 export default function Escaner({ repo, escaner = escanerNativo, renderResultado }) {
-  const [fase, setFase] = useState({ tipo: 'listo' }) // listo · validando · resultado · error
+  const [fase, setFase] = useState({ tipo: 'listo' }) // listo · camara · validando · resultado · error
   const [problema, setProblema] = useState(null)
   const [pegado, setPegado] = useState('')
   const enCurso = useRef(false)
   const ultimoTexto = useRef(null)
   const nativo = escaner.hayLectorNativo()
+
+  // Al salir de la página, la cámara siempre se apaga
+  useEffect(() => () => { escaner.detenerCamara() }, [escaner])
 
   async function validar(texto) {
     if (enCurso.current) return // una lectura = una validación
@@ -30,12 +29,17 @@ export default function Escaner({ repo, escaner = escanerNativo, renderResultado
     setFase(r.ok ? { tipo: 'resultado', resultado: r.valor } : { tipo: 'error', mensaje: r.mensaje })
   }
 
-  async function abrirLector() {
-    if (enCurso.current) return
+  async function abrirCamara() {
+    if (enCurso.current || fase.tipo === 'camara') return
     setProblema(null)
-    const r = await escaner.escanear()
-    if (r.ok) validar(r.texto)
-    else if (r.problema !== PROBLEMAS.CANCELADO) setProblema(r.problema)
+    const r = await escaner.iniciarCamara(validar)
+    if (r.ok) setFase((f) => (f.tipo === 'listo' ? { tipo: 'camara' } : f))
+    else setProblema(r.problema)
+  }
+
+  async function cancelarCamara() {
+    await escaner.detenerCamara()
+    setFase({ tipo: 'listo' })
   }
 
   function escanearOtro() {
@@ -54,7 +58,17 @@ export default function Escaner({ repo, escaner = escanerNativo, renderResultado
     return renderResultado({ fase, alEscanearOtro: escanearOtro, alReintentar: reintentar })
   }
 
-  const mostrarPegar = !nativo || problema === PROBLEMAS.SIN_PERMISO || problema === PROBLEMAS.SIN_MODULO || problema === PROBLEMAS.NO_SOPORTADO
+  if (fase.tipo === 'camara') {
+    return (
+      <div className="barcode-scanner-modal" role="dialog" aria-label="Escaneando el código QR">
+        <div className="marco-escaner" aria-hidden="true" />
+        <p className="ayuda-escaner">Apunta al código QR de la cita</p>
+        <IonButton fill="solid" onClick={cancelarCamara}>Cancelar</IonButton>
+      </div>
+    )
+  }
+
+  const mostrarPegar = !nativo || problema === PROBLEMAS.SIN_PERMISO || problema === PROBLEMAS.NO_SOPORTADO
   return (
     <div className="pagina">
       {fase.tipo === 'validando' ? (
@@ -67,16 +81,18 @@ export default function Escaner({ repo, escaner = escanerNativo, renderResultado
         <>
           {nativo && (
             <>
-              <IonButton expand="block" size="large" onClick={abrirLector}>
+              <IonButton expand="block" size="large" onClick={abrirCamara}>
                 <IonIcon icon={qrCodeOutline} slot="start" aria-hidden="true" />
                 Escanear QR
               </IonButton>
-              <p className="texto-secundario">Apunta al código del paciente</p>
+              <p className="texto-secundario">Se abre la cámara: apunta al código QR de la cita.</p>
             </>
           )}
-          {AVISO_PROBLEMA[problema] && <Aviso texto={AVISO_PROBLEMA[problema]} />}
           {problema === PROBLEMAS.SIN_PERMISO && (
-            <IonButton fill="outline" expand="block" onClick={escaner.abrirAjustes}>Abrir ajustes</IonButton>
+            <>
+              <Aviso texto="Para leer el código QR de la cita, permite el uso de la cámara." />
+              <IonButton fill="outline" expand="block" onClick={escaner.abrirAjustes}>Abrir ajustes</IonButton>
+            </>
           )}
           {mostrarPegar && (
             <form className="campo" onSubmit={(e) => { e.preventDefault(); if (pegado) validar(pegado) }}>

@@ -267,7 +267,7 @@ No aplica: la spec no crea ni cambia rutas públicas; el modal del QR vive en un
   web usa 7): la app es un paquete aparte y no comparte dependencias con `frontend/`.
 - **Peticiones nativas con `CapacitorHttp`** en Android: evita CORS y contenido mixto del WebView
   (origen `https://localhost`) contra la API en HTTP local.
-- **QR con `@capacitor-mlkit/barcode-scanning`** (`scan()` con la interfaz de ML Kit) en Android;
+- **QR con `@capacitor-mlkit/barcode-scanning`** con **vista de cámara propia** (`startScan()`: la cámara detrás del WebView y la interfaz de la app encima; ML Kit empaquetado, sin el módulo de Google Play; permiso CAMERA, decisión del usuario 2026-11-10) en Android e iOS;
   si falta el permiso o el módulo de Google, y en el navegador, campo "pegar código" (decisión del usuario, 2026-11-10).
 - **Pruebas por texto, no por rol**: en jsdom los componentes de Ionic no exponen roles ni nombres
   accesibles (prueba de concepto del 2026-11-10); la accesibilidad se comprueba a mano.

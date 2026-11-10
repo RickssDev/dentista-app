@@ -63,5 +63,6 @@ Copia desechable fuera del repo con todas las dependencias anteriores:
 - Se retira `maqueta-iot/android/` (Kotlin); queda en el historial de git.
 - Dos versiones de `react-router` en el monorepo (6 en la app, 7 en la web), en paquetes separados.
 - Las pantallas pueden probarse en el navegador (`npm run dev`) además del emulador.
-- `@capacitor-mlkit/barcode-scanning` con `scan()` necesita el módulo de Google Play services en el
-  dispositivo o emulador; sin él se usa "pegar código".
+- `@capacitor-mlkit/barcode-scanning` se usa con `startScan()` (vista de cámara propia, ML Kit
+  empaquetado; decisión del usuario 2026-11-10): necesita el permiso CAMERA y no el módulo de Google
+  Play. Sin permiso se usa "pegar código".
