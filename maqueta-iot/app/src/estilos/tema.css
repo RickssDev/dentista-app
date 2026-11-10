@@ -148,3 +148,69 @@ ion-chip.seleccionado {
   color: var(--color-text-muted);
   font-size: var(--texto-chico);
 }
+
+/* ---- Login ---- */
+.login-cabecera {
+  display: flex;
+  justify-content: center;
+  padding: var(--espacio-grande);
+  padding-top: calc(var(--espacio-grande) + env(safe-area-inset-top));
+  background: var(--primary-700);
+}
+
+.login-cabecera img {
+  width: 70%;
+}
+
+.login-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio);
+  padding: var(--margen-pantalla);
+}
+
+.texto-secundario {
+  color: var(--color-text-muted);
+  font-size: var(--texto-chico);
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-chico);
+  font-size: var(--texto-chico);
+}
+
+.campo input {
+  flex: 1;
+  min-height: var(--toque-minimo);
+  padding: 0 var(--espacio);
+  border: var(--borde) solid var(--color-text-muted);
+  border-radius: var(--radio);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--texto-cuerpo);
+}
+
+.campo-con-boton {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-chico);
+}
+
+.boton-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--toque-minimo);
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--espacio-grande);
+}
+
+.mensaje-error {
+  min-height: var(--texto-cuerpo);
+  color: var(--color-danger);
+}
