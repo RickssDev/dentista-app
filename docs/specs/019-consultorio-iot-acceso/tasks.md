@@ -1,7 +1,7 @@
 ---
 spec: 019-consultorio-iot-acceso
 plan: plan.md
-status: draft
+status: approved
 impl_base: 845637d
 ---
 

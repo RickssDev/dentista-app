@@ -1,6 +1,6 @@
 ---
 spec: 019-consultorio-iot-acceso
-status: draft         # draft | approved (solo el usuario aprueba)
+status: approved         # draft | approved (solo el usuario aprueba)
 exploration: none        # sin ciclo de candidatos por decisión del usuario (ver Decisiones)
 threshold: 80
 floor: 3

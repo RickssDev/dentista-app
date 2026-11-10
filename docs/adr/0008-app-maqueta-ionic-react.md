@@ -1,6 +1,6 @@
 ---
 id: 0008
-status: proposed
+status: accepted
 date: 2026-11-10
 supersedes: "0007 (solo la sección App Android)"
 ---
@@ -48,8 +48,9 @@ Copia desechable fuera del repo con todas las dependencias anteriores:
 - En jsdom, los componentes de Ionic **no** exponen roles ni nombres accesibles
   (`getByRole('button', { name })` falla) pero sí se encuentran por texto y responden al clic.
   Las pruebas de pantallas consultan por texto; la accesibilidad se comprueba a mano.
-- `npx cap add android` + `cap sync` con el plugin de ML Kit y `assembleDebug`: ver resultado en
-  la nota de cierre de este ADR.
+- `npx cap add android` + `cap sync` con el plugin de ML Kit y `gradlew assembleDebug`:
+  `BUILD SUCCESSFUL` (Capacitor 8 genera `compileSdk 36`, `minSdk 24`). Requiere `local.properties`
+  con `sdk.dir` (Android Studio lo crea al abrir el proyecto; no se sube a git).
 
 ## Alternativas consideradas
 - Mantener Kotlin + Compose — ya construido, pero otra tecnología distinta de la web; descartado
