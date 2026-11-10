@@ -8,14 +8,15 @@ android/local.properties
 # Compilación y entornos
 firmware/.pio/
 firmware/.vscode/
-android/.gradle/
-android/.kotlin/
-android/build/
-android/app/build/
-android/captures/
-android/.idea/
-android/*.iml
-android/app/release/
+# App Ionic (maqueta-iot/app)
+app/node_modules/
+app/dist/
+app/android/local.properties
+app/android/.gradle/
+app/android/build/
+app/android/app/build/
+app/android/.idea/
+app/android/capacitor-cordova-android-plugins/build/
 **/*.keystore
 **/*.jks
 simulador/node_modules/

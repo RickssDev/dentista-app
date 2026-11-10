@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Consultorio Dentissa</string>
+    <string name="title_activity_main">Consultorio Dentissa</string>
+    <string name="package_name">mx.dentissa.consultorio</string>
+    <string name="custom_url_scheme">mx.dentissa.consultorio</string>
+</resources>

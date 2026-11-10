@@ -1,0 +1,11 @@
+{
+  "appId": "mx.dentissa.consultorio",
+  "appName": "Consultorio Dentissa",
+  "webDir": "dist",
+  "loggingBehavior": "debug",
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
+}
