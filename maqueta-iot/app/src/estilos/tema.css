@@ -386,3 +386,37 @@ ion-icon.exito {
 ion-icon.peligro {
   color: var(--color-danger);
 }
+
+/* ---- Resultado del escaneo ---- */
+.tarjeta-resultado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-chico);
+  padding: var(--espacio-grande);
+  border: var(--espacio-chico) solid var(--color-border);
+  border-radius: var(--radio);
+  text-align: center;
+}
+
+.tarjeta-resultado.aprobado {
+  border-color: var(--color-success);
+}
+
+.tarjeta-resultado.rechazado,
+.tarjeta-resultado.error {
+  border-color: var(--color-danger);
+}
+
+.tarjeta-resultado-icono {
+  font-size: var(--alto-tarjeta);
+}
+
+.tarjeta-resultado.aprobado .tarjeta-resultado-icono {
+  color: var(--color-success);
+}
+
+.tarjeta-resultado.rechazado .tarjeta-resultado-icono,
+.tarjeta-resultado.error .tarjeta-resultado-icono {
+  color: var(--color-danger);
+}
