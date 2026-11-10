@@ -36,8 +36,8 @@ por este ADR; sus secciones Web y Firmware siguen vigentes.
 | @capacitor/cli (desarrollo) | 8.6.0 | 2026-10-28 | MIT | github.com/ionic-team/capacitor | no |
 | @capacitor/preferences | 8.0.1 | 2026-02-12 | MIT | github.com/ionic-team/capacitor-plugins | no |
 | @capacitor-mlkit/barcode-scanning | 8.2.2 | 2026-10-31 | Apache-2.0 (usa ML Kit de Google, términos propios) | github.com/capawesome-team/capacitor-mlkit | no |
-| react, react-dom | 19.2.0 | — | MIT | github.com/facebook/react | no (misma versión que `frontend/`) |
-| vite, @vitejs/plugin-react, vitest, jsdom, @testing-library/react, @testing-library/dom (desarrollo) | las de `frontend/` | ADR 0004 | MIT | — | `esbuild` (transitiva de vite) tiene `postinstall`; funciona con su binario opcional por plataforma |
+| react, react-dom | 19.2.4 | — | MIT | github.com/facebook/react | no (la versión instalada en `frontend/`) |
+| vite 7.3.7, @vitejs/plugin-react 5.2.0, vitest 5.0.5, jsdom 30.1.3, @testing-library/react 16.3.3, @testing-library/dom 10.4.2 (desarrollo) | las instaladas en `frontend/` | ADR 0004 | MIT | — | `esbuild` (transitiva de vite) tiene `postinstall`; funciona con su binario opcional por plataforma |
 
 `@ionic/react-router` 9 exige `react-router` ≥ 6.4 y < 7: por eso la app usa la 6.30.6 y no la 7
 de la web. Al ser paquetes separados, no hay conflicto.

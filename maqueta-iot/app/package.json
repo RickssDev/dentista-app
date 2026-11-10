@@ -1,0 +1,35 @@
+{
+  "name": "maqueta-consultorio-app",
+  "private": true,
+  "version": "0.1.0",
+  "description": "App del personal de la maqueta IoT del consultorio (Ionic + React + Capacitor). Spec 019.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 8100",
+    "build": "vite build",
+    "preview": "vite preview --port 8100",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@capacitor-mlkit/barcode-scanning": "8.2.2",
+    "@capacitor/android": "8.6.0",
+    "@capacitor/core": "8.6.0",
+    "@capacitor/preferences": "8.0.1",
+    "@ionic/react": "9.0.10",
+    "@ionic/react-router": "9.0.10",
+    "ionicons": "8.1.0",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "react-router": "6.30.6",
+    "react-router-dom": "6.30.6"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.0",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@vitejs/plugin-react": "5.2.0",
+    "jsdom": "30.1.3",
+    "vite": "7.3.7",
+    "vitest": "5.0.5"
+  }
+}
