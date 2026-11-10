@@ -473,3 +473,44 @@ ion-icon.peligro {
   border-radius: var(--radio);
   background: var(--color-surface);
 }
+
+/* ---- Consultorio ---- */
+.tarjeta-consulta {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio);
+  padding: var(--margen-pantalla);
+  border: var(--borde) solid var(--color-border);
+  border-radius: var(--radio);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.tarjeta-consulta.ocupado {
+  background: var(--primary-100);
+}
+
+.tarjeta-consulta div {
+  display: flex;
+  flex-direction: column;
+}
+
+.tarjeta-consulta ion-icon {
+  font-size: var(--espacio-grande);
+}
+
+.confirmacion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-chico);
+  padding: var(--margen-pantalla);
+  border: var(--borde) solid var(--color-text-muted);
+  border-radius: var(--radio);
+  background: var(--color-surface);
+}
+
+.confirmacion-botones {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--espacio-chico);
+}
