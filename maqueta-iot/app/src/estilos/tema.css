@@ -514,3 +514,52 @@ ion-icon.peligro {
   justify-content: flex-end;
   gap: var(--espacio-chico);
 }
+
+/* ---- Registros ---- */
+.pestanas {
+  display: flex;
+  gap: var(--espacio-chico);
+  overflow-x: auto;
+  border-bottom: var(--borde) solid var(--color-border);
+}
+
+.pestana {
+  padding: 0 var(--espacio);
+  border: 0;
+  border-bottom: var(--espacio-chico) solid transparent;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+}
+
+.pestana.activa {
+  border-bottom-color: var(--primary-700);
+  font-weight: 700;
+}
+
+.selector-dia {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-chico);
+  text-transform: capitalize;
+}
+
+.lista-registros {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista-registros li {
+  display: grid;
+  grid-template-columns: var(--toque-minimo) 1fr;
+  gap: var(--espacio-chico);
+}
+
+.lista-registros li .texto-secundario {
+  grid-column: 2;
+}
