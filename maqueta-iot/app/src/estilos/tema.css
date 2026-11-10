@@ -563,3 +563,18 @@ ion-icon.peligro {
 .lista-registros li .texto-secundario {
   grid-column: 2;
 }
+
+/* ---- Barra superior ---- */
+.barra-titulo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-chico);
+}
+
+.barra-titulo img {
+  height: var(--espacio-grande);
+}
+
+.barra-boton {
+  color: var(--color-on-primary);
+}
