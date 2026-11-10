@@ -41,7 +41,8 @@ Compose BOM, JUnit, Espresso) no se listan.
 | com.squareup.okhttp3:mockwebserver3 (solo tests; añadida tras /analyze A13) | 5.5.1 | 2026-10-22 | Apache-2.0 | Maven Central | servidor HTTP simulado en tests de repositorios |
 
 Comprobado con una prueba de concepto el 2026-11-10: copia desechable del proyecto con todas
-estas dependencias, `assembleDebug` y un test JVM de deserialización en verde (`BUILD SUCCESSFUL`).
+estas dependencias salvo `mockwebserver3` (añadida después y comprobada al compilar el proyecto real en
+la tarea T003 de la spec 019, `testDebugUnitTest` en verde), `assembleDebug` y un test JVM de deserialización en verde (`BUILD SUCCESSFUL`).
 Fuente tipográfica: Plus Jakarta Sans (OFL-1.1) como recurso de la app, no como dependencia.
 
 ### Firmware (`maqueta-iot/firmware/`, PlatformIO)
