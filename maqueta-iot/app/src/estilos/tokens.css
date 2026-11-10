@@ -1,0 +1,45 @@
+/*
+ * Tokens de la app de la maqueta (spec 019). Fuente única de valores visuales de la app (P20).
+ * Los colores son los de docs/design/system.md (tokens.test.js lo comprueba); las medidas son las
+ * de docs/specs/019-consultorio-iot-acceso/design.md. Ningún otro archivo de la app lleva literales.
+ */
+:root {
+  /* Color (system.md) */
+  --color-bg: #ffffff;
+  --color-surface: #fff7f8;
+  --color-text: #0f172a;
+  --color-text-muted: #64748b;
+  --color-primary: #d75078;
+  --color-on-primary: #ffffff;
+  --color-border: #e2e8f0;
+  --color-focus: #c7446a;
+  --color-danger: #e11d48;
+  --color-success: #047857;
+  --primary-700: #b63d62;
+  --primary-50: #fff4f6;
+  --primary-100: #fce1e7;
+
+  /* Canales RGB que pide Ionic (mismos colores que arriba) */
+  --color-bg-rgb: 255, 255, 255;
+  --color-text-rgb: 15, 23, 42;
+  --primary-700-rgb: 182, 61, 98;
+  --color-on-primary-rgb: 255, 255, 255;
+  --color-danger-rgb: 225, 29, 72;
+  --color-success-rgb: 4, 120, 87;
+
+  /* Tipografía (system.md: --font-sans) */
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --texto-cuerpo: 16px;
+  --texto-chico: 14px;
+
+  /* Medidas de la app (design.md) */
+  --toque-minimo: 48px;
+  --margen-pantalla: 16px;
+  --espacio-chico: 8px;
+  --espacio: 12px;
+  --espacio-grande: 24px;
+  --alto-tarjeta: 72px;
+  --icono-estado: 40px;
+  --radio: 16px;
+  --borde: 1px;
+}

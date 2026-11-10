@@ -1,0 +1,86 @@
+/*
+ * Conexión de los tokens con Ionic (design-spec/spec-mode §9). Solo usa variables de tokens.css.
+ * Tema claro fijo, sin modo oscuro (system.md).
+ */
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('/fuentes/plus-jakarta-sans.ttf') format('truetype');
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  --ion-font-family: var(--font-sans);
+  --ion-background-color: var(--color-bg);
+  --ion-background-color-rgb: var(--color-bg-rgb);
+  --ion-text-color: var(--color-text);
+  --ion-text-color-rgb: var(--color-text-rgb);
+
+  /* Botón principal en --primary-700: texto blanco a 5.48:1 (evita DS4) */
+  --ion-color-primary: var(--primary-700);
+  --ion-color-primary-rgb: var(--primary-700-rgb);
+  --ion-color-primary-contrast: var(--color-on-primary);
+  --ion-color-primary-contrast-rgb: var(--color-on-primary-rgb);
+  --ion-color-primary-shade: var(--primary-700);
+  --ion-color-primary-tint: var(--color-primary);
+
+  --ion-color-danger: var(--color-danger);
+  --ion-color-danger-rgb: var(--color-danger-rgb);
+  --ion-color-danger-contrast: var(--color-on-primary);
+  --ion-color-danger-shade: var(--color-danger);
+  --ion-color-danger-tint: var(--color-danger);
+
+  --ion-color-success: var(--color-success);
+  --ion-color-success-rgb: var(--color-success-rgb);
+  --ion-color-success-contrast: var(--color-on-primary);
+  --ion-color-success-shade: var(--color-success);
+  --ion-color-success-tint: var(--color-success);
+
+  --ion-toolbar-background: var(--primary-700);
+  --ion-toolbar-color: var(--color-on-primary);
+  --ion-item-background: var(--color-bg);
+  --ion-card-background: var(--color-bg);
+  --ion-border-color: var(--color-border);
+  --ion-placeholder-color: var(--color-text-muted);
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--texto-cuerpo);
+}
+
+/* Toque mínimo de 48 px en todo control táctil (P16, reglas.test.js) */
+ion-button,
+ion-item[button],
+ion-menu-button,
+ion-back-button,
+ion-chip,
+ion-segment-button,
+ion-fab-button,
+ion-select,
+ion-input,
+a,
+button {
+  min-height: var(--toque-minimo);
+}
+
+ion-chip {
+  --background: var(--color-bg);
+  --color: var(--color-text);
+  border: var(--borde) solid var(--color-text-muted);
+}
+
+ion-chip.seleccionado {
+  --background: var(--primary-100);
+  --color: var(--color-text);
+}
+
+/* Foco visible con --color-focus (≥ 3:1) */
+:focus-visible {
+  outline: var(--borde) solid var(--color-focus);
+  outline-offset: var(--borde);
+}
