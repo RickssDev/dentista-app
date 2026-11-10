@@ -78,6 +78,9 @@ pasa su propio test. Las tareas solo de test son T005, T045, T046, T058 y T059.
   - nota: 4 tests en verde; también da formato a horas e instantes ISO.
 - [x] T016 Escribir todos los textos de la app y el mapeo motivo → texto e icono con su test — `res/values/strings.xml`, `main/ui/escaner/MotivoMensaje.kt`, `test/ui/escaner/MotivoMensajeTest.kt` — hecho cuando: los 7 motivos tienen texto e icono distintos (`when` exhaustivo) — cubre: CA5 — depende: T008
   - nota: 4 tests en verde; `strings.xml` reúne los textos de todas las pantallas de la fase 2 (sin valores de constantes).
+- [x] T068 Crear los componentes comunes de las pantallas (cargando, error con reintento, vacío, aviso y tarjeta de acción) — `main/ui/comun/Estados.kt`, `main/ui/comun/TarjetaAccion.kt` — hecho cuando: compila y `TamanoTactilTest` pasa sobre ellos (botones y tarjetas con `Dimens.toqueMinimo`); el error usa la región de aviso para lectores de pantalla — depende: T016, T029
+  - nota: añadida durante /implement: evitar repetir los estados en 10 pantallas; aprobada por el usuario el 2026-11-10
+  - nota: `TamanoTactilTest` en verde sobre `ui/comun`; errores y avisos con región viva para TalkBack.
 - [ ] T017 Construir la pantalla de login con su ViewModel y test — `main/ui/login/LoginScreen.kt`, `main/ui/login/LoginViewModel.kt`, `test/ui/login/LoginViewModelTest.kt` — hecho cuando: el test cubre enviando, error de `message`, Paciente rechazado sin guardar sesión — cubre: CA22 — depende: T013, T016
 - [ ] T018 Construir el menú lateral por rol con su test — `main/ui/menu/MenuLateral.kt`, `main/ui/menu/OpcionesMenu.kt`, `test/ui/menu/MenuPorRolTest.kt` — hecho cuando: Administrador ve 7 opciones y Asistente 6 (sin Registros); opciones ≥ 48 dp — cubre: CA22 — depende: T029, T016
 - [ ] T019 Construir Inicio con resumen del día y su test — `main/ui/inicio/InicioScreen.kt`, `main/ui/inicio/InicioViewModel.kt`, `test/ui/inicio/InicioViewModelTest.kt` — hecho cuando: el test comprueba saludo por rol y conteos del día con el repositorio falso — cubre: CA25 — depende: T013, T016
@@ -227,7 +230,7 @@ pasa su propio test. Las tareas solo de test son T005, T045, T046, T058 y T059.
 | `frontend/src/components/ModalQrCita.jsx` | T051 |
 | `frontend/src/pages/paciente/CitasPaciente.jsx` | T052 |
 | `frontend/package.json` | T050 |
-| `maqueta-iot/android/` | T002–T029, T053–T055, T058 |
+| `maqueta-iot/android/` | T002–T029, T053–T055, T058, T068 |
 | `maqueta-iot/simulador/` | T048 |
 | `maqueta-iot/firmware/` | T060–T067 |
 | `docs/design/system.md` | T001 |
