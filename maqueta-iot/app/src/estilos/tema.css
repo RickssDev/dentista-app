@@ -292,3 +292,51 @@ ion-chip.seleccionado {
   flex-direction: column;
   gap: var(--espacio);
 }
+
+/* ---- Citas de hoy ---- */
+.filtros {
+  display: flex;
+  gap: var(--espacio-chico);
+  overflow-x: auto;
+}
+
+.lista-citas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-chico);
+  margin: 0;
+  padding: 0 0 var(--alto-tarjeta);
+  list-style: none;
+}
+
+.fila-cita {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio);
+  width: 100%;
+  padding: var(--espacio);
+  border: var(--borde) solid var(--color-border);
+  border-radius: var(--radio);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+}
+
+.fila-cita-hora {
+  min-width: var(--alto-tarjeta);
+  font-weight: 700;
+}
+
+.fila-cita-paciente {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.fila-cita-etapa {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-chico);
+  font-size: var(--texto-chico);
+}
