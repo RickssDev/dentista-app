@@ -249,3 +249,46 @@ ion-chip.seleccionado {
 .menu-pie {
   border-top: var(--borde) solid var(--color-border);
 }
+
+/* ---- Páginas ---- */
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio);
+  padding: var(--margen-pantalla);
+}
+
+.pagina h1,
+.pagina h2,
+.pagina p {
+  margin: 0;
+}
+
+.cifras {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espacio-chico);
+}
+
+.cifra {
+  display: flex;
+  flex-direction: column;
+  padding: var(--espacio);
+  border: var(--borde) solid var(--color-border);
+  border-radius: var(--radio);
+}
+
+.cifra strong {
+  font-size: var(--espacio-grande);
+}
+
+.cifra span {
+  color: var(--color-text-muted);
+  font-size: var(--texto-chico);
+}
+
+.lista-tarjetas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio);
+}
