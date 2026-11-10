@@ -2,8 +2,17 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Red local con la API de Dentissa (spec 019) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Leer el código QR de la cita; se pide al abrir el escáner -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+
+    <!-- Sin respaldo en la nube: la sesión (JWT) no sale del dispositivo (TM13).
+         HTTP en claro prohibido aquí; solo el build debug lo permite (src/debug). -->
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
+        android:usesCleartextTraffic="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
