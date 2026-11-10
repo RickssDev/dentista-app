@@ -20,14 +20,21 @@ export async function escanear() {
   const { supported } = await BarcodeScanner.isSupported()
   if (!supported) return { ok: false, problema: PROBLEMAS.NO_SOPORTADO }
 
-  let { camera } = await BarcodeScanner.checkPermissions()
-  if (camera !== 'granted' && camera !== 'limited') ({ camera } = await BarcodeScanner.requestPermissions())
-  if (camera !== 'granted' && camera !== 'limited') return { ok: false, problema: PROBLEMAS.SIN_PERMISO }
+  // En Android, `scan()` usa el lector de Google, que abre su propia cámara y NO necesita el permiso
+  // CAMERA de la app (no está declarado en el manifiesto). En iOS el plugin sí lo necesita.
+  if (Capacitor.getPlatform() === 'ios') {
+    let { camera } = await BarcodeScanner.checkPermissions()
+    if (camera !== 'granted' && camera !== 'limited') ({ camera } = await BarcodeScanner.requestPermissions())
+    if (camera !== 'granted' && camera !== 'limited') return { ok: false, problema: PROBLEMAS.SIN_PERMISO }
+  }
 
-  const { available } = await BarcodeScanner.isGoogleBarcodeScannerModuleAvailable()
-  if (!available) {
-    BarcodeScanner.installGoogleBarcodeScannerModule().catch(() => {})
-    return { ok: false, problema: PROBLEMAS.SIN_MODULO }
+  // El módulo de Google Play solo existe en Android; la primera vez se descarga en segundo plano
+  if (Capacitor.getPlatform() === 'android') {
+    const { available } = await BarcodeScanner.isGoogleBarcodeScannerModuleAvailable()
+    if (!available) {
+      BarcodeScanner.installGoogleBarcodeScannerModule().catch(() => {})
+      return { ok: false, problema: PROBLEMAS.SIN_MODULO }
+    }
   }
 
   try {
