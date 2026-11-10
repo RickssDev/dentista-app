@@ -53,7 +53,8 @@ pasa su propio test. Las tareas solo de test son T005, T045, T046, T058 y T059.
 ## Implementación
 
 ### Fase 2 · App Android con datos falsos (menús y pantallas navegables)
-- [ ] T006 Crear los colores de la app desde los tokens con sus pruebas — `main/ui/theme/Color.kt`, `test/ui/theme/ColoresSistemaTest.kt`, `test/ui/theme/ColoresContrasteTest.kt` — hecho cuando: los valores coinciden con la tabla de `docs/design/system.md` y todos los pares de `design.md` dan ≥ 4.5:1 (y el par prohibido se detecta) — cubre: CA11 — depende: T001, T003
+- [x] T006 Crear los colores de la app desde los tokens con sus pruebas — `main/ui/theme/Color.kt`, `test/ui/theme/ColoresSistemaTest.kt`, `test/ui/theme/ColoresContrasteTest.kt` — hecho cuando: los valores coinciden con la tabla de `docs/design/system.md` y todos los pares de `design.md` dan ≥ 4.5:1 (y el par prohibido se detecta) — cubre: CA11 — depende: T001, T003
+  - nota: 6 tests en verde; comprobado rompiendo `--color-bg` y añadiendo el par prohibido a los pares de texto (los tres casos fallan) y restaurado. Los colores de la plantilla siguen hasta T007 para que compile `Theme.kt`.
 - [ ] T007 Configurar tipografía Plus Jakarta Sans y el tema sin color dinámico — `main/ui/theme/Type.kt`, `main/ui/theme/Theme.kt`, `res/font/ (fuentes OFL de Plus Jakarta Sans)` — hecho cuando: compila y las previews usan la fuente — depende: T006
 - [ ] T029 Definir las medidas de la app (toque mínimo 48 dp) y probar que los componentes táctiles las usan — `main/ui/theme/Dimens.kt`, `test/ui/theme/TamanoTactilTest.kt` — hecho cuando: `Dimens.toqueMinimo` ≥ 48 dp y el test (lectura de las fuentes de `ui/`) falla si un botón, opción de menú, tarjeta o celda táctil no usa `heightIn(min = Dimens.toqueMinimo)`; comprobado rompiendo un componente — depende: T007
   - nota: añadida por /analyze A8 (2026-11-10)
