@@ -29,6 +29,8 @@ completo del pizarrón (`maqueta-iot/docs/pizarron.jpg`).
   expediente, que sigue siendo tarea de la doctora.
 - H7 · Como Administrador, quiero consultar los registros históricos de entradas, asientos,
   ventiladores y consultorio para revisar lo que pasó en un día.
+- H8 · Como personal, quiero ver las citas de hoy con la etapa en que va cada paciente y el
+  recorrido de su QR, para saber de un vistazo quién falta, quién espera y quién ya pasó.
 
 ## Criterios de aceptación
 **QR del paciente (H1)**
@@ -86,6 +88,15 @@ completo del pizarrón (`maqueta-iot/docs/pizarron.jpg`).
   separado las entradas (aprobadas y rechazadas, con motivo), los cambios de asientos, los de
   ventiladores y las entradas y salidas del consultorio, con fecha y hora.
 
+**Citas de hoy (H8)**
+- [ ] CA25 · Dado el personal, cuando abre "Citas de hoy", entonces ve las citas del día ordenadas
+  por hora, cada una con su hora, folio, nombre e inicial del apellido y su etapa (Programada, En
+  sala, En consulta, Atendida o Cancelada), y puede filtrarlas por etapa; un día sin citas muestra
+  "No hay citas para hoy".
+- [ ] CA26 · Dada una cita de hoy, cuando el personal la abre, entonces ve su recorrido con hora:
+  cada escaneo de su QR con su resultado y motivo, la entrada al consultorio y la salida; una cita
+  sin movimientos muestra "Sin movimientos todavía".
+
 **Privacidad**
 - [ ] CA18 · Dada cualquier pantalla de la app, cuando muestra a un paciente, entonces solo aparece
   su nombre, la inicial del apellido, el folio y la hora de la cita; nunca motivo, servicio,
@@ -134,7 +145,7 @@ La app del personal debe sentirse como una herramienta de mostrador: una acción
 pantalla, legible de un vistazo y con estados claros aunque se mire de lejos. Pantallas: inicio
 por rol, escaneo y resultado, sala (cuadrícula como el pizarrón: A4–A6 arriba, A1–A3 abajo),
 consultorio, registros y estado de la maqueta. En la web, el portal del paciente gana la vista del
-QR. Sistema: [docs/design/system.md](../../design/system.md).
+QR. Sistema: [docs/design/system.md](../../design/system.md). Acta de diseño: [design.md](design.md).
 
 ## Criterios de diseño
 Modo: operar · umbral 80 · mínimo por punto 3 · presupuesto 5 candidatos (solo la vista web del QR).
@@ -168,6 +179,8 @@ Puertas: las de `design-spec/references/criterios.md` §2. Rúbrica: pesos por d
 | 2026-11-10 | supuesto | P16 se mide en navegador; la app móvil no | La app cumple contraste y tamaño táctil con verificación manual en `/review`; `/design-spec` solo para la vista web del QR | agente |
 | 2026-11-10 | supuesto | Tiempos (ventana 30 min, puerta 5 s, orden vence 60 s, antirrebote 500 ms, sin señal 90 s, refresco ≤ 5 s) | Valores de esta spec; el contrato técnico los copia a su tabla de constantes como única fuente para el código | usuario (prompt del módulo) |
 | 2026-11-10 | supuesto | P14 `X-Request-Id` aún no existe en el sistema | No se implementa en esta spec; las rutas nuevas lo heredarán cuando exista | `docs/observability.md` |
+| 2026-11-10 | brecha | ¿La app necesita una vista de citas y un menú como el del panel web? | Sí: "Citas de hoy" con etapa y recorrido del QR (H8, CA25–CA26) y menú lateral como el del panel, solo con las opciones del módulo | usuario |
+| 2026-11-10 | diseño | ¿Ciclo de candidatos? | Acta sin ciclo: [design.md](design.md) | usuario |
 | 2026-11-10 | supuesto | Asientos sin botón físico (4 o 6) | Los no montados se deshabilitan por configuración y no cuentan en la capacidad | usuario |
 
 ## Notas para /plan
@@ -191,3 +204,4 @@ Puertas: las de `design-spec/references/criterios.md` §2. Rúbrica: pesos por d
 | Fecha | Cambio | Motivo |
 |---|---|---|
 | 2026-11-10 | Aprobada | Revisión del usuario |
+| 2026-11-10 | Añade H8 (Citas de hoy y recorrido del QR, CA25–CA26) | Petición del usuario al aprobar el diseño; aprobada por el usuario el mismo día |
