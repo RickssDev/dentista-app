@@ -1,7 +1,7 @@
 ---
 spec: 019-consultorio-iot-acceso
 plan: plan.md
-status: approved
+status: draft
 impl_base: 845637d
 ---
 
@@ -12,10 +12,9 @@ Formato:
 - T001–T089: trabajo. T090–T099: reservadas.
 - `[P]` = paralelizable con las demás `[P]` de su grupo una vez cumplidas sus dependencias.
 - Lo generado por un comando cuenta como un archivo.
-- Rutas de la app: `main/…` = `maqueta-iot/android/app/src/main/java/mx/dentissa/consultorio/…`;
-  `test/…` = `maqueta-iot/android/app/src/test/java/mx/dentissa/consultorio/…`;
-  `res/…` = `maqueta-iot/android/app/src/main/res/…`.
-- Orden por fases del módulo (`CLAUDE.md`): app con datos falsos → backend → simulador → conexión
+- Rutas de la app Ionic: `app/…` = `maqueta-iot/app/…`. Las rutas `main/…`, `test/…` y `res/…` de las
+  tareas obsoletas eran de la app Kotlin retirada (`maqueta-iot/android/`).
+- Orden por fases del módulo (`CLAUDE.md`): app Ionic con datos falsos → backend → simulador → conexión
   y QR web → firmware. Cada tarea termina con sus suites en verde y un commit.
 
 ## Constitution Check
@@ -24,26 +23,26 @@ Se mantiene el del [plan](plan.md). Revisión del desglose:
 | Principio | Resultado | Cómo lo respeta el desglose |
 |---|---|---|
 | P2 Tests por feature | ✅ | La constitución no exige TDD: cada tarea de implementación incluye su test en la misma tarea y ninguna queda después de la integración |
-| P3 Dependencias con ADR | ✅ | T003 (Android), T050 (web) y T060 (firmware) instalan solo lo del ADR 0007, con versión fija |
+| P3 Dependencias con ADR | ✅ | T069 (app, ADR 0008), T050 (web) y T060 (firmware, ADR 0007) instalan solo lo verificado, con versión fija |
 | P6/P7 Migraciones | ✅ | T030–T032 toman respaldo, solo expand, prueba sobre base vacía; van antes de cualquier código que las use |
 | P8 Autorización | ✅ | T044 monta los middlewares; T045 prueba cada ruta por rol |
-| P10 Secretos | ✅ | T002 comprueba `git check-ignore`; T047 imprime la clave una sola vez; T060 usa plantilla de `secrets.h` |
+| P10 Secretos | ✅ | T069 comprueba `git check-ignore`; T047 imprime la clave una sola vez; T060 usa plantilla de `secrets.h` |
 | P11 Vulnerabilidades | ✅ | T050 corre `npm audit --audit-level=high` tras instalar |
 | P14 Correlación | ✅ | T035 antes de T044 |
 | P15 Logs | ✅ | T046 |
-| P16 Accesibilidad | ✅ | Tests de contraste en T006; Accessibility Scanner en la verificación de T028 y T055 |
-| P20 Solo tokens | ✅ | T001 incorpora la regla al sistema antes de cualquier UI; T006 prueba `Color.kt` contra `system.md`; T051 sin literales |
+| P16 Accesibilidad | ✅ | Contraste en T072; toque mínimo en T077; revisión manual en el navegador y el emulador en T028 y T055 |
+| P20 Solo tokens | ✅ | T001/T089 incorporan la regla al sistema antes de la UI; T072 prueba `tokens.css` contra `system.md`; T077 prohíbe literales; T051 sin literales |
 | P5 Producción | ➖ | Alcance local: T096–T098 no aplican |
 
 ## Preparación
 - [x] T001 Incorporar al sistema la regla de la app móvil y las vistas nuevas del inventario — `docs/design/system.md`, `docs/design/system.html` — hecho cuando: "Reglas de uso" incluye la regla de `design.md` (botón en `--primary-700`, contorno `--color-text-muted`, 48 dp) y el inventario lista las 10 vistas de la app y el modal "Código de acceso", con su fila en "Decisiones"
-- [x] T002 Versionar la base del proyecto Android con `compileSdk 37` — `maqueta-iot/android/ (generado por Android Studio, plantilla Empty Activity)`, `maqueta-iot/android/app/build.gradle.kts` — hecho cuando: `gradlew assembleDebug` termina bien y `git check-ignore` confirma que `local.properties`, `.gradle/` y `build/` quedan fuera
+- [-] T002 Versionar la base del proyecto Android con `compileSdk 37` — `maqueta-iot/android/ (generado por Android Studio, plantilla Empty Activity)`, `maqueta-iot/android/app/build.gradle.kts` — hecho cuando: `gradlew assembleDebug` termina bien y `git check-ignore` confirma que `local.properties`, `.gradle/` y `build/` quedan fuera — obsoleta: la app pasa de Kotlin a Ionic + React (decisión del usuario, 2026-11-10; ADR 0008)
   - nota: los archivos generados por Android Studio quedaron dentro del commit 2dc6edb (estaban preparados con `git add` por el IDE); aquí se versionan `compileSdk 37` y `gradle-daemon-jvm.properties`. `assembleDebug` OK el 2026-11-10; `git check-ignore` confirma `local.properties`, `.gradle/`, `build/`, `app/build/`, `.idea/`.
-- [x] T003 Añadir las dependencias del ADR 0007, el plugin de serialización y los campos `BASE_URL` y `USAR_DATOS_FALSOS` — `maqueta-iot/android/gradle/libs.versions.toml`, `maqueta-iot/android/build.gradle.kts`, `maqueta-iot/android/app/build.gradle.kts` — hecho cuando: `gradlew assembleDebug` termina bien con las versiones exactas del ADR — depende: T002
+- [-] T003 Añadir las dependencias del ADR 0007, el plugin de serialización y los campos `BASE_URL` y `USAR_DATOS_FALSOS` — `maqueta-iot/android/gradle/libs.versions.toml`, `maqueta-iot/android/build.gradle.kts`, `maqueta-iot/android/app/build.gradle.kts` — hecho cuando: `gradlew assembleDebug` termina bien con las versiones exactas del ADR — depende: T002 — obsoleta: la app pasa de Kotlin a Ionic + React (decisión del usuario, 2026-11-10; ADR 0008)
   - nota: A31 — `mockwebserver3` 5.5.1 resuelve y compila (`assembleDebug` y `testDebugUnitTest` OK, 2026-11-10); frase de la prueba de concepto precisada en el ADR 0007. `BASE_URL` sale de `api.url` en `local.properties` (por defecto `10.0.2.2`) y `USAR_DATOS_FALSOS` de `datos.falsos` (por defecto `true` en debug, `false` en release).
-- [x] T004 Declarar permisos y HTTP en claro solo en debug — `maqueta-iot/android/app/src/main/AndroidManifest.xml`, `maqueta-iot/android/app/src/debug/AndroidManifest.xml`, `maqueta-iot/android/app/src/debug/res/xml/network_security_config.xml` — hecho cuando: el build debug alcanza `http://10.0.2.2:3000/health` y el manifiesto principal no permite HTTP en claro — depende: T003
+- [-] T004 Declarar permisos y HTTP en claro solo en debug — `maqueta-iot/android/app/src/main/AndroidManifest.xml`, `maqueta-iot/android/app/src/debug/AndroidManifest.xml`, `maqueta-iot/android/app/src/debug/res/xml/network_security_config.xml` — hecho cuando: el build debug alcanza `http://10.0.2.2:3000/health` y el manifiesto principal no permite HTTP en claro — depende: T003 — obsoleta: la app pasa de Kotlin a Ionic + React (decisión del usuario, 2026-11-10; ADR 0008)
   - nota: manifiestos combinados comprobados (debug: `usesCleartextTraffic="true"` + `network_security_config`; release: `"false"`). Además `allowBackup="false"` para que la sesión no se respalde (TM13). La llamada real a `/health` desde el emulador se comprueba con la API en T055.
-- [x] T005 Probar que el build release no permite HTTP en claro — `test/seguridad/NetworkSecurityTest.kt` — hecho cuando: el test lee el manifiesto principal y falla si aparece `usesCleartextTraffic="true"` o una configuración de red sin `cleartextTrafficPermitted="false"` — depende: T004
+- [-] T005 Probar que el build release no permite HTTP en claro — `test/seguridad/NetworkSecurityTest.kt` — hecho cuando: el test lee el manifiesto principal y falla si aparece `usesCleartextTraffic="true"` o una configuración de red sin `cleartextTrafficPermitted="false"` — depende: T004 — obsoleta: la app pasa de Kotlin a Ionic + React (decisión del usuario, 2026-11-10; ADR 0008)
   - nota: 4 tests en verde; comprobado rompiendo el control (manifiesto principal con `usesCleartextTraffic="true"` → el test falla) y restaurado.
 
 ## Tests (antes de implementar)
@@ -52,59 +51,84 @@ pasa su propio test. Las tareas solo de test son T005, T045, T046, T058 y T059.
 
 ## Implementación
 
-### Fase 2 · App Android con datos falsos (menús y pantallas navegables)
-- [x] T006 Crear los colores de la app desde los tokens con sus pruebas — `main/ui/theme/Color.kt`, `test/ui/theme/ColoresSistemaTest.kt`, `test/ui/theme/ColoresContrasteTest.kt` — hecho cuando: los valores coinciden con la tabla de `docs/design/system.md` y todos los pares de `design.md` dan ≥ 4.5:1 (y el par prohibido se detecta) — cubre: CA11 — depende: T001, T003
+### Fase 2 (retirada) · App Kotlin
+Tareas hechas y obsoletas por el cambio a Ionic; el código queda en el historial de git.
+- [-] T006 Crear los colores de la app desde los tokens con sus pruebas — `main/ui/theme/Color.kt`, `test/ui/theme/ColoresSistemaTest.kt`, `test/ui/theme/ColoresContrasteTest.kt` — hecho cuando: los valores coinciden con la tabla de `docs/design/system.md` y todos los pares de `design.md` dan ≥ 4.5:1 (y el par prohibido se detecta) — cubre: CA11 — depende: T001, T003 — obsoleta: la app pasa de Kotlin a Ionic + React (decisión del usuario, 2026-11-10; ADR 0008)
   - nota: 6 tests en verde; comprobado rompiendo `--color-bg` y añadiendo el par prohibido a los pares de texto (los tres casos fallan) y restaurado. Los colores de la plantilla siguen hasta T007 para que compile `Theme.kt`.
-- [x] T007 Configurar tipografía Plus Jakarta Sans y el tema sin color dinámico — `main/ui/theme/Type.kt`, `main/ui/theme/Theme.kt`, `res/font/ (fuentes OFL de Plus Jakarta Sans)` — hecho cuando: compila y las previews usan la fuente — depende: T006
+- [-] T007 Configurar tipografía Plus Jakarta Sans y el tema sin color dinámico — `main/ui/theme/Type.kt`, `main/ui/theme/Theme.kt`, `res/font/ (fuentes OFL de Plus Jakarta Sans)` — hecho cuando: compila y las previews usan la fuente — depende: T006 — obsoleta: la app pasa de Kotlin a Ionic + React (decisión del usuario, 2026-11-10; ADR 0008)
   - nota: fuente variable `PlusJakartaSans[wght].ttf` (OFL-1.1) de github.com/google/fonts como `res/font/plus_jakarta_sans.ttf`; también se quitaron de `Color.kt` los colores de la plantilla que dejó T006 (cambio trivial). `assembleDebug` y tests OK.
-- [x] T029 Definir las medidas de la app (toque mínimo 48 dp) y probar que los componentes táctiles las usan — `main/ui/theme/Dimens.kt`, `test/ui/theme/TamanoTactilTest.kt` — hecho cuando: `Dimens.toqueMinimo` ≥ 48 dp y el test (lectura de las fuentes de `ui/`) falla si un botón, opción de menú, tarjeta o celda táctil no usa `heightIn(min = Dimens.toqueMinimo)`; comprobado rompiendo un componente — depende: T007
+- [-] T029 Definir las medidas de la app (toque mínimo 48 dp) y probar que los componentes táctiles las usan — `main/ui/theme/Dimens.kt`, `test/ui/theme/TamanoTactilTest.kt` — hecho cuando: `Dimens.toqueMinimo` ≥ 48 dp y el test (lectura de las fuentes de `ui/`) falla si un botón, opción de menú, tarjeta o celda táctil no usa `heightIn(min = Dimens.toqueMinimo)`; comprobado rompiendo un componente — depende: T007 — obsoleta: la app pasa de Kotlin a Ionic + React (decisión del usuario, 2026-11-10; ADR 0008)
   - nota: aún no hay pantallas; la detección se comprueba con el caso de control (un `Button` sin el mínimo da 1 infracción, con él 0). El escaneo real de `ui/` se vuelve efectivo desde T017.
   - nota: añadida por /analyze A8 (2026-11-10)
-- [x] T008 [P] Definir modelos de dominio (Etapa, Motivo, Cita, Asiento, Sala…) y constantes de `API_IOT.md` — `main/data/model/Modelos.kt`, `main/data/Constantes.kt` — hecho cuando: compila; `REFRESCO_APP_MS` existe solo aquí — depende: T003
+- [-] T008 [P] Definir modelos de dominio (Etapa, Motivo, Cita, Asiento, Sala…) y constantes de `API_IOT.md` — `main/data/model/Modelos.kt`, `main/data/Constantes.kt` — hecho cuando: compila; `REFRESCO_APP_MS` existe solo aquí — depende: T003 — obsoleta: la app pasa de Kotlin a Ionic + React (decisión del usuario, 2026-11-10; ADR 0008)
   - nota: compila; `REFRESCO_APP_MS` y `PREFIJO_QR` solo en `data/Constantes.kt`.
-- [x] T009 [P] Escribir `ApiResponse`, `ApiError` y los DTOs del contrato con su test — `main/data/remote/ApiResponse.kt`, `main/data/remote/dto/IotDtos.kt`, `test/data/remote/DtosTest.kt` — hecho cuando: el test deserializa los ejemplos JSON de `API_IOT.md` (y el `user` del login en snake_case) — depende: T003
+- [-] T009 [P] Escribir `ApiResponse`, `ApiError` y los DTOs del contrato con su test — `main/data/remote/ApiResponse.kt`, `main/data/remote/dto/IotDtos.kt`, `test/data/remote/DtosTest.kt` — hecho cuando: el test deserializa los ejemplos JSON de `API_IOT.md` (y el `user` del login en snake_case) — depende: T003 — obsoleta: la app pasa de Kotlin a Ionic + React (decisión del usuario, 2026-11-10; ADR 0008)
   - nota: 11 tests en verde: leen los bloques JSON de `API_IOT.md` (cita, QR, validación, citas de hoy, recorrido, sala, registros, error) y el login en snake_case; un Paciente da usuario nulo.
-- [x] T010 Declarar las interfaces `IotRepository` y `AuthRepository` — `main/data/repo/IotRepository.kt`, `main/data/repo/AuthRepository.kt` — hecho cuando: compila con una función por endpoint del contrato y login/logout — depende: T008
+- [-] T010 Declarar las interfaces `IotRepository` y `AuthRepository` — `main/data/repo/IotRepository.kt`, `main/data/repo/AuthRepository.kt` — hecho cuando: compila con una función por endpoint del contrato y login/logout — depende: T008 — obsoleta: la app pasa de Kotlin a Ionic + React (decisión del usuario, 2026-11-10; ADR 0008)
   - nota: compila; añade `Resultado` (Exito/Fallo con `sesionVencida`) y `Sesion` en los mismos archivos.
-- [x] T011 Implementar `IotRepositoryFalso` con los datos del pizarrón y su test — `main/data/repo/IotRepositoryFalso.kt`, `test/data/repo/IotRepositoryFalsoTest.kt` — hecho cuando: el test comprueba 5 citas (C001–C005), A1 y A3 ocupados, V1 y V3 encendidos, aprobar/rechazar QR, llamar y finalizar en memoria — cubre: CA25 — depende: T010
+- [-] T011 Implementar `IotRepositoryFalso` con los datos del pizarrón y su test — `main/data/repo/IotRepositoryFalso.kt`, `test/data/repo/IotRepositoryFalsoTest.kt` — hecho cuando: el test comprueba 5 citas (C001–C005), A1 y A3 ocupados, V1 y V3 encendidos, aprobar/rechazar QR, llamar y finalizar en memoria — cubre: CA25 — depende: T010 — obsoleta: la app pasa de Kotlin a Ionic + React (decisión del usuario, 2026-11-10; ADR 0008)
   - nota: 7 tests en verde. QR de prueba: `consultorio:v1:demo-c001` … `demo-c005` (C004 cancelada, C001 y C005 ya en sala). Simula sentarse en el primer asiento libre al aprobar y levantarse al llamar.
-- [x] T012 Implementar la sesión en DataStore y `AuthRepositoryFalso` — `main/data/session/SessionStore.kt`, `main/data/repo/AuthRepositoryFalso.kt` — hecho cuando: compila; el falso acepta `admin@demo`/`asistente@demo` y rechaza un Paciente — cubre: CA22 — depende: T010
+- [-] T012 Implementar la sesión en DataStore y `AuthRepositoryFalso` — `main/data/session/SessionStore.kt`, `main/data/repo/AuthRepositoryFalso.kt` — hecho cuando: compila; el falso acepta `admin@demo`/`asistente@demo` y rechaza un Paciente — cubre: CA22 — depende: T010 — obsoleta: la app pasa de Kotlin a Ionic + React (decisión del usuario, 2026-11-10; ADR 0008)
   - nota: compila. Cuentas de prueba con contraseña `demo1234`: `admin@demo`, `asistente@demo` y `paciente@demo` (rechazada). `AlmacenSesion` permite usar la versión en memoria en las pruebas.
-- [x] T013 Crear `AppContainer` y la clase `Application` que eligen repositorio falso o real por `USAR_DATOS_FALSOS` — `main/AppContainer.kt`, `main/ConsultorioApp.kt`, `maqueta-iot/android/app/src/main/AndroidManifest.xml` — hecho cuando: la app arranca con el repositorio falso en debug — depende: T011, T012
+- [-] T013 Crear `AppContainer` y la clase `Application` que eligen repositorio falso o real por `USAR_DATOS_FALSOS` — `main/AppContainer.kt`, `main/ConsultorioApp.kt`, `maqueta-iot/android/app/src/main/AndroidManifest.xml` — hecho cuando: la app arranca con el repositorio falso en debug — depende: T011, T012 — obsoleta: la app pasa de Kotlin a Ionic + React (decisión del usuario, 2026-11-10; ADR 0008)
   - nota: instalada en el emulador (Pixel_6_API_31): arranca con `ConsultorioApp` y el repositorio falso, sin fallos en el log de errores. La rama remota se conecta en T055.
-- [x] T014 [P] Escribir el parser `QrPayload` con su test — `main/util/QrPayload.kt`, `test/util/QrPayloadTest.kt` — hecho cuando: acepta solo `consultorio:v1:<token>` (rechaza prefijo, versión, vacío y espacios); se usa para mostrar un aviso inmediato, nunca para evitar el envío a la API — cubre: CA21 — depende: T003
+- [-] T014 [P] Escribir el parser `QrPayload` con su test — `main/util/QrPayload.kt`, `test/util/QrPayloadTest.kt` — hecho cuando: acepta solo `consultorio:v1:<token>` (rechaza prefijo, versión, vacío y espacios); se usa para mostrar un aviso inmediato, nunca para evitar el envío a la API — cubre: CA21 — depende: T003 — obsoleta: la app pasa de Kotlin a Ionic + React (decisión del usuario, 2026-11-10; ADR 0008)
   - nota: A28 — el parser solo da un aviso inmediato; la app siempre envía lo leído a la API (documentado en `QrPayload`). Token base64url de 1 a 64 caracteres. 5 tests en verde.
-- [x] T015 [P] Escribir el formato del paciente (nombre + inicial) con su test — `main/util/Formato.kt`, `test/util/FormatoPacienteTest.kt` — hecho cuando: "Juan Pérez" → "Juan P." y nunca se muestra el apellido completo — cubre: CA18 — depende: T003
+- [-] T015 [P] Escribir el formato del paciente (nombre + inicial) con su test — `main/util/Formato.kt`, `test/util/FormatoPacienteTest.kt` — hecho cuando: "Juan Pérez" → "Juan P." y nunca se muestra el apellido completo — cubre: CA18 — depende: T003 — obsoleta: la app pasa de Kotlin a Ionic + React (decisión del usuario, 2026-11-10; ADR 0008)
   - nota: 4 tests en verde; también da formato a horas e instantes ISO.
-- [x] T016 Escribir todos los textos de la app y el mapeo motivo → texto e icono con su test — `res/values/strings.xml`, `main/ui/escaner/MotivoMensaje.kt`, `test/ui/escaner/MotivoMensajeTest.kt` — hecho cuando: los 7 motivos tienen texto e icono distintos (`when` exhaustivo) — cubre: CA5 — depende: T008
+- [-] T016 Escribir todos los textos de la app y el mapeo motivo → texto e icono con su test — `res/values/strings.xml`, `main/ui/escaner/MotivoMensaje.kt`, `test/ui/escaner/MotivoMensajeTest.kt` — hecho cuando: los 7 motivos tienen texto e icono distintos (`when` exhaustivo) — cubre: CA5 — depende: T008 — obsoleta: la app pasa de Kotlin a Ionic + React (decisión del usuario, 2026-11-10; ADR 0008)
   - nota: 4 tests en verde; `strings.xml` reúne los textos de todas las pantallas de la fase 2 (sin valores de constantes).
-- [x] T068 Crear los componentes comunes de las pantallas (cargando, error con reintento, vacío, aviso y tarjeta de acción) — `main/ui/comun/Estados.kt`, `main/ui/comun/TarjetaAccion.kt` — hecho cuando: compila y `TamanoTactilTest` pasa sobre ellos (botones y tarjetas con `Dimens.toqueMinimo`); el error usa la región de aviso para lectores de pantalla — depende: T016, T029
+- [-] T068 Crear los componentes comunes de las pantallas (cargando, error con reintento, vacío, aviso y tarjeta de acción) — `main/ui/comun/Estados.kt`, `main/ui/comun/TarjetaAccion.kt` — hecho cuando: compila y `TamanoTactilTest` pasa sobre ellos (botones y tarjetas con `Dimens.toqueMinimo`); el error usa la región de aviso para lectores de pantalla — depende: T016, T029 — obsoleta: la app pasa de Kotlin a Ionic + React (decisión del usuario, 2026-11-10; ADR 0008)
   - nota: añadida durante /implement: evitar repetir los estados en 10 pantallas; aprobada por el usuario el 2026-11-10
   - nota: `TamanoTactilTest` en verde sobre `ui/comun`; errores y avisos con región viva para TalkBack.
-- [x] T017 Construir la pantalla de login con su ViewModel y test — `main/ui/login/LoginScreen.kt`, `main/ui/login/LoginViewModel.kt`, `test/ui/login/LoginViewModelTest.kt` — hecho cuando: el test cubre enviando, error de `message`, Paciente rechazado sin guardar sesión — cubre: CA22 — depende: T013, T016
+- [-] T017 Construir la pantalla de login con su ViewModel y test — `main/ui/login/LoginScreen.kt`, `main/ui/login/LoginViewModel.kt`, `test/ui/login/LoginViewModelTest.kt` — hecho cuando: el test cubre enviando, error de `message`, Paciente rechazado sin guardar sesión — cubre: CA22 — depende: T013, T016 — obsoleta: la app pasa de Kotlin a Ionic + React (decisión del usuario, 2026-11-10; ADR 0008)
   - nota: 5 tests en verde (y `TamanoTactilTest` ya revisa el login). Archivo extra justificado: logos de `frontend/src/assets` copiados a `res/drawable` (blancos, sobre el rosa primario como en el panel web).
-- [x] T018 Construir el menú lateral por rol con su test — `main/ui/menu/MenuLateral.kt`, `main/ui/menu/OpcionesMenu.kt`, `test/ui/menu/MenuPorRolTest.kt` — hecho cuando: Administrador ve 7 opciones y Asistente 6 (sin Registros); opciones ≥ 48 dp — cubre: CA22 — depende: T029, T016
+- [-] T018 Construir el menú lateral por rol con su test — `main/ui/menu/MenuLateral.kt`, `main/ui/menu/OpcionesMenu.kt`, `test/ui/menu/MenuPorRolTest.kt` — hecho cuando: Administrador ve 7 opciones y Asistente 6 (sin Registros); opciones ≥ 48 dp — cubre: CA22 — depende: T029, T016 — obsoleta: la app pasa de Kotlin a Ionic + React (decisión del usuario, 2026-11-10; ADR 0008)
   - nota: 4 tests en verde; `TamanoTactilTest` revisa las opciones (≥ 48 dp). Cabecera rosa con el logo blanco como el `sidebar` del panel.
-- [x] T019 Construir Inicio con resumen del día y su test — `main/ui/inicio/InicioScreen.kt`, `main/ui/inicio/InicioViewModel.kt`, `test/ui/inicio/InicioViewModelTest.kt` — hecho cuando: el test comprueba saludo por rol y conteos del día con el repositorio falso — cubre: CA25 — depende: T013, T016
+- [-] T019 Construir Inicio con resumen del día y su test — `main/ui/inicio/InicioScreen.kt`, `main/ui/inicio/InicioViewModel.kt`, `test/ui/inicio/InicioViewModelTest.kt` — hecho cuando: el test comprueba saludo por rol y conteos del día con el repositorio falso — cubre: CA25 — depende: T013, T016 — obsoleta: la app pasa de Kotlin a Ionic + React (decisión del usuario, 2026-11-10; ADR 0008)
   - nota: 3 tests en verde; el resumen no cuenta las canceladas.
-- [x] T020 Construir "Citas de hoy" con filtros por etapa y su test — `main/ui/citas/CitasHoyScreen.kt`, `main/ui/citas/CitasHoyViewModel.kt`, `test/ui/citas/CitasHoyViewModelTest.kt` — hecho cuando: el test cubre orden por hora, filtro por etapa y "No hay citas para hoy" — cubre: CA25, CA18 — depende: T013, T015, T016
+- [-] T020 Construir "Citas de hoy" con filtros por etapa y su test — `main/ui/citas/CitasHoyScreen.kt`, `main/ui/citas/CitasHoyViewModel.kt`, `test/ui/citas/CitasHoyViewModelTest.kt` — hecho cuando: el test cubre orden por hora, filtro por etapa y "No hay citas para hoy" — cubre: CA25, CA18 — depende: T013, T015, T016 — obsoleta: la app pasa de Kotlin a Ionic + React (decisión del usuario, 2026-11-10; ADR 0008)
   - nota: 4 tests en verde; `etapaUi` (texto + icono por etapa) vive aquí y lo reutiliza el detalle.
-- [x] T021 Construir el detalle de la cita con su recorrido y su test — `main/ui/citas/DetalleCitaScreen.kt`, `main/ui/citas/DetalleCitaViewModel.kt`, `test/ui/citas/DetalleCitaViewModelTest.kt` — hecho cuando: el test cubre escaneos con motivo, entrada y salida y "Sin movimientos todavía" — cubre: CA26 — depende: T020
+- [-] T021 Construir el detalle de la cita con su recorrido y su test — `main/ui/citas/DetalleCitaScreen.kt`, `main/ui/citas/DetalleCitaViewModel.kt`, `test/ui/citas/DetalleCitaViewModelTest.kt` — hecho cuando: el test cubre escaneos con motivo, entrada y salida y "Sin movimientos todavía" — cubre: CA26 — depende: T020 — obsoleta: la app pasa de Kotlin a Ionic + React (decisión del usuario, 2026-11-10; ADR 0008)
   - nota: 4 tests en verde; los rechazos muestran el texto del motivo con `MotivoMensaje`.
-- [x] T022 Construir el escáner (CameraX + ML Kit) con su ViewModel y test — `main/ui/escaner/EscanerScreen.kt`, `main/ui/escaner/EscanerViewModel.kt`, `test/ui/escaner/EscanerViewModelTest.kt` — hecho cuando: el test comprueba que un QR produce una sola validación y que un código con formato inválido **también se envía a validar** (la API lo registra como `formato_invalido`); en debug existe "pegar payload" — cubre: CA3, CA21 — depende: T014, T016
+- [-] T022 Construir el escáner (CameraX + ML Kit) con su ViewModel y test — `main/ui/escaner/EscanerScreen.kt`, `main/ui/escaner/EscanerViewModel.kt`, `test/ui/escaner/EscanerViewModelTest.kt` — hecho cuando: el test comprueba que un QR produce una sola validación y que un código con formato inválido **también se envía a validar** (la API lo registra como `formato_invalido`); en debug existe "pegar payload" — cubre: CA3, CA21 — depende: T014, T016 — obsoleta: la app pasa de Kotlin a Ionic + React (decisión del usuario, 2026-11-10; ADR 0008)
   - nota: corregida por /analyze A1 (2026-11-10)
   - nota: A1 y A28 — 5 tests en verde: un QR = una validación; formato inválido también se envía (aviso previo solo informativo); error sin reintento automático. La cámara se libera al validar o salir; "pegar código" solo con `BuildConfig.DEBUG`. Cámara real: se prueba en T028/T055.
-- [x] T023 Construir la tarjeta de resultado del escaneo y su test — `main/ui/escaner/ResultadoScreen.kt`, `main/ui/escaner/TarjetaResultado.kt`, `test/ui/escaner/ResultadoEstadoTest.kt` — hecho cuando: aprobado muestra ✓, nombre + inicial, hora y "Puerta 1 abriéndose"; rechazado muestra ✕ y el motivo; error de red con reintento — cubre: CA3, CA5, CA6, CA18 — depende: T022
+- [-] T023 Construir la tarjeta de resultado del escaneo y su test — `main/ui/escaner/ResultadoScreen.kt`, `main/ui/escaner/TarjetaResultado.kt`, `test/ui/escaner/ResultadoEstadoTest.kt` — hecho cuando: aprobado muestra ✓, nombre + inicial, hora y "Puerta 1 abriéndose"; rechazado muestra ✕ y el motivo; error de red con reintento — cubre: CA3, CA5, CA6, CA18 — depende: T022 — obsoleta: la app pasa de Kotlin a Ionic + React (decisión del usuario, 2026-11-10; ADR 0008)
   - nota: 5 tests en verde sobre `presentacion()` (sin Compose): aprobado con puerta 1, los 7 motivos con su texto e icono, error con reintento. K2 se revisa a mano en T028.
-- [x] T024 Construir la sala (cuadrícula 2×3, lista de espera, aviso sin conexión) y su test — `main/ui/sala/SalaScreen.kt`, `main/ui/sala/SalaViewModel.kt`, `test/ui/sala/SalaViewModelTest.kt` — hecho cuando: el test comprueba refresco cada `REFRESCO_APP_MS` con `WhileSubscribed`, "Sin sensor" en deshabilitados, ventilador solo donde existe y aviso con la hora del último latido — cubre: CA10, CA11, CA12 — depende: T013, T015, T016
+- [-] T024 Construir la sala (cuadrícula 2×3, lista de espera, aviso sin conexión) y su test — `main/ui/sala/SalaScreen.kt`, `main/ui/sala/SalaViewModel.kt`, `test/ui/sala/SalaViewModelTest.kt` — hecho cuando: el test comprueba refresco cada `REFRESCO_APP_MS` con `WhileSubscribed`, "Sin sensor" en deshabilitados, ventilador solo donde existe y aviso con la hora del último latido — cubre: CA10, CA11, CA12 — depende: T013, T015, T016 — obsoleta: la app pasa de Kotlin a Ionic + React (decisión del usuario, 2026-11-10; ADR 0008)
   - nota: 6 tests en verde dos veces (asíncronos): refresco con `WhileSubscribed` que se detiene al dejar de observar, cuadrícula del pizarrón, "Sin sensor", aviso con la hora del último latido y datos conservados ante un fallo.
-- [x] T025 Construir el consultorio (llamar siguiente, finalizar con confirmación) y su test — `main/ui/consultorio/ConsultorioScreen.kt`, `main/ui/consultorio/ConsultorioViewModel.kt`, `test/ui/consultorio/ConsultorioViewModelTest.kt` — hecho cuando: el test cubre botón deshabilitado con motivo, sin doble envío, confirmación y aviso de expediente pendiente — cubre: CA13, CA14, CA15 — depende: T013, T016
+- [-] T025 Construir el consultorio (llamar siguiente, finalizar con confirmación) y su test — `main/ui/consultorio/ConsultorioScreen.kt`, `main/ui/consultorio/ConsultorioViewModel.kt`, `test/ui/consultorio/ConsultorioViewModelTest.kt` — hecho cuando: el test cubre botón deshabilitado con motivo, sin doble envío, confirmación y aviso de expediente pendiente — cubre: CA13, CA14, CA15 — depende: T013, T016 — obsoleta: la app pasa de Kotlin a Ionic + React (decisión del usuario, 2026-11-10; ADR 0008)
   - nota: 6 tests en verde dos veces. El test de doble envío detectó que la guarda leía el estado combinado (aún sin actualizar); ahora lee la bandera `enviando` directa.
-- [x] T026 Construir los registros históricos (4 pestañas, día, paginado) y su test — `main/ui/registros/RegistrosScreen.kt`, `main/ui/registros/RegistrosViewModel.kt`, `test/ui/registros/RegistrosViewModelTest.kt` — hecho cuando: el test cubre cada pestaña, vacío y error — cubre: CA17 — depende: T013, T016
+- [-] T026 Construir los registros históricos (4 pestañas, día, paginado) y su test — `main/ui/registros/RegistrosScreen.kt`, `main/ui/registros/RegistrosViewModel.kt`, `test/ui/registros/RegistrosViewModelTest.kt` — hecho cuando: el test cubre cada pestaña, vacío y error — cubre: CA17 — depende: T013, T016 — obsoleta: la app pasa de Kotlin a Ionic + React (decisión del usuario, 2026-11-10; ADR 0008)
   - nota: 4 tests en verde: las 4 pestañas, día anterior sin pasar de hoy, vacío, paginado de 20 y error con reintento.
-- [x] T027 Construir el estado de la maqueta y su test — `main/ui/dispositivo/EstadoMaquetaScreen.kt`, `main/ui/dispositivo/EstadoMaquetaViewModel.kt`, `test/ui/dispositivo/EstadoMaquetaViewModelTest.kt` — hecho cuando: el test cubre en línea / sin conexión con hora del último latido y órdenes pendientes — cubre: CA12 — depende: T013, T016
+- [-] T027 Construir el estado de la maqueta y su test — `main/ui/dispositivo/EstadoMaquetaScreen.kt`, `main/ui/dispositivo/EstadoMaquetaViewModel.kt`, `test/ui/dispositivo/EstadoMaquetaViewModelTest.kt` — hecho cuando: el test cubre en línea / sin conexión con hora del último latido y órdenes pendientes — cubre: CA12 — depende: T013, T016 — obsoleta: la app pasa de Kotlin a Ionic + React (decisión del usuario, 2026-11-10; ADR 0008)
   - nota: 3 tests en verde dos veces (asíncronos).
-- [ ] T028 Conectar navegación, barra superior con menú y `MainActivity` — `main/navigation/NavGraph.kt`, `main/ui/principal/PantallaPrincipal.kt`, `main/MainActivity.kt` — hecho cuando: `gradlew test` y `assembleDebug` pasan · verificación manual: en el emulador, login con datos falsos, el menú abre y cada opción navega a su pantalla (Asistente sin Registros), escanear con "pegar payload" muestra aprobado y rechazado, llamar y finalizar cambian la sala; Accessibility Scanner sin fallos de contraste ni de tamaño táctil; K2 en la pantalla de resultado — cubre: CA22 — depende: T017, T018, T019, T020, T021, T022, T023, T024, T025, T026, T027
+
+### Fase 2 · App Ionic con datos falsos (menús y pantallas navegables)
+- [ ] T069 Crear el paquete de la app (Vite + React 19 + Ionic 9 + Capacitor 8) — `app/package.json`, `app/vite.config.js`, `maqueta-iot/.gitignore` — hecho cuando: `npm install --before=2026-11-03` instala las versiones exactas del ADR 0008 (con `package-lock.json`), `npm test` corre con Vitest + jsdom y `.gitignore` deja fuera `app/node_modules/`, `app/dist/` y `app/.env` (`git check-ignore`) — depende: T001
+- [ ] T089 Añadir los recursos de la app y actualizar el inventario del sistema — `app/public/ (fuente Plus Jakarta Sans OFL y logos copiados de frontend/src/assets)`, `docs/design/system.md`, `docs/design/system.html` — hecho cuando: la fuente y los logos existen en `public/`; el inventario y la regla de la app dicen Ionic y px en lugar de Kotlin y dp — depende: T069
+- [ ] T070 Generar el proyecto Android con Capacitor y endurecer su manifiesto — `app/android/ (generado por npx cap add android)`, `app/capacitor.config.json`, `app/android/app/src/main/AndroidManifest.xml` — hecho cuando: `appId` `mx.dentissa.consultorio`, `CapacitorHttp` habilitado, manifiesto principal con `allowBackup="false"` y `usesCleartextTraffic="false"`, y `gradlew assembleDebug` termina bien — depende: T069
+- [ ] T071 Permitir HTTP en claro solo en debug y probarlo — `app/android/app/src/debug/AndroidManifest.xml`, `app/android/app/src/debug/res/xml/network_security_config.xml`, `app/src/seguridad/seguridadRed.test.js` — hecho cuando: el test falla si el manifiesto principal permite HTTP en claro o respaldo, o si no existe la configuración debug; comprobado rompiéndolo — cubre: TM13 — depende: T070
+- [ ] T072 Crear los tokens del sistema y el tema de Ionic con sus pruebas — `app/src/estilos/tokens.css`, `app/src/estilos/tema.css`, `app/src/estilos/tokens.test.js` — hecho cuando: los valores de `tokens.css` coinciden con la tabla de `docs/design/system.md`, los pares de design.md dan ≥ 4.5:1 (contornos ≥ 3:1) y el par prohibido se detecta; `tema.css` conecta `--ion-*` con los tokens y fija 48 px de toque mínimo — cubre: CA11 — depende: T089
+- [ ] T073 Escribir las constantes y los convertidores del contrato con su prueba — `app/src/datos/constantes.js`, `app/src/datos/contrato.js`, `app/src/datos/contrato.test.js` — hecho cuando: el test convierte los bloques JSON de `API_IOT.md` (cita, QR, validación, citas de hoy, recorrido, sala, registros, error) y el login en snake_case; un Paciente no es usuario de la app; `REFRESCO_APP_MS` solo existe en `constantes.js` — cubre: CA22 — depende: T069
+- [ ] T074 Implementar el repositorio y el login falsos con los datos del pizarrón — `app/src/datos/repositorioFalso.js`, `app/src/datos/authFalso.js`, `app/src/datos/repositorioFalso.test.js` — hecho cuando: el test comprueba 5 citas (C001–C005), A1 y A3 ocupados con V1 y V3, los 7 motivos, llamar y finalizar en memoria y que todo intento queda en registros; cuentas `admin@demo`/`asistente@demo` (Paciente rechazado) — cubre: CA25 — depende: T073
+- [ ] T075 Escribir el parser del QR y el formato del paciente con su prueba — `app/src/util/qr.js`, `app/src/util/formato.js`, `app/src/util/util.test.js` — hecho cuando: el parser acepta solo `consultorio:v1:<token>` (A28: solo es aviso, nunca evita el envío) y "Juan Pérez" → "Juan P." sin apellido completo — cubre: CA21, CA18 — depende: T073
+- [ ] T076 Escribir los textos e iconos de motivos y etapas con su prueba — `app/src/util/textos.js`, `app/src/util/textos.test.js` — hecho cuando: los 7 motivos y las 5 etapas tienen texto e icono distintos, con un mensaje genérico para un motivo desconocido — cubre: CA5 — depende: T073
+- [ ] T077 Crear los componentes comunes y las reglas de estilo con su prueba — `app/src/componentes/Estados.jsx`, `app/src/componentes/TarjetaAccion.jsx`, `app/src/estilos/reglas.test.js` — hecho cuando: cargando, error con reintento, vacío y aviso usan una región `role="status"`; el test exige 48 px de toque en `tema.css`, que ningún `.jsx`/`.css` fuera de `tokens.css`/`tema.css` tenga colores o tamaños literales (con control positivo) y que ningún componente anule la altura mínima — cubre: CA11 — depende: T072, T076
+- [ ] T078 Construir el login y la sesión con su prueba — `app/src/paginas/Login.jsx`, `app/src/datos/sesion.js`, `app/src/paginas/Login.test.jsx` — hecho cuando: el test (por texto) cubre faltan datos, enviando, `message` de error, Paciente rechazado sin guardar sesión y sin doble envío; la sesión se guarda con `@capacitor/preferences` — cubre: CA22 — depende: T074, T077
+- [ ] T079 Construir el menú lateral por rol con su prueba — `app/src/componentes/MenuLateral.jsx`, `app/src/componentes/opcionesMenu.js`, `app/src/componentes/MenuLateral.test.jsx` — hecho cuando: Administrador ve 7 opciones y Asistente 6 (sin Registros) en el orden del diseño; cabecera rosa con el logo blanco y "Cerrar sesión" — cubre: CA22 — depende: T077
+- [ ] T080 Construir Inicio con el resumen del día y su prueba — `app/src/paginas/Inicio.jsx`, `app/src/paginas/Inicio.test.jsx` — hecho cuando: saludo por rol y conteos del día sin contar canceladas — cubre: CA25 — depende: T074, T077
+- [ ] T081 Construir "Citas de hoy" con filtros por etapa y su prueba — `app/src/paginas/CitasHoy.jsx`, `app/src/paginas/CitasHoy.test.jsx` — hecho cuando: orden por hora, filtro por etapa, "No hay citas para hoy" y error con reintento — cubre: CA25, CA18 — depende: T074, T075, T076, T077
+- [ ] T082 Construir el detalle de la cita con su recorrido y su prueba — `app/src/paginas/DetalleCita.jsx`, `app/src/paginas/DetalleCita.test.jsx` — hecho cuando: escaneos con motivo, entrada y salida en orden y "Sin movimientos todavía" — cubre: CA26 — depende: T081
+- [ ] T083 Construir el escáner (plugin ML Kit y "pegar código") con su prueba — `app/src/paginas/Escaner.jsx`, `app/src/datos/escaner.js`, `app/src/paginas/Escaner.test.jsx` — hecho cuando: un QR produce una sola validación, un formato inválido **también se envía** a validar (A1), el error no reintenta solo; sin plugin (navegador) se ofrece "pegar código" — cubre: CA3, CA21 — depende: T075, T076
+- [ ] T084 Construir la tarjeta de resultado del escaneo y su prueba — `app/src/componentes/TarjetaResultado.jsx`, `app/src/componentes/TarjetaResultado.test.jsx` — hecho cuando: aprobado con nombre + inicial, hora y "Puerta 1 abriéndose"; rechazado con el texto e icono de cada motivo; error de red con reintento — cubre: CA3, CA5, CA6, CA18 — depende: T083
+- [ ] T085 Construir la sala con refresco periódico y su prueba — `app/src/paginas/Sala.jsx`, `app/src/datos/useSondeo.js`, `app/src/paginas/Sala.test.jsx` — hecho cuando: con temporizadores falsos refresca cada `REFRESCO_APP_MS` solo mientras la página está visible; cuadrícula A4–A6 / A1–A3, "Sin sensor", ventilador solo donde existe y aviso con la hora del último latido; pruebas asíncronas corridas dos veces — cubre: CA10, CA11, CA12 — depende: T074, T077
+- [ ] T086 Construir el consultorio (llamar siguiente y finalizar con confirmación) y su prueba — `app/src/paginas/Consultorio.jsx`, `app/src/paginas/Consultorio.test.jsx` — hecho cuando: botón deshabilitado con su motivo, sin doble envío, confirmación antes de finalizar y aviso de expediente pendiente — cubre: CA13, CA14, CA15 — depende: T085
+- [ ] T087 Construir los registros históricos (4 pestañas, día, paginado) y su prueba — `app/src/paginas/Registros.jsx`, `app/src/paginas/Registros.test.jsx` — hecho cuando: cada pestaña, día anterior sin pasar de hoy, vacío, "Cargar más" y error con reintento — cubre: CA17 — depende: T074, T077
+- [ ] T088 Construir el estado de la maqueta y su prueba — `app/src/paginas/EstadoMaqueta.jsx`, `app/src/paginas/EstadoMaqueta.test.jsx` — hecho cuando: en línea / sin conexión con la hora del último latido y órdenes pendientes — cubre: CA12 — depende: T085
+- [ ] T028 Conectar rutas, menú lateral y barra superior de la app — `app/index.html`, `app/src/main.jsx`, `app/src/App.jsx` — hecho cuando: `npm test` y `npm run build` pasan · verificación manual: en el navegador a 390 px (`npm run dev`) y en el emulador (`npx cap run android`), login con datos falsos, el menú abre y cada opción navega (Asistente sin Registros, ni por URL), "pegar código" muestra aprobado y rechazado, llamar y finalizar cambian la sala; contraste y toque revisados; K2 en la tarjeta de resultado — cubre: CA22 — depende: T071, T078, T079, T080, T081, T082, T083, T084, T085, T086, T087, T088
+  - nota: tarea adaptada en el `--redo` del 2026-11-10: antes conectaba la navegación de la app Kotlin
 
 ### Fase 3 · Backend y base de datos local
 - [ ] T030 Crear la migración de tablas IoT y su excepción en `.gitignore` — `backend/db/migrations/001_iot_tablas.sql`, `backend/.gitignore` — hecho cuando: con respaldo local previo, se aplica dos veces sin error (idempotente) en la BD de Docker y `git check-ignore` no ignora la migración
@@ -142,11 +166,12 @@ pasa su propio test. Las tareas solo de test son T005, T045, T046, T058 y T059.
   - nota: ampliada por /analyze A5 (2026-11-10)
 - [ ] T051 Crear el servicio y el modal "Código de acceso" con su test — `frontend/src/services/iotService.js`, `frontend/src/components/ModalQrCita.jsx`, `frontend/src/components/ModalQrCita.test.jsx` — hecho cuando: el test muestra el QR y la instrucción, error con reintento, foco inicial en "Cerrar", cierre con Escape y ningún literal de color en el componente · verificación manual: K1 a 390 px en el navegador — cubre: CA1 — depende: T044, T050
 - [ ] T052 Añadir "Ver QR" a las citas del portal con su test — `frontend/src/pages/paciente/CitasPaciente.jsx`, `frontend/src/pages/paciente/CitasPaciente.test.jsx` — hecho cuando: el botón aparece solo en citas `pendiente` de hoy o futuras y abre el modal — cubre: CA1, CA2 — depende: T051
-- [ ] T053 Crear el cliente HTTP de la app — `main/data/remote/ApiService.kt`, `main/data/remote/AuthInterceptor.kt`, `main/data/remote/Red.kt` — hecho cuando: compila con todas las rutas del contrato, `Bearer` en cada petición y log solo en debug con nivel `HEADERS` y `Authorization` oculto — depende: T009, T044
-- [ ] T058 Probar que la app no registra el QR ni el JWT — `test/data/remote/RedLogTest.kt` — hecho cuando: el test falla si el interceptor de log usa nivel `BODY`, si existe en release o si no oculta `Authorization`; comprobado rompiéndolo — depende: T053
+- [ ] T053 Crear el cliente HTTP de la app — `app/src/datos/api.js` — hecho cuando: cada petición lleva `Bearer`, lee `{ success, message, payload }`, devuelve el `message` en los errores, marca un 401 como sesión vencida, corta a los 10 s y en Android usa `CapacitorHttp`; no escribe nada en consola — depende: T073, T044
+  - nota: tarea adaptada en el `--redo` del 2026-11-10 (antes Retrofit/OkHttp)
+- [ ] T058 Probar que la app no registra el QR ni el JWT — `app/src/datos/api.logs.test.js` — hecho cuando: con `console.*` espiado, peticiones con éxito, error y 401 no escriben token, cabecera `Authorization` ni el cuerpo del QR; comprobado rompiéndolo — depende: T053
   - nota: añadida por /analyze A10 (2026-11-10)
-- [ ] T054 Implementar los repositorios remotos con su test — `main/data/repo/AuthRepositoryRemoto.kt`, `main/data/repo/IotRepositoryRemoto.kt`, `test/data/repo/RepositorioRemotoTest.kt` — hecho cuando: el test (servidor simulado con OkHttp) cubre éxito, `message` de error y que un 401 borra la sesión — cubre: CA22 — depende: T058
-- [ ] T055 Cambiar la app al repositorio real en debug — `main/AppContainer.kt`, `maqueta-iot/android/app/build.gradle.kts` — hecho cuando: con `USAR_DATOS_FALSOS=false` la app usa la API local · verificación manual: cada pantalla contra la API local con el simulador; un cambio de asiento del simulador aparece en Sala en ≤ 5 s (cronómetro); los 7 motivos vistos en pantalla; K2 — cubre: CA3, CA11 — depende: T028, T049, T054
+- [ ] T054 Implementar los repositorios remotos con su prueba — `app/src/datos/repositorioApi.js`, `app/src/datos/authApi.js`, `app/src/datos/repositorioApi.test.js` — hecho cuando: con `fetch` simulado, cada operación llama a la ruta del contrato, convierte la respuesta y un 401 borra la sesión — cubre: CA22 — depende: T058
+- [ ] T055 Elegir datos falsos o la API real con un contenedor — `app/src/contenedor.js`, `app/src/App.jsx`, `app/.env.example` — hecho cuando: con `VITE_USAR_DATOS_FALSOS=false` y `VITE_API_URL` la app usa la API local · verificación manual: cada pantalla contra la API local con el simulador (navegador con `http://localhost:8100` en `FRONTEND_URL` del `.env` local y emulador con `10.0.2.2`); un cambio de asiento del simulador aparece en Sala en ≤ 5 s; los 7 motivos vistos; K2 — cubre: CA3, CA11 — depende: T028, T049, T054
 
 ### Fase 5 · Firmware del ESP32 (código y pruebas sin placa)
 - [ ] T060 Crear el proyecto PlatformIO con pines y plantilla de secretos — `maqueta-iot/firmware/platformio.ini`, `maqueta-iot/firmware/include/config.h`, `maqueta-iot/firmware/include/secrets.example.h` — hecho cuando: `pio run` compila un `main` mínimo con las versiones del ADR 0007, `config.h` tiene la tabla de pines de la skill de cableado y se confirma la licencia de ESP32Servo
@@ -180,54 +205,54 @@ pasa su propio test. Las tareas solo de test son T005, T045, T046, T058 y T059.
 |---|---|---|
 | CA1 | T038, T051, T052 | T038, T051, T052 |
 | CA2 | T038, T052 | T038, T052 |
-| CA3 | T038, T022, T023 | T038, T022, T023, T055 |
+| CA3 | T038, T083, T084 | T038, T083, T084, T055 |
 | CA4 | T042, T048, T062 | T042, T048, T062, T064, T065 |
-| CA5 | T038, T016, T023 | T038, T016, T023 |
-| CA6 | T038, T023 | T038, T023 |
+| CA5 | T038, T076, T084 | T038, T076, T084 |
+| CA6 | T038, T084 | T038, T084 |
 | CA7 | T042, T062 | T042, T062, T065 |
 | CA8 | T061 | T061, T063, T066, T067 |
 | CA9 | T061 | T061 |
-| CA10 | T042, T061, T024 | T042, T061, T024, T048 |
-| CA11 | T041, T042, T024, T006 | T041, T042, T024, T055 |
-| CA12 | T041, T024, T027 | T041, T024, T027 |
-| CA13 | T041, T025 | T041, T025 |
-| CA14 | T041, T025 | T041, T025 |
-| CA15 | T041, T025 | T041, T025 |
+| CA10 | T042, T061, T085 | T042, T061, T085, T048 |
+| CA11 | T041, T042, T085, T072 | T041, T042, T085, T077, T055 |
+| CA12 | T041, T085, T088 | T041, T085, T088 |
+| CA13 | T041, T086 | T041, T086 |
+| CA14 | T041, T086 | T041, T086 |
+| CA15 | T041, T086 | T041, T086 |
 | CA16 | T041, T059 | T041 |
-| CA17 | T043, T026 | T043, T026 |
-| CA18 | T040, T015, T020, T023 | T040, T015, T020, T023 |
+| CA17 | T043, T087 | T043, T087 |
+| CA18 | T040, T075, T081, T084 | T040, T075, T081, T084 |
 | CA19 | T038, T045 | T038 |
 | CA20 | T039 | T039 |
-| CA21 | T038, T034, T014, T022, T045 | T038, T034, T014, T022 |
-| CA22 | T045, T017, T018, T054 | T044, T017, T018, T028, T054 |
+| CA21 | T038, T034, T075, T083, T045 | T038, T034, T075, T083 |
+| CA22 | T045, T073, T078, T079, T054 | T044, T078, T079, T028, T054 |
 | CA23 | T036, T045 | T036 |
 | CA24 | T041, T045 | T041, T044 |
-| CA25 | T040, T011, T019, T020 | T040, T011, T019, T020 |
-| CA26 | T040, T021 | T040, T021 |
+| CA25 | T040, T074, T080, T081 | T040, T074, T080, T081 |
+| CA26 | T040, T082 | T040, T082 |
 | CA27 | T041 | T041 |
 
 | Amenaza (TM#) | Tarea(s) de control | Tarea(s) de test |
 |---|---|---|
 | TM1 | T036 | T036, T045 |
-| TM2 | T044, T017 | T045, T017 |
-| TM3 | T044, T018 | T045, T018 |
+| TM2 | T044, T078 | T045, T078 |
+| TM3 | T044, T079, T028 | T045, T079 |
 | TM4 | T038 | T038 |
 | TM5 | T039 | T039, T095 |
-| TM6 | T034, T022 | T034, T038, T022 |
+| TM6 | T034, T083 | T034, T038, T083 |
 | TM7 | T040 | T040 |
 | TM8 | T036 | T046 |
 | TM9 | T044 | T045 |
 | TM10 | T038, T053, T065 | T046, T058, T095 |
 | TM11 | T034, T042 | T034, T042 |
 | TM12 | T042, T062 | T042, T062 |
-| TM13 | T004 | T005 |
+| TM13 | T070, T071 | T071 |
 | TM14 | T036 | T036 |
 | TM15 | T035 | T035 |
 | TM16 | T057 | T057 |
 
 | Cambio del plan (módulo) | Tarea(s) |
 |---|---|
-| `backend/db/migrations/` | T030, T031, T032 |
+| `backend/db/migrations/` | T030, T031, T032, T056 |
 | `backend/src/modules/iot/` | T033, T034, T037, T038, T039, T040, T041, T042, T043, T044 |
 | `backend/src/middlewares/` | T035, T036 |
 | `backend/src/routes/index.js` | T044 |
@@ -241,14 +266,14 @@ pasa su propio test. Las tareas solo de test son T005, T045, T046, T058 y T059.
 | `frontend/src/components/ModalQrCita.jsx` | T051 |
 | `frontend/src/pages/paciente/CitasPaciente.jsx` | T052 |
 | `frontend/package.json` | T050 |
-| `maqueta-iot/android/` | T002–T029, T053–T055, T058, T068 |
+| `maqueta-iot/app/` | T069–T089, T028, T053–T055, T058 |
 | `maqueta-iot/simulador/` | T048 |
 | `maqueta-iot/firmware/` | T060–T067 |
-| `docs/design/system.md` | T001 |
+| `docs/design/system.md` | T001, T089 |
 
 | Requisito no funcional | Tarea(s) de test o verificación manual (T095) |
 |---|---|
-| Contraste ≥ 4.5:1 y 48 dp | T006, T029; verificación manual en T028 |
-| Solo tokens del sistema | T006, T051 |
+| Contraste ≥ 4.5:1 y 48 px táctiles | T072, T077; verificación manual en T028 |
+| Solo tokens del sistema | T072, T077, T051 |
 | Logs sin QR, claves ni sesiones | T046, T058, T095 |
 | Funciona en la red local | T055, T095 |

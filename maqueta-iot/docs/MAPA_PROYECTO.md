@@ -8,8 +8,8 @@
 - Todo **local** (Docker en la PC del usuario). No hay fase de producción para este módulo.
 - Carpeta aparte `maqueta-iot/` en el monorepo; las tablas nuevas van en la **misma BD** `dentissa`
   y los endpoints `/iot/*` dentro de la API actual.
-- El QR lo ve el paciente en la web (localhost). La app Android se desarrolla con Claude Code
-  desde consola y se compila en Android Studio. El firmware va con PlatformIO en VS Code.
+- El QR lo ve el paciente en la web (localhost). La app del personal es Ionic + React
+  (`maqueta-iot/app`, ADR 0008), se prueba en el navegador y se empaqueta para Android con Capacitor. El firmware va con PlatformIO en VS Code.
 
 ## 2. Gobierno del repo (leer antes de cualquier cambio)
 | Archivo | Qué fija |
@@ -46,20 +46,20 @@
 - Roles: `src/middlewares/authorizeRoles.js` → `authorizeRoles('Administrador', 'Asistente')`.
   **No hay tabla de permisos**: los permisos viven en las rutas.
 - Rate limit: `src/middlewares/rateLimiters.js` (`crearLimitador`); el login usa `limitadorLogin`.
-- CORS (`src/config/app.js`): peticiones **sin** cabecera `Origin` se permiten → Android y ESP32
+- CORS (`src/config/app.js`): peticiones **sin** cabecera `Origin` se permiten → la app (con `CapacitorHttp`) y el ESP32
   no necesitan cambios de CORS.
 - Fechas de negocio: `America/Mexico_City` (ver `citas.service.js` y `dashboard.service.js`).
 - Variables de entorno usadas (sin valor): `PORT`, `NODE_ENV`, `DB_HOST`, `DB_PORT`, `DB_USER`,
   `DB_PASSWORD`, `DB_NAME`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `FRONTEND_URL`, `TRUST_PROXY`.
   `.env` y `.env.*` están en `backend/.gitignore`.
 
-### Login (lo reutiliza Android)
+### Login (lo reutiliza la app)
 - `POST /api/v1/auth/login` con `{ "correo", "contrasena" }`
   (`auth.routes.js` → `auth.controller.login` → `auth.service.login` → `buildSession`).
 - Respuesta: `payload = { token, user: { id, nombre_usuario, correo, rol, imagen }, tienePerfilPaciente }`.
   Ojo: `user` viene en **snake_case** aunque la convención diga camelCase; no cambiarlo.
 - Errores: 401 "Credenciales inválidas", 400 cuenta de Google, 403 cuenta desactivada, 429 límite.
-- Android debe aceptar solo `rol` `Administrador` o `Asistente`.
+- La app debe aceptar solo `rol` `Administrador` o `Asistente`.
 
 ## 4. Base de datos (`backend/db/schema.sql`, MySQL 8, BD `dentissa`)
 - `citas`: `id_cita` PK, `fecha_agendada` date, `hora` time, `motivo`, `estado`
@@ -125,11 +125,12 @@
 - **Auditoría**: los registros IoT (solo anexado) son la auditoría del módulo; la tabla general (OB1) queda fuera.
 - **"Finalizar" en la app**: registra la salida del consultorio (etapa `atendida`); la cita pasa a
   `completada` solo cuando la doctora captura el expediente en la web (`/historial/finalizar-cita/:id`).
-- **Librerías de QR**: una para dibujarlo en la web y CameraX + ML Kit en Android, cada una con ADR.
+- **Librerías de QR**: una para dibujarlo en la web y `@capacitor-mlkit/barcode-scanning` en la app, cada una con ADR (0007 y 0008).
 - **Etapa IoT**: columna o tabla aparte; `citas.estado` no cambia.
 - **Asientos**: se cuenta la ocupación; no se liga asiento con paciente.
 
-- **Paquete Android**: `mx.dentissa.consultorio`.
+- **Id de la app** (Capacitor/Android): `mx.dentissa.consultorio`.
+- **App en Ionic + React** en lugar de Kotlin (usuario, 2026-11-10; ADR 0008).
 - **Pines**: se acepta la tabla de `hardware-cableado-maqueta`.
 - **Roles**: 1 Administrador, 2 Asistente, 3 Paciente (el usuario cree que así es; verificar con
   `SELECT * FROM roles` al levantar la BD local).

@@ -41,7 +41,7 @@ a programar a ciegas: este proyecto ya tiene convenciones, helpers y reglas que 
 2. Comprueba que existe la spec aprobada o la ficha de carril (`docs/changes/`) que la cubre
    (P1). Si no existe, el siguiente paso es `/specify` o `/chore`, no programar.
 3. `git status` limpio y rama correcta.
-4. Lee las skills específicas de lo que vas a tocar (backend, android, firmware, hardware, pruebas).
+4. Lee las skills específicas de lo que vas a tocar (backend, ionic, firmware, hardware, pruebas).
 
 ## Mantener el mapa vivo
 - Cada vez que se cree una ruta, tabla, pantalla o archivo clave del módulo, añádelo al mapa.

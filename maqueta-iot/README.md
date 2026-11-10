@@ -6,7 +6,7 @@ los asientos y los ventiladores. Alcance **solo local**: no se despliega a produ
 
 | Carpeta | Contenido | Herramienta |
 |---|---|---|
-| `android/` | App del personal (Kotlin + Jetpack Compose) | Android Studio |
+| `app/` | App del personal (Ionic + React; Android con Capacitor) | Navegador (`npm run dev`) y Android Studio |
 | `firmware/` | Programa del ESP32 | VS Code + PlatformIO |
 | `simulador/` | Simulador del ESP32 para probar sin hardware | Node 22 (Docker) |
 | `docs/` | Mapa del proyecto, contrato de la API (`API_IOT.md`) y fotos de referencia | — |
@@ -19,5 +19,5 @@ Los endpoints `/api/v1/iot/*` y sus tablas viven en `backend/` (módulo `backend
 3. Las fases y reglas del módulo están en `CLAUDE.md`, sección "Módulo maqueta IoT".
 
 ## Secretos
-Nunca se suben: `firmware/include/secrets.h`, `android/local.properties`, `simulador/.env`.
+Nunca se suben: `firmware/include/secrets.h`, `app/.env`, `simulador/.env`.
 Cada carpeta explica cómo crear su copia local a partir de la plantilla.

@@ -1,6 +1,6 @@
 ---
 spec: 019-consultorio-iot-acceso
-status: approved         # draft | approved (solo el usuario aprueba)
+status: draft         # draft | approved (solo el usuario aprueba)
 exploration: none        # sin ciclo de candidatos por decisión del usuario (ver Decisiones)
 threshold: 80
 floor: 3
@@ -27,7 +27,7 @@ pantalla, y los criterios K1 y K2 de la spec se comprueban al implementar.
 ## Resultado
 
 **Sin diseño por candidatos.** Motivo: maqueta de uso local; la vista web del QR es un modal que
-reutiliza `ModalFormulario` del portal y la app Android no se puede medir con `evaluate.mjs`.
+reutiliza `ModalFormulario` del portal; la app es Ionic (web en un WebView) y se revisa en el navegador a 390 px y en el emulador.
 Comprobación de los criterios de la spec al implementar:
 
 | Puerta o KPI | Objetivo | Cómo se comprueba | |
@@ -35,7 +35,7 @@ Comprobación de los criterios de la spec al implementar:
 | K1 · QR visible sin desplazarse (CA1) | visible a 390 px | test de Vitest (el SVG se monta dentro del diálogo) + verificación manual a 390 px en el navegador | pendiente |
 | K2 · Resultado del escaneo entendible (CA3, CA5) | estado con texto e icono | test unitario del mapeo motivo → texto e icono + verificación manual en emulador | pendiente |
 | G-contraste (P16) | texto ≥ 4.5:1 | pares de tokens elegidos abajo, todos ≥ 4.5:1 | ✅ por cálculo |
-| G-toque | ≥ 48 dp en la app, ≥ 44 px en la web | verificación manual (Accessibility Scanner en Android) | pendiente |
+| G-toque | ≥ 48 px en la app, ≥ 44 px en la web | `tamanoTactil.test.js` (regla en `tema.css`) + verificación manual en el navegador a 390 px | pendiente |
 
 ## Imágenes de muestra
 
@@ -52,14 +52,17 @@ Ninguna.
 - Estados: cargando (texto en la región `role="status"`), error (`role="alert"` + "Reintentar"),
   listo.
 
-### App Android (vertical, ancho de celular)
+### App de la maqueta (Ionic + React, vertical, ancho de celular)
 Misma navegación que el panel web (`frontend/src/components/sidebar.jsx`), adaptada al celular:
 barra superior con el botón de menú (☰), el logo `logo-melissa-diente.png` y el título de la
 pantalla; el menú lateral (cajón) se abre desde la izquierda con el logo
 `logo-melissa-blanco.png` arriba, las opciones con icono y texto, la opción activa resaltada y
 "Cerrar sesión" al final. Solo las opciones del módulo, en este orden: **Inicio · Citas de hoy ·
 Escanear QR · Sala · Consultorio · Registros** (solo Administrador) **· Estado de la maqueta**.
-Contenido en columna con margen lateral de 16 dp; una acción principal por pantalla.
+Contenido en columna con margen lateral de 16 px (`--gutter` mínimo del sistema); una acción principal por pantalla.
+Piezas de Ionic: `IonMenu` (menú lateral), `IonHeader`/`IonToolbar` con `IonMenuButton`, `IonContent`,
+`IonCard`, `IonChip` (filtros), `IonSegment` (pestañas de registros), `IonFab` (escanear) e `IonAlert`
+(confirmar "Finalizar").
 
 | Pantalla | Estructura | Acción principal | Estados | Criterios |
 |---|---|---|---|---|
@@ -78,14 +81,14 @@ Contenido en columna con margen lateral de 16 dp; una acción principal por pant
 
 - **Del sistema (web):** `ModalFormulario` (diálogo), `.mf-btn` (primaria/secundaria),
   región `role="status"` y `<p role="alert">` para estados.
-- **Exclusivos de la app Android** (Material 3, tema propio; no se reutilizan en la web):
+- **Exclusivos de la app** (componentes React sobre Ionic, tema propio; no se reutilizan en la web):
   - *MenuLateral* (equivalente al `sidebar` del panel): fondo `--color-bg`, borde
     `--color-border`; opción activa con fondo `--primary-100` y texto e icono `--color-text`;
-    inactivas en `--color-text`; cada opción ≥ 48 dp; las opciones dependen del rol.
+    inactivas en `--color-text`; cada opción ≥ 48 px; las opciones dependen del rol.
   - *ChipEtapa*: texto + icono por etapa (Programada, En sala, En consulta, Atendida, Cancelada);
     seleccionado con fondo `--primary-100`.
   - *TarjetaAccion* (inicio): superficie `--color-surface`, borde `--color-border`, icono + título
-    en `--color-text`, altura ≥ 72 dp.
+    en `--color-text`, altura ≥ 72 px.
   - *TarjetaResultado*: aprobado = borde y icono `--color-success`; rechazado = borde y icono
     `--color-danger`; título y motivo en `--color-text` (el color nunca es el único indicador).
   - *CeldaAsiento*: nombre del asiento, estado en texto e iconos de luz/ventilador; ocupado con
@@ -93,35 +96,36 @@ Contenido en columna con margen lateral de 16 dp; una acción principal por pant
     `--color-text-muted`; deshabilitado con texto `--color-text-muted` y "Sin sensor". Nunca `--color-text-muted`
     sobre `--primary-100` (3.87:1, no cumple).
   - *AvisoConexion*: banda con icono y texto en `--color-text` sobre `--primary-50`.
-- **Mapeo de tokens en la app** (`ui/theme/Color.kt`, sin modo oscuro, como el sistema):
-  primary = `--primary-700` `#b63d62` (texto blanco encima 5.48:1; evita DS4),
-  onPrimary = `--color-on-primary`, background = `--color-bg`, surface = `--color-surface`,
-  onSurface = `--color-text`, onSurfaceVariant = `--color-text-muted`, outline =
-  `--color-text-muted` en controles (≥ 3:1; evita DS6), error = `--color-danger`, éxito =
-  `--color-success`. Sin color dinámico de Android 12+.
-- **Tipografía en la app:** `--font-sans` (Plus Jakarta Sans, licencia OFL) incluida como recurso
-  de fuente de la app; cuerpo 16 sp, mínimo 14 sp.
+- **Tokens en la app** (`src/estilos/tokens.css` con los valores de `system.md`; sin modo oscuro):
+  conectados a Ionic en `src/estilos/tema.css` (spec-mode §9): `--ion-color-primary` =
+  `--primary-700` `#b63d62` con `--ion-color-primary-contrast` = `--color-on-primary` (5.48:1; evita
+  DS4), `--ion-background-color` = `--color-bg`, `--ion-text-color` = `--color-text`,
+  `--ion-toolbar-background` = `--primary-700`, `--ion-item-background` = `--color-bg`,
+  `--ion-color-danger` = `--color-danger`, `--ion-color-success` = `--color-success`; bordes de
+  controles en `--color-text-muted` (≥ 3:1; evita DS6). Tema claro fijo.
+- **Tipografía en la app:** `--font-sans` (Plus Jakarta Sans, licencia OFL) autoalojada en la app
+  (`--ion-font-family`); cuerpo 16 px, mínimo 14 px.
 
 ## Cambios a incorporar al sistema
 
 | Token, componente o regla | Modo | Valor (menor) | Valor (mayor) | Motivo |
 |---|---|---|---|---|
-| Regla "App móvil de la maqueta": botón principal en `--primary-700`, contorno de control en `--color-text-muted`, objetivo táctil 48 dp | fijo | — | — | Cumplir P16 en la app sin crear tokens nuevos; se añade a "Reglas de uso" de `system.md` |
-| Inventario: vistas de la app Android y el modal "Código de acceso" del portal | — | — | — | Mantener el inventario completo |
+| Regla "App móvil de la maqueta": botón principal en `--primary-700`, contorno de control en `--color-text-muted`, objetivo táctil 48 px | fijo | — | — | Cumplir P16 en la app sin crear tokens nuevos; se añade a "Reglas de uso" de `system.md` |
+| Inventario: vistas de la app de la maqueta (Ionic) y el modal "Código de acceso" del portal | — | — | — | Mantener el inventario completo |
 
 ## Movimiento
 
-Ninguno, salvo las transiciones por defecto de navegación de Material.
+Ninguno, salvo las transiciones por defecto de navegación de Ionic (respetan `prefers-reduced-motion`).
 
 ## Accesibilidad
 
 - **Contraste:** todos los pares de texto usados ≥ 4.5:1 según `system.md`; botón principal
   blanco sobre `--primary-700`.
-- **Toque:** 48 dp en la app; 44 px en la web.
-- **Estados:** siempre texto + icono; iconos con `contentDescription` (Android) o `aria-hidden`
+- **Toque:** 48 px en la app; 44 px en la web.
+- **Estados:** siempre texto + icono; iconos con `aria-label` si informan o `aria-hidden`
   si son decorativos (web).
 - **Web:** el modal anuncia su título; foco al botón "Cerrar" al abrir; Escape cierra.
-- **Android:** textos en `strings.xml`; funciona con TalkBack (orden: título, estado, acción).
+- **App:** textos en español en los componentes; funciona con TalkBack en el emulador (orden: título, estado, acción); avisos en una región `role="status"` siempre montada.
 
 ## Decisiones
 
@@ -131,3 +135,4 @@ Ninguno, salvo las transiciones por defecto de navegación de Material.
 | 2026-11-10 | diseño | Botón principal blanco sobre `--color-primary` no llega a 4.5:1 (DS4) | En la app se usa `--primary-700` | `docs/design/system.md` |
 | 2026-11-10 | diseño | ¿Cómo se navega la app? | Menú lateral como el del panel web, solo con las opciones del módulo, más "Citas de hoy" y su detalle | usuario |
 | 2026-11-10 | supuesto | Modo oscuro en la app | No aplica, igual que el sistema | `docs/design/system.md` |
+| 2026-11-10 | refinado | La app pasa de Kotlin a Ionic + React | Mismas pantallas, componentes y reglas; piezas de Ionic, tokens en CSS y medidas en px | usuario |

@@ -27,7 +27,7 @@ Este módulo **no** toca producción: nada de `docker-compose.prod.yml`, `.env.p
 ## Red local (celular y ESP32)
 - Todo en la **misma red WiFi de 2.4 GHz** (el ESP32 no ve redes de 5 GHz).
 - IP de la PC: `ipconfig` → "Dirección IPv4" del adaptador WiFi. Va en `local.properties`
-  (Android) y `secrets.h` (ESP32); nunca en git.
+  (`app/.env`) y `secrets.h` (ESP32); nunca en git.
 - Firewall de Windows (PowerShell como administrador, una vez):
   `New-NetFirewallRule -DisplayName "Dentissa API local" -Direction Inbound -Protocol TCP -LocalPort 3000 -Action Allow -Profile Private`
   y la red WiFi marcada como **Privada**.
@@ -40,7 +40,7 @@ Este módulo **no** toca producción: nada de `docker-compose.prod.yml`, `.env.p
 | Backend + web | `npm test` (raíz) | no usan BD ni servicios reales |
 | Lint backend | `npm run lint --prefix backend` | 5 errores previos; no sumar |
 | Lint web | `npm run lint --prefix frontend` | 10 errores previos; no sumar |
-| Android | `.\gradlew.bat test` en `maqueta-iot/android` | |
+| App Ionic | `npm test` en `maqueta-iot/app` | Vitest; consulta por texto |
 | Firmware | `pio test -e native` en `maqueta-iot/firmware` | |
 Un commit por tarea solo con sus suites en verde (Conventional Commits en español).
 

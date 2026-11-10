@@ -192,8 +192,9 @@ Puertas: las de `design-spec/references/criterios.md` §2. Rúbrica: pesos por d
 | 2026-11-10 | supuesto | Asientos sin botón físico (4 o 6) | Los no montados se deshabilitan por configuración y no cuentan en la capacidad | usuario |
 
 ## Notas para /plan
-- App Android en Kotlin + Jetpack Compose (`maqueta-iot/android`, paquete `mx.dentissa.consultorio`),
-  CameraX + ML Kit para leer el QR; login con el endpoint existente.
+- App del personal en Ionic + React con Capacitor para Android (`maqueta-iot/app`), lectura del QR con
+  el plugin de ML Kit y "pegar código" para probar en el navegador; login con el endpoint existente
+  (decisión del usuario, 2026-11-10; antes Kotlin + Compose).
 - Firmware ESP32-WROOM con PlatformIO (`maqueta-iot/firmware`); el ESP32 nunca habla con MySQL,
   consulta la API cada ~2 s con `X-Device-Key` (clave guardada como hash) y decide LED/ventilador en local.
 - Endpoints `/api/v1/iot/*` en `backend/src/modules/iot/`; contrato en `maqueta-iot/docs/API_IOT.md`
@@ -214,3 +215,4 @@ Puertas: las de `design-spec/references/criterios.md` §2. Rúbrica: pesos por d
 | 2026-11-10 | Aprobada | Revisión del usuario |
 | 2026-11-10 | Añade H8 (Citas de hoy y recorrido del QR, CA25–CA26) | Petición del usuario al aprobar el diseño; aprobada por el usuario el mismo día |
 | 2026-11-10 | Añade CA27; ajusta decisiones de P13, P14, P16, borrados, rechazos y CI | Respuestas del usuario a /analyze (ronda 1); aprobadas por el usuario el mismo día |
+| 2026-11-10 | "Notas para /plan": la app pasa de Kotlin a Ionic + React | Decisión del usuario; no cambia ningún criterio |
