@@ -78,8 +78,11 @@ completo del pizarrón (`maqueta-iot/docs/pizarron.jpg`).
 - [ ] CA14 · Dado un paciente en consulta o la sala vacía, cuando el personal intenta llamar al
   siguiente, entonces la acción no está disponible y se explica por qué.
 - [ ] CA15 · Dado un paciente en consulta, cuando el personal confirma "Finalizar", entonces se
-  registra su salida, queda "atendido", el consultorio queda libre y la app avisa que la cita se
+  registra su salida, queda "atendida", el consultorio queda libre y la app avisa que la cita se
   completa cuando la doctora capture el expediente.
+- [ ] CA27 · Dada una cita cancelada mientras su paciente está en sala, cuando el personal mira la
+  sala o pulsa "Llamar siguiente", entonces esa cita ya no aparece en espera, no cuenta para la
+  ocupación y no puede ser llamada.
 - [ ] CA16 · Dado un paciente atendido, cuando la doctora captura su expediente en la web como hoy,
   entonces la cita pasa a `completada`; mientras no lo haga, la cita sigue `pendiente` en la web.
 
@@ -176,11 +179,16 @@ Puertas: las de `design-spec/references/criterios.md` §2. Rúbrica: pesos por d
 | 2026-11-09 | brecha | Orden del turno | Hora de cita más temprana; empate, el que entró antes | usuario |
 | 2026-11-09 | contradicción | P13 pide auditar accesos denegados y lecturas de datos de pacientes en almacenamiento de solo anexado, y el sistema aún no tiene tabla general de auditoría | Los registros del módulo, de solo anexado, son su auditoría (CA24); los accesos denegados del módulo no se auditan hasta que exista la auditoría general. Desviación aceptada para un módulo solo local | usuario |
 | 2026-11-10 | brecha | Tamaño: ~24 criterios | Se mantiene en una sola spec; las tareas siguen las fases de `CLAUDE.md` | usuario |
-| 2026-11-10 | supuesto | P16 se mide en navegador; la app móvil no | La app cumple contraste y tamaño táctil con verificación manual en `/review`; `/design-spec` solo para la vista web del QR | agente |
+| 2026-11-10 | supuesto | P16 se mide en navegador; la app móvil no | La app cumple contraste y tamaño táctil con tests de tokens y tamaños más verificación manual en el emulador; `/design-spec` solo para la vista web del QR | usuario (respuesta a /analyze A8) |
 | 2026-11-10 | supuesto | Tiempos (ventana 30 min, puerta 5 s, orden vence 60 s, antirrebote 500 ms, sin señal 90 s, refresco ≤ 5 s) | Valores de esta spec; el contrato técnico los copia a su tabla de constantes como única fuente para el código | usuario (prompt del módulo) |
-| 2026-11-10 | supuesto | P14 `X-Request-Id` aún no existe en el sistema | No se implementa en esta spec; las rutas nuevas lo heredarán cuando exista | `docs/observability.md` |
+| 2026-11-10 | supuesto | P14 `X-Request-Id` aún no existe en el sistema | Se implementa solo en las rutas del módulo (`/iot`); el resto de la API sigue como hoy | plan 019; /analyze A14 |
 | 2026-11-10 | brecha | ¿La app necesita una vista de citas y un menú como el del panel web? | Sí: "Citas de hoy" con etapa y recorrido del QR (H8, CA25–CA26) y menú lateral como el del panel, solo con las opciones del módulo | usuario |
 | 2026-11-10 | diseño | ¿Ciclo de candidatos? | Acta sin ciclo: [design.md](design.md) | usuario |
+| 2026-11-10 | contradicción | P13 también pide auditar las lecturas de datos de pacientes y del propio registro | La excepción del módulo se amplía: solo se auditan escaneos, llamadas y finalizaciones (CA24); las lecturas no, hasta que exista la auditoría general | usuario (respuesta a /analyze A7) |
+| 2026-11-10 | implícita | ¿Se pueden borrar citas o usuarios con registros de la maqueta? | No se pierden registros: la web no borra citas (solo las cancela) y un usuario con información asociada se desactiva en lugar de borrarse | usuario; `backend/src/modules/users/user.service.js` (`deleteUsuario`) |
+| 2026-11-10 | brecha | Cita cancelada mientras está en sala | Sale de la sala, no cuenta y no puede ser llamada (CA27) | usuario (respuesta a /analyze A17) |
+| 2026-11-10 | supuesto | ¿Se registran las llamadas o finalizaciones rechazadas? | No: CA24 se refiere a las acciones que se ejecutan; un rechazo no cambia nada | agente (/analyze A20) |
+| 2026-11-10 | supuesto | Pruebas de la app y del firmware en CI | Se ejecutan en la PC del usuario antes de cada commit; CI sigue corriendo solo backend y web | usuario (respuesta a /analyze A22) |
 | 2026-11-10 | supuesto | Asientos sin botón físico (4 o 6) | Los no montados se deshabilitan por configuración y no cuentan en la capacidad | usuario |
 
 ## Notas para /plan
@@ -205,3 +213,4 @@ Puertas: las de `design-spec/references/criterios.md` §2. Rúbrica: pesos por d
 |---|---|---|
 | 2026-11-10 | Aprobada | Revisión del usuario |
 | 2026-11-10 | Añade H8 (Citas de hoy y recorrido del QR, CA25–CA26) | Petición del usuario al aprobar el diseño; aprobada por el usuario el mismo día |
+| 2026-11-10 | Añade CA27; ajusta decisiones de P13, P14, P16, borrados, rechazos y CI | Respuestas del usuario a /analyze (ronda 1); aprobadas por el usuario el mismo día |

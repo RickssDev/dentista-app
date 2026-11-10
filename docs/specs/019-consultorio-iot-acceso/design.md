@@ -72,7 +72,7 @@ Contenido en columna con margen lateral de 16 dp; una acción principal por pant
 | Sala | ocupación `n / capacidad`; cuadrícula 2×3 como el pizarrón (A4–A6 arriba, A1–A3 abajo): cada asiento con su nombre, "Ocupado"/"Libre", icono de luz y, si existe, de ventilador con "Encendido"/"Apagado"; deshabilitados en gris con "Sin sensor"; debajo, lista "En espera" (hora, nombre + inicial, folio) | — | cargando, sin conexión (aviso con hora de la última señal), sala vacía | CA6, CA10–CA12, CA18 |
 | Consultorio | tarjeta "En consulta" (nombre + inicial, folio, hora de entrada) o "Consultorio libre"; "Siguiente: …" | Llamar siguiente / Finalizar (con confirmación) | deshabilitado con motivo, enviando, hecho (aviso de expediente pendiente) | CA13–CA15 |
 | Registros (Administrador) | selector de día; pestañas Entradas · Asientos · Ventiladores · Consultorio; filas con hora, sujeto y resultado (entradas: aprobado/rechazado + motivo) | — | cargando, vacío, error | CA17 |
-| Estado de la maqueta | "En línea"/"Sin conexión" con icono, hora del último latido, órdenes pendientes | — | — | CA12 |
+| Estado de la maqueta | "En línea"/"Maqueta sin conexión" con icono, hora del último latido, órdenes pendientes | — | — | CA12 |
 
 ## Componentes
 

@@ -22,21 +22,21 @@ integración; todo en local.
 | Principio | Resultado | Justificación / ajuste | Cómo se verifica |
 |---|---|---|---|
 | P1 Spec antes de implementar | ✅ | Spec 019 `approved` y diseño `approved` | manual: `aidd.py validate` |
-| P2 Tests por feature | ✅ | Cada CA con test en Trazabilidad; cuatro suites (Jest, Vitest, JUnit, Unity) | test: suites en verde por tarea |
+| P2 Tests por feature | ✅ | Cada CA con test en Trazabilidad; cuatro suites (Jest, Vitest, JUnit, Unity). CI corre Jest y Vitest; JUnit y Unity se corren en la PC antes de cada commit (excepción aceptada por el usuario el 2026-11-10, /analyze A22) | test: suites en verde por tarea |
 | P3 Dependencias nuevas con ADR | ✅ | Tabla verificada en ADR 0007 | manual: `/review` cruza manifiestos con el ADR |
 | P4 Arquitectura con ADR | ✅ | Clientes nuevos (app y dispositivo) y autenticación por clave en ADR 0006 | manual: `/review` |
 | P5 Producción solo con aprobación | ➖ | Alcance solo local; no hay `/release` a producción | — |
 | P6 Rollback documentado | ✅ | Ver Rollout: respaldo local previo y reversión de commits | manual: respaldo hecho antes de migrar (tarea de migración) |
-| P7 Migraciones compatibles | ✅ | Solo expand (tablas nuevas, columnas nullable), archivos versionados (ADR 0005) | manual: aplicar `schema.sql` + migraciones sobre una base vacía en el contenedor; test: el código viejo de `citas` sigue pasando |
+| P7 Migraciones compatibles | ✅ | Solo expand (tablas nuevas, columnas nullable), archivos versionados (ADR 0005) | test: `backend/scripts/probar-migraciones.sh` aplica `schema.sql` + migraciones dos veces sobre una base vacía del contenedor y termina sin error |
 | P8 Autorización en el servidor | ✅ | `verifyToken`+`authorizeRoles` o `verificarDispositivo` en cada ruta | test: `iot.permisos.test.js` (401/403 por ruta y rol) |
 | P9 Entrada validada y SQL con `?` | ✅ | Lista blanca por endpoint; SQL solo en `iot.repository.js` | test: `iot.entrada.test.js`; lint: búsqueda de SQL interpolado en `/review` |
 | P10 Secretos fuera del repo | ✅ | `.gitignore` del módulo; clave del dispositivo solo como hash | test: `git check-ignore` en la tarea de estructura; gitleaks en CI |
 | P11 Sin vulnerabilidades críticas o altas | ✅ | Línea base 2026-11-10: 0 altas/críticas en backend y frontend; `qrcode.react` sin dependencias | test: `npm audit --audit-level=high` en `/review` |
 | P12 Modelo de amenazas | ✅ | Sección "Modelo de amenazas" | test: uno por `TM#` |
-| P13 Auditoría de datos sensibles | ❌ aceptado: los registros del módulo (solo anexado) son su auditoría; los accesos denegados del módulo no se registran hasta la auditoría general — aprobado por el usuario el 2026-11-09 | CA24 cubre escaneos, llamadas y finalizaciones | test: `iot.auditoria.test.js` |
+| P13 Auditoría de datos sensibles | ❌ aceptado: los registros del módulo (solo anexado) son su auditoría; ni los accesos denegados ni las lecturas de datos de pacientes o de los registros del módulo se auditan hasta la auditoría general — aprobado por el usuario el 2026-11-09 y ampliado el 2026-11-10 (/analyze A7) | CA24 cubre escaneos, llamadas y finalizaciones | test: `iot.auditoria.test.js` |
 | P14 Correlación por petición | ✅ | Middleware `requestId` montado solo en el router `/iot` (el resto de la API sigue como hoy) | test: `iot.request-id.test.js` (cabecera presente y reutilizada si viene válida) |
-| P15 Logs sin datos sensibles | ✅ | Ningún log con token QR, `X-Device-Key` ni JWT | test: `iot.logs.test.js` espía `console.*` en flujos con error |
-| P16 Accesibilidad WCAG 2.1 AA | ✅ | Pares de color ≥ 4.5:1 ya calculados (design.md); 48 dp; texto + icono | test: `ColoresContrasteTest` (JUnit calcula los contrastes de `Color.kt`); manual: Accessibility Scanner y TalkBack en emulador; teclado y foco del modal web |
+| P15 Logs sin datos sensibles | ✅ | Ningún log con token QR, `X-Device-Key` ni JWT, ni en el backend ni en logcat (log de OkHttp solo en debug, nivel `HEADERS`, `Authorization` oculto, sin cuerpos) | test: `iot.logs.test.js` espía `console.*`; `RedLogTest` (JUnit) comprueba nivel y redacción |
+| P16 Accesibilidad WCAG 2.1 AA | ✅ | Pares de color ≥ 4.5:1 ya calculados (design.md); 48 dp; texto + icono | test: `ColoresContrasteTest`; `TamanoTactilTest` (los componentes táctiles usan `Dimens.toqueMinimo` ≥ 48 dp); `ModalQrCita.test.jsx` foco inicial en "Cerrar" y cierre con Escape; manual: Accessibility Scanner y TalkBack en emulador |
 | P17 Sin lógica de negocio en vistas | ✅ | Reglas en `iot.service.js`; la app solo presenta y valida formato del QR; el firmware solo decide LED/ventilador (regla física local, CA8) | manual: `/review` |
 | P18 Metadatos por ruta indexable | ➖ | No se crean rutas públicas; el modal vive en `/paciente/citaspaciente` | — |
 | P19 Noindex fuera de lo público | ➖ | Sin rutas nuevas | — |
@@ -50,6 +50,9 @@ integración; todo en local.
 | `backend/src/middlewares/` | `verificarDispositivo.js`, `requestId.js` (nuevos); limitadores nuevos en `rateLimiters.js` | medio: seguridad |
 | `backend/src/routes/index.js` | `router.use('/iot', iotRoutes)` | bajo (ruta de contrato) |
 | `backend/scripts/crear-dispositivo.js` (nuevo) | Genera la clave, imprime una vez, guarda el hash | bajo |
+| `backend/scripts/probar-migraciones.sh` (nuevo) | Aplica `schema.sql` + migraciones dos veces sobre una base vacía temporal del contenedor | bajo |
+| `backend/src/modules/citas/citas.repository.js` | `getCitasPorPeriodo` con columnas explícitas (sin `qr_token` ni `etapa_iot`) | bajo: respuesta existente sin cambios visibles |
+| `backend/tests/historial/` (nuevo) | Test de que finalizar-cita completa una cita atendida en la maqueta (CA16) | — |
 | `backend/tests/iot/` (nuevo) | Tests de servicio, permisos, entrada, auditoría, logs, request-id | — |
 | `backend/docker-compose.iot.yml` (nuevo) | Servicio `simulador` | bajo |
 | `frontend/src/services/iotService.js` (nuevo) | `obtenerQrCita(idCita)` con `api()` | bajo |
@@ -100,6 +103,15 @@ registro_consultorio(id_registro_consultorio PK, id_consultorio FK, id_cita FK, 
 citas + qr_token CHAR(43) NULL UNIQUE, + etapa_iot ENUM('en_sala','en_consulta','atendida') NULL
 -- 003_iot_semilla.sql: C1; A1–A6 (habilitados según los botones montados); V1–V6 con V1→A1 y V3→A3
 ```
+- Llaves foráneas sin `ON DELETE` (RESTRICT): un registro nunca se pierde. Un usuario con
+  registros se desactiva con la lógica actual de `user.service.deleteUsuario` (error 1451) y la web
+  no borra citas (solo las cancela).
+- Folio: `'C'` + `id_cita` con ceros a la izquierda hasta 3 dígitos (`C001`, `C042`, `C1234`);
+  se calcula en el servicio, no se guarda.
+- Semilla: A1–A6 habilitados por defecto; los asientos sin botón se deshabilitan con un `UPDATE`
+  documentado en la migración.
+- Una cita `cancelada` se excluye de la sala, de la ocupación y del turno aunque tenga
+  `etapa_iot='en_sala'` (CA27).
 - Índices: `registro_*` por `fecha_hora`; `comando_iot` por `(id_dispositivo, ejecutado_en, vence_en)`.
 - Etapa calculada: `cancelada` si `citas.estado='cancelada'`; si no, `etapa_iot` o `programada`.
 - Todas las fechas se escriben desde el servicio con la hora de `America/Mexico_City`
@@ -146,59 +158,66 @@ previos), `gradlew test` y `pio test -e native` según lo tocado.
 | TM1 | Spoofing: un aparato se hace pasar por la maqueta | A07:2025 · API2:2023 | `/dispositivo/*` | `X-Device-Key` de 256 bits, guardada como SHA-256, comparación en tiempo constante, dispositivo activo | `iot.permisos.test.js`: clave ausente o inválida → 401 y sin cambios (CA23) |
 | TM2 | Spoofing/Elevation: un Paciente o alguien sin sesión usa acciones del personal | A01:2025 · API5:2023 | rutas de personal | `verifyToken` + `authorizeRoles('Administrador','Asistente')`; la app rechaza rol Paciente | `iot.permisos.test.js` (401/403); `LoginViewModelTest` (CA22) |
 | TM3 | Elevation: un Asistente lee registros históricos | A01:2025 | `/registros/:tipo` | `authorizeRoles('Administrador')`; menú sin la opción | `iot.permisos.test.js`; `MenuPorRolTest` (CA22) |
-| TM4 | Information disclosure: un paciente pide el QR de otra cita | A01:2025 · API1:2023 | `/mis-citas/:idCita/qr` | propiedad verificada; 404 idéntico para ajena e inexistente | `iot.service.test.js` mensajes iguales (CA19) |
+| TM4 | Information disclosure: un paciente pide el QR de otra cita | A01:2025 · API1:2023 | `/mis-citas/:idCita/qr` | propiedad verificada; 404 idéntico para ajena e inexistente | `iot.qr.test.js` mensajes iguales (CA19) |
 | TM5 | Tampering/replay: el mismo QR usado dos veces o a la vez | A04:2025 | `/qr/validar` | transacción con `SELECT … FOR UPDATE` sobre la cita y comprobación de entrada aprobada previa | `iot.concurrencia.test.js` (CA20) |
-| TM6 | Tampering: QR inventado o alterado | A04:2025 | `/qr/validar` | formato exacto, token de 256 bits aleatorio, búsqueda exacta; intento registrado | `iot.service.test.js` (CA21) |
-| TM7 | Information disclosure: la app recibe más datos de los necesarios | A01:2025 · API3:2023 · MASVS-PRIVACY | respuestas `/iot` | mapeo a DTO con nombre + inicial, folio, hora; sin motivo, servicio ni teléfono | `iot.service.test.js` comprueba las llaves exactas (CA18) |
+| TM6 | Tampering: QR inventado o alterado | A04:2025 | `/qr/validar` | la app envía a validar todo código leído; la API exige formato exacto, token de 256 bits aleatorio y búsqueda exacta; todo intento (incluido `formato_invalido`) se registra | `iot.qr.test.js` (CA21) |
+| TM7 | Information disclosure: la app recibe más datos de los necesarios | A01:2025 · API3:2023 · MASVS-PRIVACY | respuestas `/iot` | mapeo a DTO con nombre + inicial, folio, hora; sin motivo, servicio ni teléfono | `iot.citas.test.js` comprueba las llaves exactas (CA18) |
 | TM8 | DoS / fuerza bruta de QR o de claves | A04:2025 · API4:2023 | `/qr/validar`, `/dispositivo/*` | limitadores por IP (`limitadorQr`, `limitadorDispositivo`); lotes de máx. 50 eventos | `iot.limites.test.js` → 429 |
 | TM9 | Repudiation: alguien niega haber dejado pasar o finalizado | A09:2025 | registros | registro con `id_usuario` y hora; sin rutas de edición/borrado | `iot.auditoria.test.js` (CA24) |
-| TM10 | Information disclosure en logs | A09:2025 | backend, firmware | no registrar token, clave ni JWT; mensajes genéricos | `iot.logs.test.js`; revisión del serial en `/review` |
+| TM10 | Information disclosure en logs | A09:2025 · MASVS-STORAGE | backend, app, firmware | no registrar token, clave ni JWT; log de OkHttp solo en debug con nivel `HEADERS` y `Authorization` oculto | `iot.logs.test.js`; `RedLogTest`; verificación manual del monitor serie en T095 |
 | TM11 | Tampering: eventos falsos o malformados del dispositivo | A04:2025 · API8:2023 | `/dispositivo/eventos` | lista blanca de tipos, códigos y estados; lote atómico; secuencias repetidas ignoradas | `iot.entrada.test.js` |
-| TM12 | Tampering: una orden vieja abre la puerta tarde | A04:2025 | comandos | `vence_en`; solo se entregan pendientes y vigentes; `ack` de vencido → 409 | `iot.service.test.js` (CA7); `test_logica` del firmware |
-| TM13 | Information disclosure: sesión en claro en la red local | A02:2025 · MASVS-NETWORK · MASVS-STORAGE | app ↔ API | HTTP en claro solo en debug y solo en la LAN (alcance local aceptado en la spec); JWT en el sandbox, borrado al salir | manual: el build release no permite HTTP en claro (`NetworkSecurityTest` lee el manifiesto release) |
+| TM12 | Tampering: una orden vieja abre la puerta tarde | A04:2025 | comandos | `vence_en`; solo se entregan pendientes y vigentes; `ack` de vencido → 409 | `iot.dispositivo.test.js` (CA7); `test_logica` del firmware |
+| TM13 | Information disclosure: sesión en claro en la red local | A02:2025 · MASVS-NETWORK · MASVS-STORAGE | app ↔ API | HTTP en claro solo en debug y solo en la LAN (alcance local aceptado en la spec); JWT en el sandbox, borrado al salir | `NetworkSecurityTest` (el manifiesto principal no permite HTTP en claro) |
+| TM14 | Spoofing: `X-Device-Key` capturada en la LAN (viaja en claro) | A02:2025 · API2:2023 | ESP32 ↔ API | riesgo aceptado por el alcance local (ADR 0006); mitigación: clave por dispositivo, revocable con `activo=0` | `iot.dispositivo-auth.test.js` "dispositivo inactivo → 401" |
+| TM15 | Tampering: `X-Request-Id` del cliente para inyectar en logs | A03:2025 | `requestId` | solo se acepta `[A-Za-z0-9-]` de 8 a 64 caracteres; si no, se genera uno nuevo | `iot.request-id.test.js` "id inválido o largo se reemplaza" |
+| TM16 | Information disclosure: `qr_token` en claro en la base y en respuestas existentes | A01:2025 | `citas` | token de un solo uso; ninguna respuesta existente lo incluye (`getCitasPorPeriodo` con columnas explícitas) | `citas-periodo.test.js` "respuesta sin `qrToken` ni `qr_token`" |
 
 ## Trazabilidad
 | Criterio de aceptación | Cambio(s) | Test(s) |
 |---|---|---|
-| CA1: QR de cita pendiente de hoy o futura | `iot` (mis-citas/qr), `ModalQrCita`, `CitasPaciente` | `iot.service.test.js` "genera el QR de una cita propia"; `ModalQrCita.test.jsx` "muestra el QR y la instrucción"; verificación manual: K1 a 390 px en el navegador |
-| CA2: sin QR en cancelada o completada | `iot`, `CitasPaciente` | `iot.service.test.js` 409; `CitasPaciente.test.jsx` "sin botón Ver QR" |
-| CA3: escaneo aprobado | `iot` (qr/validar), app Escanear/Resultado | `iot.service.test.js` "aprueba dentro de la ventana"; `ResultadoViewModelTest`; verificación manual: K2 en emulador |
-| CA4: puerta 1 en ≤ 5 s, abierta 5 s | `iot` (comando), firmware, simulador | `iot.service.test.js` "crea ABRIR_PUERTA_1 con vencimiento"; `test_logica` "puerta se cierra tras PUERTA_ABIERTA_MS"; verificación manual: cronómetro en la integración (fase 7) |
-| CA5: rechazo con mensaje por motivo | `iot`, app Resultado | `iot.service.test.js` un caso por motivo; `MotivoMensajeTest` (7 textos e iconos) |
-| CA6: sala llena | `iot` | `iot.service.test.js` "rechaza con 6 en sala"; "capacidad = habilitados" |
-| CA7: orden vencida no se ejecuta | `iot`, firmware | `iot.service.test.js` "no entrega vencidos"; `test_logica` "descarta vencido" |
+| CA1: QR de cita pendiente de hoy o futura | `iot` (mis-citas/qr), `ModalQrCita`, `CitasPaciente` | `iot.qr.test.js` "genera el QR de una cita propia"; `ModalQrCita.test.jsx` "muestra el QR y la instrucción"; verificación manual: K1 a 390 px en el navegador |
+| CA2: sin QR en cancelada o completada | `iot`, `CitasPaciente` | `iot.qr.test.js` 409; `CitasPaciente.test.jsx` "sin botón Ver QR" |
+| CA3: escaneo aprobado | `iot` (qr/validar), app Escanear/Resultado | `iot.qr.test.js` "aprueba dentro de la ventana"; `ResultadoViewModelTest`; verificación manual: K2 en emulador |
+| CA4: puerta 1 en ≤ 5 s, abierta 5 s | `iot` (comando), firmware, simulador | `iot.dispositivo.test.js` "crea ABRIR_PUERTA_1 con vencimiento"; `test_logica` "puerta se cierra tras PUERTA_ABIERTA_MS"; verificación manual: cronómetro en la integración (fase 7) |
+| CA5: rechazo con mensaje por motivo | `iot`, app Resultado | `iot.qr.test.js` un caso por motivo; `MotivoMensajeTest` (7 textos e iconos) |
+| CA6: sala llena | `iot` | `iot.qr.test.js` "rechaza con 6 en sala"; "capacidad = habilitados" |
+| CA7: orden vencida no se ejecuta | `iot`, firmware | `iot.dispositivo.test.js` "no entrega vencidos"; `test_logica` "descarta vencido" |
 | CA8: luz y ventilador al sentarse, sin red | firmware | `test_logica` "ocupado enciende LED y ventilador asignado"; verificación manual: en mesa sin WiFi (fase 5) |
 | CA9: antirrebote 500 ms | firmware | `test_logica` "toque < ANTIRREBOTE_MS no cambia estado" |
-| CA10: asiento sin ventilador; relación configurable | `iot` (config), firmware | `iot.service.test.js` "config refleja la relación de la BD"; `test_logica` "sin ventilador solo LED" |
-| CA11: sala refleja cambios en ≤ 5 s con texto e icono | `iot` (sala, eventos), app Sala | `iot.service.test.js` "eventos actualizan sala"; `SalaViewModelTest` "refresca cada REFRESCO_APP_MS"; verificación manual: cronómetro en fase 4 |
-| CA12: sin conexión a los 90 s | `iot` (sala), app | `iot.service.test.js` "enLinea=false tras SIN_SENAL_S"; `SalaViewModelTest` "muestra aviso con hora" |
-| CA13: llamar siguiente | `iot`, app Consultorio | `iot.service.test.js` "elige hora más temprana; empate por entrada"; `ConsultorioViewModelTest` |
-| CA14: llamar no disponible | `iot`, app | `iot.service.test.js` 409 ×2; `ConsultorioViewModelTest` "botón deshabilitado con motivo" |
-| CA15: finalizar | `iot`, app | `iot.service.test.js` "registra salida y etapa atendida, estado sigue pendiente"; `ConsultorioViewModelTest` "pide confirmación y avisa expediente" |
-| CA16: cita se completa con el expediente | sin cambios en `historial` | test existente del flujo de historial no se modifica; `iot.service.test.js` "finalizar no cambia citas.estado" |
-| CA17: registros históricos | `iot` (registros), app Registros | `iot.service.test.js` por tipo y fecha; `RegistrosViewModelTest` |
-| CA18: solo nombre + inicial, folio y hora | `iot` (DTO), app | `iot.service.test.js` llaves exactas; `FormatoPacienteTest` |
-| CA19 (abuso): QR de cita ajena | `iot` | `iot.service.test.js` 404 igual a inexistente; `iot.permisos.test.js` |
+| CA10: asiento sin ventilador; relación configurable | `iot` (config), firmware | `iot.dispositivo.test.js` "config refleja la relación de la BD"; `test_logica` "sin ventilador solo LED" |
+| CA11: sala refleja cambios en ≤ 5 s con texto e icono | `iot` (sala, eventos), app Sala | `iot.dispositivo.test.js` "eventos actualizan sala"; `SalaViewModelTest` "refresca cada REFRESCO_APP_MS"; verificación manual: cronómetro en fase 4 |
+| CA12: sin conexión a los 90 s | `iot` (sala), app | `iot.consultorio.test.js` "enLinea=false tras SIN_SENAL_S"; `SalaViewModelTest` "muestra aviso con hora" |
+| CA13: llamar siguiente | `iot`, app Consultorio | `iot.consultorio.test.js` "elige hora más temprana; empate por entrada"; `ConsultorioViewModelTest` |
+| CA14: llamar no disponible | `iot`, app | `iot.consultorio.test.js` 409 ×2; `ConsultorioViewModelTest` "botón deshabilitado con motivo" |
+| CA15: finalizar | `iot`, app | `iot.consultorio.test.js` "registra salida y etapa atendida, estado sigue pendiente"; `ConsultorioViewModelTest` "pide confirmación y avisa expediente" |
+| CA16: cita se completa con el expediente | sin cambios en `historial` | `backend/tests/historial/finalizar-cita.test.js` "completa una cita con etapa_iot atendida"; `iot.consultorio.test.js` "finalizar no cambia citas.estado" |
+| CA27: cancelada en sala sale de la sala | `iot` | `iot.consultorio.test.js` "cancelada en sala no cuenta ni se llama" |
+| CA17: registros históricos | `iot` (registros), app Registros | `iot.registros.test.js` por tipo y fecha; `RegistrosViewModelTest` |
+| CA18: solo nombre + inicial, folio y hora | `iot` (DTO), app | `iot.citas.test.js` llaves exactas; `FormatoPacienteTest` |
+| CA19 (abuso): QR de cita ajena | `iot` | `iot.qr.test.js` 404 igual a inexistente; `iot.permisos.test.js` |
 | CA20 (abuso): escaneos simultáneos | `iot` | `iot.concurrencia.test.js` |
-| CA21 (abuso): QR inventado registrado | `iot` | `iot.service.test.js` + `iot.auditoria.test.js` |
+| CA21 (abuso): QR inventado registrado | `iot` | `iot.qr.test.js` + `iot.auditoria.test.js` |
 | CA22 (abuso): Paciente/sin sesión/Asistente en registros | `iot`, app | `iot.permisos.test.js`; `LoginViewModelTest`; `MenuPorRolTest` |
 | CA23 (abuso): aparato no registrado | `verificarDispositivo` | `iot.permisos.test.js` "401 y sin cambios" |
 | CA24: auditoría de escaneos, llamadas y finalizaciones | `iot` | `iot.auditoria.test.js`; "no existen rutas PUT/PATCH/DELETE de registros" |
-| CA25: citas de hoy con etapa y filtro | `iot` (citas-hoy), app Citas | `iot.service.test.js` orden y filtro; `CitasHoyViewModelTest` (vacío "No hay citas para hoy") |
-| CA26: recorrido de la cita | `iot` (recorrido), app Detalle | `iot.service.test.js`; `DetalleCitaViewModelTest` ("Sin movimientos todavía") |
+| CA25: citas de hoy con etapa y filtro | `iot` (citas-hoy), app Citas | `iot.citas.test.js` orden y filtro; `CitasHoyViewModelTest` (vacío "No hay citas para hoy") |
+| CA26: recorrido de la cita | `iot` (recorrido), app Detalle | `iot.citas.test.js`; `DetalleCitaViewModelTest` ("Sin movimientos todavía") |
 | TM1: dispositivo suplantado | `verificarDispositivo` | `iot.permisos.test.js` "clave inválida → 401 sin cambios" |
 | TM2: Paciente o sin sesión en rutas de personal | `iot.routes.js`, app Login | `iot.permisos.test.js`; `LoginViewModelTest` |
 | TM3: Asistente en registros | `iot.routes.js`, menú | `iot.permisos.test.js`; `MenuPorRolTest` |
-| TM4: QR de cita ajena | `iot.service` | `iot.service.test.js` "404 igual para ajena e inexistente" |
+| TM4: QR de cita ajena | `iot.service` | `iot.qr.test.js` "404 igual para ajena e inexistente" |
 | TM5: QR reutilizado o simultáneo | `iot.service` (transacción) | `iot.concurrencia.test.js` |
-| TM6: QR inventado | `iot.validacion`, `iot.service` | `iot.service.test.js` "formato_invalido / no_existe registrados" |
-| TM7: datos de más en respuestas | DTOs de `iot.service` | `iot.service.test.js` "llaves exactas" |
+| TM6: QR inventado | app Escáner, `iot.validacion`, `iot.service` | `EscanerViewModelTest` "formato inválido se envía a validar"; `iot.qr.test.js` "formato_invalido / no_existe registrados" |
+| TM7: datos de más en respuestas | DTOs de `iot.service` | `iot.citas.test.js` "llaves exactas" |
 | TM8: fuerza bruta / DoS | `rateLimiters.js` | `iot.limites.test.js` → 429 |
 | TM9: repudio | registros de solo anexado | `iot.auditoria.test.js` |
-| TM10: secretos en logs | backend, firmware | `iot.logs.test.js`; verificación manual: monitor serie en fase 5 |
+| TM10: secretos en logs | backend, app, firmware | `iot.logs.test.js`; `RedLogTest`; verificación manual: monitor serie en T095 |
 | TM11: eventos malformados | `iot.validacion` | `iot.entrada.test.js` "lote inválido no guarda nada" |
-| TM12: orden vencida | `iot.service`, firmware | `iot.service.test.js` "ack vencido → 409"; `test_logica` "descarta vencido" |
+| TM12: orden vencida | `iot.service`, firmware | `iot.dispositivo.test.js` "ack vencido → 409"; `test_logica` "descarta vencido" |
 | TM13: sesión en claro | app (build types) | `NetworkSecurityTest` "release sin HTTP en claro" |
+| TM14: clave en claro en la LAN | `verificarDispositivo` | `iot.dispositivo-auth.test.js` "inactivo → 401" |
+| TM15: `X-Request-Id` malicioso | `requestId` | `iot.request-id.test.js` |
+| TM16: `qr_token` expuesto | `citas.repository` | `citas-periodo.test.js` |
 | RNF: contraste ≥ 4.5:1 y 48 dp | app tema | `ColoresContrasteTest`; verificación manual: Accessibility Scanner |
 | RNF: solo tokens del sistema | app, web | `ColoresSistemaTest`; `ModalQrCita.test.jsx` |
 | RNF: logs sin QR, claves ni sesiones | backend | `iot.logs.test.js` |
@@ -242,8 +261,15 @@ No aplica: la spec no crea ni cambia rutas públicas; el modal del QR vive en un
   los 4xx quedan para errores reales.
 - **`X-Request-Id` solo en `/iot`**: cumple P14 en código nuevo sin cambiar el resto de la API.
 - **Hora de negocio escrita por la aplicación** (`iot.hora.js`): el contenedor de MySQL está en UTC.
-- **Color del QR en la web** tomado del token `--ink` con `getComputedStyle` (un atributo SVG no
-  acepta `var()`), con fondo `--bg`.
+- **Color del QR en la web** tomado del token `--color-text` (`--ink` en el CSS) con `getComputedStyle` (un atributo SVG no
+  acepta `var()`), con fondo `--color-bg`.
+- **Firmware sin red al arrancar** (/analyze A4): guarda la última config recibida y la última
+  secuencia en memoria no volátil (`Preferences` del core de Arduino, sin dependencia nueva); si
+  nunca recibió config, usa la de `config.h` (A1→V1, A3→V3, todos habilitados). Así CA8 se
+  cumple sin red.
+- **Envío de eventos** (/analyze A18): el ESP32 envía cada cambio de asiento o ventilador de
+  inmediato y reintenta los pendientes en cada consulta de comandos.
+- **Llamadas y finalizaciones rechazadas (409)** no se registran (/analyze A20; spec, Decisiones).
 - **Prueba de concepto de la app Android** (2026-11-10): ver ADR 0007; las versiones finales salen
   de ahí.
 

@@ -8,7 +8,7 @@ commit. Base: `http://<host>:3000/api/v1/iot` (solo red local).
 ## Registro de cambios
 | Versión | Fecha | Cambio |
 |---|---|---|
-| 1.0.0 | 2026-11-10 | Versión inicial (plan de la spec 019) |
+| 1.0.0 | 2026-11-10 | Versión inicial (plan de la spec 019), ajustada tras `/analyze` ronda 1: folio, `X-Request-Id`, envío de eventos, forma de `cita` y `enConsulta` |
 
 ## 1. Constantes
 Cada pieza las define en **un solo lugar**: backend `backend/src/modules/iot/iot.constants.js`;
@@ -24,6 +24,7 @@ firmware y simulador las reciben de `GET /dispositivo/config`; la app en `data/C
 | `SIN_SENAL_S` | 90 | s sin latido → sin conexión | backend | CA12 |
 | `ANTIRREBOTE_MS` | 500 | ms | firmware | CA8, CA9 |
 | `REFRESCO_APP_MS` | 3000 | ms | app | CA11 |
+| `ENVIO_EVENTOS` | inmediato al cambiar; reintento de pendientes en cada consulta de comandos | — | firmware, simulador | CA11 |
 | `CAPACIDAD_POR_DEFECTO` | asientos habilitados | — | backend | CA6 |
 
 ## 2. Autenticación
@@ -33,7 +34,8 @@ firmware y simulador las reciben de `GET /dispositivo/config`; la app en `data/C
 | Paciente | `Authorization: Bearer <jwt>` | `/mis-citas/:idCita/qr` (solo sus citas) |
 | Dispositivo (ESP32 o simulador) | `X-Device-Key: <clave>` (la API guarda solo su SHA-256) | `/dispositivo/*` |
 
-Toda respuesta lleva la cabecera `X-Request-Id`.
+Toda respuesta lleva la cabecera `X-Request-Id`. Si el cliente envía una con 8–64 caracteres de
+`[A-Za-z0-9-]`, se reutiliza; si no, se genera una nueva.
 
 ## 3. Formato de respuesta (el de Dentissa)
 ```json
@@ -49,7 +51,17 @@ instantes ISO 8601 con desfase (`2026-11-10T09:02:00-06:00`).
 - Texto: `consultorio:v1:<token>`; `<token>` = 32 bytes aleatorios en base64url (43 caracteres).
 - Motivos de rechazo, en este orden de evaluación:
   `formato_invalido` · `no_existe` · `cancelada` · `ya_usado` · `otra_fecha` · `fuera_de_ventana` · `sala_llena`.
-- Etapas: `programada` · `en_sala` · `en_consulta` · `atendida` · `cancelada`.
+- Etapas: `programada` · `en_sala` · `en_consulta` · `atendida` · `cancelada`. Una cita
+  `cancelada` nunca aparece en sala, no cuenta en la ocupación y no puede ser llamada.
+- Folio: `C` + `idCita` con ceros a la izquierda hasta 3 dígitos (`C001`, `C042`, `C1234`).
+
+### Objeto `cita` (respuestas de personal)
+```json
+{ "idCita": 1, "folio": "C001", "paciente": "Juan P.", "fecha": "2026-11-10", "hora": "09:00",
+  "etapa": "en_consulta", "entradaSala": "2026-11-10T08:58:00-06:00", "entradaConsultorio": "2026-11-10T09:05:00-06:00",
+  "salidaConsultorio": null }
+```
+`entradaSala`, `entradaConsultorio` y `salidaConsultorio` son `null` mientras no ocurren.
 
 ## 5. Endpoints
 
@@ -91,10 +103,13 @@ instantes ISO 8601 con desfase (`2026-11-10T09:02:00-06:00`).
   "dispositivo": { "enLinea": true, "ultimoLatido": "…", "comandosPendientes": 0 } } }
 ```
 `capacidad` = asientos habilitados; `ocupacion` = pacientes en etapa `en_sala`.
+`enConsulta` es `null` o un objeto `cita` (§4). Formas de cita por endpoint: `validar` y `citas-hoy`
+usan la forma corta del ejemplo; `enEspera` omite `etapa`; `recorrido`, `enConsulta`,
+`llamar-siguiente` y `finalizar` usan el objeto `cita` completo.
 
-**`POST /consultorio/llamar-siguiente`** → 200 `{ "payload": { "cita": { … } } }` · 409 si hay alguien en consulta o nadie en sala.
+**`POST /consultorio/llamar-siguiente`** → 200 `{ "payload": { "cita": <objeto cita> } }` con `etapa: "en_consulta"` · 409 si hay alguien en consulta o nadie en sala.
 
-**`POST /consultorio/finalizar`** → 200 `{ "payload": { "cita": { … } } }` · 409 si no hay nadie en consulta.
+**`POST /consultorio/finalizar`** → 200 `{ "payload": { "cita": <objeto cita> } }` con `etapa: "atendida"` · 409 si no hay nadie en consulta.
 
 ### Administrador
 **`GET /registros/:tipo?fecha=AAAA-MM-DD&pagina=1`**, `tipo` ∈ `entradas` · `asientos` · `ventiladores` · `consultorio` → 200
@@ -129,3 +144,8 @@ la última guardada se ignoran (reintentos). Al arrancar, el dispositivo contin�
 400 si un código, tipo o estado no es válido (no se guarda nada del lote).
 
 **`POST /dispositivo/latido`** — cuerpo `{}` → 200.
+
+### Dispositivo sin red
+El dispositivo guarda en memoria no volátil la última `config` y la última `secuencia`. Si arranca
+sin red, usa la config guardada (o la compilada en `config.h` si nunca recibió una) y sigue
+encendiendo LED y ventilador; los eventos quedan en cola y se envían al reconectar.
