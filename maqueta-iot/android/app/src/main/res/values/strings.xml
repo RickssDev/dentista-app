@@ -1,3 +1,145 @@
 <resources>
-    <string name="app_name">Consultorio</string>
+    <string name="app_name">Consultorio Dentissa</string>
+
+    <!-- Comunes -->
+    <string name="cargando">Cargando…</string>
+    <string name="reintentar">Reintentar</string>
+    <string name="cerrar">Cerrar</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="confirmar">Confirmar</string>
+    <string name="error_red">No se pudo conectar. Revisa la red e intenta de nuevo.</string>
+    <string name="sin_dato">—</string>
+    <string name="abrir_menu">Abrir menú</string>
+    <string name="cerrar_menu">Cerrar menú</string>
+    <string name="logo_clinica">Melissa López N. Odontología Integral</string>
+
+    <!-- Login -->
+    <string name="login_titulo">Acceso del personal</string>
+    <string name="login_subtitulo">Maqueta del consultorio</string>
+    <string name="login_correo">Correo</string>
+    <string name="login_contrasena">Contraseña</string>
+    <string name="login_mostrar">Mostrar contraseña</string>
+    <string name="login_ocultar">Ocultar contraseña</string>
+    <string name="login_entrar">Entrar</string>
+    <string name="login_entrando">Entrando…</string>
+    <string name="login_faltan_datos">Escribe tu correo y tu contraseña.</string>
+    <string name="login_solo_personal">Esta app es solo para el personal</string>
+    <string name="login_ayuda_demo">Datos de prueba: admin@demo o asistente@demo · contraseña demo1234</string>
+
+    <!-- Menú -->
+    <string name="menu_inicio">Inicio</string>
+    <string name="menu_citas">Citas de hoy</string>
+    <string name="menu_escanear">Escanear QR</string>
+    <string name="menu_sala">Sala</string>
+    <string name="menu_consultorio">Consultorio</string>
+    <string name="menu_registros">Registros</string>
+    <string name="menu_maqueta">Estado de la maqueta</string>
+    <string name="menu_cerrar_sesion">Cerrar sesión</string>
+
+    <!-- Inicio -->
+    <string name="inicio_saludo">Hola, %1$s</string>
+    <string name="inicio_rol">%1$s</string>
+    <string name="inicio_resumen">Resumen de hoy</string>
+    <string name="inicio_citas_hoy">Citas de hoy</string>
+    <string name="inicio_en_sala">En sala</string>
+    <string name="inicio_en_consulta">En consulta</string>
+    <string name="inicio_atendidas">Atendidas</string>
+    <string name="inicio_escanear_desc">Registrar la llegada de un paciente</string>
+    <string name="inicio_citas_desc">Ver quién falta, quién espera y quién ya pasó</string>
+    <string name="inicio_sala_desc">Asientos, ventiladores y lista de espera</string>
+
+    <!-- Etapas -->
+    <string name="etapa_todas">Todas</string>
+    <string name="etapa_programada">Programada</string>
+    <string name="etapa_en_sala">En sala</string>
+    <string name="etapa_en_consulta">En consulta</string>
+    <string name="etapa_atendida">Atendida</string>
+    <string name="etapa_cancelada">Cancelada</string>
+
+    <!-- Citas de hoy y detalle -->
+    <string name="citas_vacio">No hay citas para hoy</string>
+    <string name="citas_vacio_filtro">No hay citas en esta etapa</string>
+    <string name="citas_folio">Folio %1$s</string>
+    <string name="detalle_titulo">Cita %1$s</string>
+    <string name="detalle_recorrido">Recorrido</string>
+    <string name="detalle_sin_movimientos">Sin movimientos todavía</string>
+    <string name="evento_escaneo_aprobado">QR aprobado · entró a la sala</string>
+    <string name="evento_escaneo_rechazado">QR rechazado · %1$s</string>
+    <string name="evento_consultorio_entrada">Entró al consultorio</string>
+    <string name="evento_consultorio_salida">Salió del consultorio</string>
+
+    <!-- Escáner y resultado -->
+    <string name="escanear_ayuda">Apunta al código QR del paciente</string>
+    <string name="escanear_validando">Validando…</string>
+    <string name="escanear_no_parece">Este código no parece de una cita; se registra como intento.</string>
+    <string name="escanear_permiso_titulo">Se necesita la cámara</string>
+    <string name="escanear_permiso_texto">Para leer el código QR de la cita, permite el uso de la cámara.</string>
+    <string name="escanear_permiso_pedir">Permitir cámara</string>
+    <string name="escanear_permiso_ajustes">Abrir ajustes</string>
+    <string name="escanear_pegar">Pegar código (solo pruebas)</string>
+    <string name="escanear_pegar_validar">Validar código</string>
+    <string name="resultado_aprobado">Aprobado</string>
+    <string name="resultado_rechazado">Rechazado</string>
+    <string name="resultado_puerta">Puerta 1 abriéndose</string>
+    <string name="resultado_cita">%1$s · %2$s · cita de las %3$s</string>
+    <string name="resultado_escanear_otro">Escanear otro</string>
+    <string name="motivo_formato_invalido">El código no es de una cita de la clínica.</string>
+    <string name="motivo_no_existe">No existe ninguna cita con este código.</string>
+    <string name="motivo_cancelada">La cita está cancelada.</string>
+    <string name="motivo_ya_usado">Este código ya se usó para entrar.</string>
+    <string name="motivo_otra_fecha">La cita es de otro día.</string>
+    <string name="motivo_fuera_de_ventana">Fuera del horario permitido (30 min antes o después de la cita).</string>
+    <string name="motivo_sala_llena">La sala está llena.</string>
+    <string name="motivo_desconocido">El código no se pudo validar.</string>
+
+    <!-- Sala -->
+    <string name="sala_ocupacion">%1$d de %2$d lugares ocupados</string>
+    <string name="sala_asiento_ocupado">Ocupado</string>
+    <string name="sala_asiento_libre">Libre</string>
+    <string name="sala_sin_sensor">Sin sensor</string>
+    <string name="sala_luz_encendida">Luz encendida</string>
+    <string name="sala_luz_apagada">Luz apagada</string>
+    <string name="sala_ventilador_encendido">%1$s encendido</string>
+    <string name="sala_ventilador_apagado">%1$s apagado</string>
+    <string name="sala_en_espera">En espera</string>
+    <string name="sala_vacia">Nadie en la sala de espera</string>
+    <string name="sala_sin_conexion">Maqueta sin conexión · última señal %1$s</string>
+    <string name="sala_desactualizada">Sin conexión con el servidor; se muestran los últimos datos.</string>
+
+    <!-- Consultorio -->
+    <string name="consultorio_titulo">Consultorio %1$s</string>
+    <string name="consultorio_en_consulta">En consulta</string>
+    <string name="consultorio_libre">Consultorio libre</string>
+    <string name="consultorio_entrada">Entró a las %1$s</string>
+    <string name="consultorio_siguiente">Siguiente: %1$s · %2$s</string>
+    <string name="consultorio_sin_siguiente">Nadie en espera</string>
+    <string name="consultorio_llamar">Llamar siguiente</string>
+    <string name="consultorio_finalizar">Finalizar consulta</string>
+    <string name="consultorio_motivo_ocupado">No se puede llamar: hay un paciente en consulta.</string>
+    <string name="consultorio_motivo_vacio">No se puede llamar: no hay nadie en la sala.</string>
+    <string name="consultorio_confirmar_titulo">¿Finalizar la consulta?</string>
+    <string name="consultorio_confirmar_texto">Se registrará la salida de %1$s.</string>
+    <string name="consultorio_llamado">Pasa %1$s. Puerta 2 abriéndose.</string>
+    <string name="consultorio_finalizado">Salida registrada. La cita se completa cuando la doctora capture el expediente en la web.</string>
+
+    <!-- Registros -->
+    <string name="registros_dia">Día</string>
+    <string name="registros_dia_anterior">Día anterior</string>
+    <string name="registros_dia_siguiente">Día siguiente</string>
+    <string name="registros_entradas">Entradas</string>
+    <string name="registros_asientos">Asientos</string>
+    <string name="registros_ventiladores">Ventiladores</string>
+    <string name="registros_consultorio">Consultorio</string>
+    <string name="registros_vacio">Sin registros este día</string>
+    <string name="registros_mas">Cargar más</string>
+    <string name="registros_por">por %1$s</string>
+    <string name="registros_entrada_consultorio">Entrada</string>
+    <string name="registros_salida_consultorio">Salida</string>
+
+    <!-- Estado de la maqueta -->
+    <string name="maqueta_en_linea">En línea</string>
+    <string name="maqueta_sin_conexion">Maqueta sin conexión</string>
+    <string name="maqueta_ultimo_latido">Última señal: %1$s</string>
+    <string name="maqueta_comandos">Órdenes pendientes: %1$d</string>
+    <string name="maqueta_ayuda">Si la maqueta deja de enviar señal, revisa su WiFi y su alimentación.</string>
 </resources>
