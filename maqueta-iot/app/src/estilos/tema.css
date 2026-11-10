@@ -420,3 +420,56 @@ ion-icon.peligro {
 .tarjeta-resultado.error .tarjeta-resultado-icono {
   color: var(--color-danger);
 }
+
+/* ---- Sala ---- */
+.cuadricula-sala {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--espacio-chico);
+}
+
+.celda-asiento {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-chico);
+  min-height: var(--alto-tarjeta);
+  padding: var(--espacio-chico);
+  border: var(--borde) solid var(--color-text-muted);
+  border-radius: var(--radio);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: var(--texto-chico);
+}
+
+/* Ocupado: fondo --primary-100 y todo el texto en --color-text (nunca texto secundario encima) */
+.celda-asiento.ocupado {
+  background: var(--primary-100);
+}
+
+.celda-asiento.sin-sensor {
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.celda-asiento-detalle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-chico);
+}
+
+.lista-espera {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-chico);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista-espera li {
+  display: flex;
+  gap: var(--espacio);
+  padding: var(--espacio);
+  border-radius: var(--radio);
+  background: var(--color-surface);
+}
