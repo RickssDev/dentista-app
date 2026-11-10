@@ -84,3 +84,67 @@ ion-chip.seleccionado {
   outline: var(--borde) solid var(--color-focus);
   outline-offset: var(--borde);
 }
+
+/* ---- Componentes comunes (src/componentes) ---- */
+.estado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio);
+  padding: var(--espacio-grande) var(--margen-pantalla);
+  text-align: center;
+  color: var(--color-text);
+}
+
+.estado ion-icon {
+  font-size: var(--icono-estado);
+  color: var(--color-text-muted);
+}
+
+.estado-error ion-icon {
+  color: var(--color-danger);
+}
+
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-chico);
+  padding: var(--espacio);
+  border-radius: var(--radio);
+  background: var(--primary-50);
+  color: var(--color-text);
+}
+
+.tarjeta-accion {
+  margin: 0;
+  min-height: var(--alto-tarjeta);
+  border: var(--borde) solid var(--color-border);
+  border-radius: var(--radio);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: none;
+}
+
+.tarjeta-accion-contenido {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio);
+  padding: var(--margen-pantalla);
+}
+
+.tarjeta-accion-icono {
+  color: var(--primary-700);
+  font-size: var(--espacio-grande);
+}
+
+.tarjeta-accion-textos {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.tarjeta-accion-textos span {
+  color: var(--color-text-muted);
+  font-size: var(--texto-chico);
+}
