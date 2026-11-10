@@ -158,23 +158,23 @@ Sin capturas por decisión del usuario; ver el inventario.
 | Portal: citas | `/paciente/citaspaciente` | paciente | — | sin captura (decisión del usuario) |
 | Portal: perfil | `/paciente/perfil` | paciente | — | sin captura (decisión del usuario) |
 | Portal: modal "Código de acceso" | `/paciente/citaspaciente` · `ModalQrCita` | paciente | — | spec 019 |
-| App maqueta: login | Android · `LoginScreen` | personal | — | spec 019 |
-| App maqueta: inicio | Android · `InicioScreen` | personal | — | spec 019 |
-| App maqueta: citas de hoy | Android · `CitasHoyScreen` | personal | — | spec 019 |
-| App maqueta: detalle de cita | Android · `DetalleCitaScreen` | personal | — | spec 019 |
-| App maqueta: escanear QR | Android · `EscanerScreen` | personal | — | spec 019 |
-| App maqueta: resultado del escaneo | Android · `ResultadoScreen` | personal | — | spec 019 |
-| App maqueta: sala | Android · `SalaScreen` | personal | — | spec 019 |
-| App maqueta: consultorio | Android · `ConsultorioScreen` | personal | — | spec 019 |
-| App maqueta: registros | Android · `RegistrosScreen` | Administrador | — | spec 019 |
-| App maqueta: estado de la maqueta | Android · `EstadoMaquetaScreen` | personal | — | spec 019 |
+| App maqueta: login | Ionic · `Login.jsx` | personal | — | spec 019 |
+| App maqueta: inicio | Ionic · `Inicio.jsx` | personal | — | spec 019 |
+| App maqueta: citas de hoy | Ionic · `CitasHoy.jsx` | personal | — | spec 019 |
+| App maqueta: detalle de cita | Ionic · `DetalleCita.jsx` | personal | — | spec 019 |
+| App maqueta: escanear QR | Ionic · `Escaner.jsx` | personal | — | spec 019 |
+| App maqueta: resultado del escaneo | Ionic · `TarjetaResultado.jsx` | personal | — | spec 019 |
+| App maqueta: sala | Ionic · `Sala.jsx` | personal | — | spec 019 |
+| App maqueta: consultorio | Ionic · `Consultorio.jsx` | personal | — | spec 019 |
+| App maqueta: registros | Ionic · `Registros.jsx` | Administrador | — | spec 019 |
+| App maqueta: estado de la maqueta | Ionic · `EstadoMaqueta.jsx` | personal | — | spec 019 |
 
 ## Reglas de uso
 
 - Colores semánticos siempre acompañados de texto.
 - Una acción principal por pantalla.
 - Ningún valor literal de color, tamaño o espaciado fuera de los tokens en pantallas nuevas o modificadas (constitución P20).
-- App móvil de la maqueta (spec 019): botón principal con fondo `--primary-700` y texto `--color-on-primary` (5.48:1); contorno de controles en `--color-text-muted`; objetivo táctil mínimo de 48 dp; nunca `--color-text-muted` sobre `--primary-100` (3.87:1). Sin modo oscuro ni color dinámico.
+- App móvil de la maqueta (spec 019): botón principal con fondo `--primary-700` y texto `--color-on-primary` (5.48:1); contorno de controles en `--color-text-muted`; objetivo táctil mínimo de 48 px; nunca `--color-text-muted` sobre `--primary-100` (3.87:1). Sin modo oscuro ni color dinámico.
 
 ## Deuda de diseño
 
@@ -204,3 +204,4 @@ código previo; se corrige cuando una spec toca la pantalla o como objetivo del 
 | 2026-11-08 | diseño | ¿Capturas de las vistas con API simulada? | Sin capturas | usuario |
 | 2026-11-08 | brecha | ¿Dentissa o Melissa López N.? | Ambos son intencionales | usuario |
 | 2026-11-10 | diseño | Regla de la app móvil de la maqueta y sus vistas | Incorporadas desde `docs/specs/019-consultorio-iot-acceso/design.md` | usuario (spec 019) |
+| 2026-11-10 | diseño | La app de la maqueta pasa a Ionic + React | Inventario con los componentes Ionic y medidas en px | usuario (spec 019, ADR 0008) |
