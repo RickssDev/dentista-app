@@ -50,10 +50,21 @@ describe('escáner con cámara propia (CA3, CA21)', () => {
     expect(enviados).toEqual(['https://no-es-una-cita'])
   })
 
-  test('cancelar apaga la cámara y vuelve al inicio', async () => {
+  test('cancelar vuelve al instante aunque la cámara tarde en apagarse', async () => {
     const { escaner } = preparar()
+    escaner.detenerCamara.mockImplementation(() => new Promise(() => {})) // nunca termina
     fireEvent.click(screen.getByText('Escanear QR'))
     fireEvent.click(await screen.findByText('Cancelar'))
+    expect(await screen.findByText('Escanear QR')).toBeTruthy()
+    expect(screen.queryByText('Apunta al código QR de la cita')).toBeNull()
+    expect(escaner.detenerCamara).toHaveBeenCalled()
+  })
+
+  test('el botón atrás de Android cierra la cámara', async () => {
+    const { escaner } = preparar()
+    fireEvent.click(screen.getByText('Escanear QR'))
+    await screen.findByText('Apunta al código QR de la cita')
+    document.dispatchEvent(new CustomEvent('ionBackButton', { detail: { register: (_p, f) => f() } }))
     expect(await screen.findByText('Escanear QR')).toBeTruthy()
     expect(escaner.detenerCamara).toHaveBeenCalled()
   })

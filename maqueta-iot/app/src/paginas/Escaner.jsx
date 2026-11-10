@@ -5,6 +5,7 @@
 import { IonButton, IonIcon, IonSpinner } from '@ionic/react'
 import { qrCodeOutline } from 'ionicons/icons'
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Aviso } from '../componentes/Estados'
 import { escanerNativo, PROBLEMAS } from '../datos/escaner'
 import { pareceDeCita } from '../util/qr'
@@ -37,10 +38,18 @@ export default function Escaner({ repo, escaner = escanerNativo, renderResultado
     else setProblema(r.problema)
   }
 
-  async function cancelarCamara() {
-    await escaner.detenerCamara()
-    setFase({ tipo: 'listo' })
+  function cancelarCamara() {
+    setFase({ tipo: 'listo' }) // vuelve al instante; la cámara se apaga en segundo plano
+    escaner.detenerCamara()
   }
+
+  // El botón "atrás" de Android también cierra la cámara
+  useEffect(() => {
+    if (fase.tipo !== 'camara') return undefined
+    const alAtras = (e) => e.detail?.register?.(100, () => cancelarCamara())
+    document.addEventListener('ionBackButton', alAtras)
+    return () => document.removeEventListener('ionBackButton', alAtras)
+  })
 
   function escanearOtro() {
     enCurso.current = false
@@ -59,12 +68,14 @@ export default function Escaner({ repo, escaner = escanerNativo, renderResultado
   }
 
   if (fase.tipo === 'camara') {
-    return (
+    // Se dibuja directamente en <body>, fuera de la estructura de Ionic que se oculta durante el escaneo
+    return createPortal(
       <div className="barcode-scanner-modal" role="dialog" aria-label="Escaneando el código QR">
         <div className="marco-escaner" aria-hidden="true" />
         <p className="ayuda-escaner">Apunta al código QR de la cita</p>
-        <IonButton fill="solid" onClick={cancelarCamara}>Cancelar</IonButton>
-      </div>
+        <button type="button" className="boton-cancelar-escaner" onClick={cancelarCamara}>Cancelar</button>
+      </div>,
+      document.body,
     )
   }
 

@@ -618,3 +618,18 @@ body.barcode-scanner-active ion-content {
   color: var(--color-text);
   font-weight: 600;
 }
+
+.barcode-scanner-modal {
+  z-index: 99999;
+}
+
+.boton-cancelar-escaner {
+  min-width: var(--alto-tarjeta);
+  padding: 0 var(--espacio-grande);
+  border: 0;
+  border-radius: var(--radio);
+  background: var(--primary-700);
+  color: var(--color-on-primary);
+  font: inherit;
+  font-weight: 700;
+}
