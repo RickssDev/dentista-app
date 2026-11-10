@@ -2,6 +2,7 @@
 spec: 019-consultorio-iot-acceso
 plan: plan.md
 status: approved
+impl_base: 845637d
 ---
 
 # Tareas · 019 Maqueta del consultorio: acceso con QR, sala de espera y turno
@@ -35,7 +36,7 @@ Se mantiene el del [plan](plan.md). Revisión del desglose:
 | P5 Producción | ➖ | Alcance local: T096–T098 no aplican |
 
 ## Preparación
-- [ ] T001 Incorporar al sistema la regla de la app móvil y las vistas nuevas del inventario — `docs/design/system.md`, `docs/design/system.html` — hecho cuando: "Reglas de uso" incluye la regla de `design.md` (botón en `--primary-700`, contorno `--color-text-muted`, 48 dp) y el inventario lista las 10 vistas de la app y el modal "Código de acceso", con su fila en "Decisiones"
+- [x] T001 Incorporar al sistema la regla de la app móvil y las vistas nuevas del inventario — `docs/design/system.md`, `docs/design/system.html` — hecho cuando: "Reglas de uso" incluye la regla de `design.md` (botón en `--primary-700`, contorno `--color-text-muted`, 48 dp) y el inventario lista las 10 vistas de la app y el modal "Código de acceso", con su fila en "Decisiones"
 - [ ] T002 Versionar la base del proyecto Android con `compileSdk 37` — `maqueta-iot/android/ (generado por Android Studio, plantilla Empty Activity)`, `maqueta-iot/android/app/build.gradle.kts` — hecho cuando: `gradlew assembleDebug` termina bien y `git check-ignore` confirma que `local.properties`, `.gradle/` y `build/` quedan fuera
 - [ ] T003 Añadir las dependencias del ADR 0007, el plugin de serialización y los campos `BASE_URL` y `USAR_DATOS_FALSOS` — `maqueta-iot/android/gradle/libs.versions.toml`, `maqueta-iot/android/build.gradle.kts`, `maqueta-iot/android/app/build.gradle.kts` — hecho cuando: `gradlew assembleDebug` termina bien con las versiones exactas del ADR — depende: T002
 - [ ] T004 Declarar permisos y HTTP en claro solo en debug — `maqueta-iot/android/app/src/main/AndroidManifest.xml`, `maqueta-iot/android/app/src/debug/AndroidManifest.xml`, `maqueta-iot/android/app/src/debug/res/xml/network_security_config.xml` — hecho cuando: el build debug alcanza `http://10.0.2.2:3000/health` y el manifiesto principal no permite HTTP en claro — depende: T003
