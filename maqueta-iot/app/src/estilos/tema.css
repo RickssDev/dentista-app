@@ -340,3 +340,49 @@ ion-chip.seleccionado {
   gap: var(--espacio-chico);
   font-size: var(--texto-chico);
 }
+
+/* ---- Detalle de cita ---- */
+.tarjeta-cita {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-chico);
+  padding: var(--margen-pantalla);
+  border: var(--borde) solid var(--color-border);
+  border-radius: var(--radio);
+  background: var(--color-surface);
+}
+
+.etiqueta-etapa {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-chico);
+  font-weight: 600;
+}
+
+.recorrido {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recorrido li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espacio-chico);
+}
+
+.recorrido-hora {
+  min-width: var(--toque-minimo);
+  font-weight: 700;
+}
+
+ion-icon.exito {
+  color: var(--color-success);
+}
+
+ion-icon.peligro {
+  color: var(--color-danger);
+}
