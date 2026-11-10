@@ -23,7 +23,7 @@ integración; todo en local.
 |---|---|---|---|
 | P1 Spec antes de implementar | ✅ | Spec 019 `approved` y diseño `approved` | manual: `aidd.py validate` |
 | P2 Tests por feature | ✅ | Cada CA con test en Trazabilidad; tres suites JS (Jest backend, Vitest web, Vitest app) y Unity (firmware). CI corre Jest y Vitest de la web; la app y el firmware se corren en la PC antes de cada commit (excepción aceptada por el usuario el 2026-11-10, /analyze A22) | test: suites en verde por tarea |
-| P3 Dependencias nuevas con ADR | ✅ | Web y firmware en ADR 0007; la app Ionic en ADR 0008 (sustituye la parte Android de 0007) | manual: `/review` cruza manifiestos con los ADR |
+| P3 Dependencias nuevas con ADR | ✅ | Web y firmware en ADR 0007; la app Ionic en ADR 0008 (sustituye la parte Android de 0007) | test: `cadena-suministro.test.js` exige que las dependencias de producción de `frontend/` y `maqueta-iot/app` sean las registradas, con lockfile y herramientas de prueba solo de desarrollo (T050) |
 | P4 Arquitectura con ADR | ✅ | Clientes nuevos (app y dispositivo) y autenticación por clave en ADR 0006 | manual: `/review` |
 | P5 Producción solo con aprobación | ➖ | Alcance solo local; no hay `/release` a producción | — |
 | P6 Rollback documentado | ✅ | Ver Rollout: respaldo local previo y reversión de commits | manual: respaldo hecho antes de migrar (tarea de migración) |
@@ -31,16 +31,16 @@ integración; todo en local.
 | P8 Autorización en el servidor | ✅ | `verifyToken`+`authorizeRoles` o `verificarDispositivo` en cada ruta | test: `iot.permisos.test.js` (401/403 por ruta y rol) |
 | P9 Entrada validada y SQL con `?` | ✅ | Lista blanca por endpoint; SQL solo en `iot.repository.js` | test: `iot.entrada.test.js`; lint: búsqueda de SQL interpolado en `/review` |
 | P10 Secretos fuera del repo | ✅ | `.gitignore` del módulo; clave del dispositivo solo como hash | test: `git check-ignore` en la tarea de estructura; gitleaks en CI |
-| P11 Sin vulnerabilidades críticas o altas | ✅ | Línea base 2026-11-10: 0 altas/críticas en backend y frontend; `qrcode.react` sin dependencias | test: `npm audit --audit-level=high` en `/review` |
+| P11 Sin vulnerabilidades críticas o altas | ✅ | Línea base 2026-11-10: 0 altas/críticas en backend y frontend; `qrcode.react` sin dependencias; la app Ionic se audita al instalarla (T069) | test: `npm audit --audit-level=high` en backend, frontend y `maqueta-iot/app` en `/review` |
 | P12 Modelo de amenazas | ✅ | Sección "Modelo de amenazas" | test: uno por `TM#` |
 | P13 Auditoría de datos sensibles | ❌ aceptado: los registros del módulo (solo anexado) son su auditoría; ni los accesos denegados ni las lecturas de datos de pacientes o de los registros del módulo se auditan hasta la auditoría general — aprobado por el usuario el 2026-11-09 y ampliado el 2026-11-10 (/analyze A7) | CA24 cubre escaneos, llamadas y finalizaciones | test: `iot.auditoria.test.js` |
 | P14 Correlación por petición | ✅ | Middleware `requestId` montado solo en el router `/iot` (el resto de la API sigue como hoy) | test: `iot.request-id.test.js` (cabecera presente y reutilizada si viene válida) |
 | P15 Logs sin datos sensibles | ✅ | Ningún log con token QR, `X-Device-Key` ni JWT, ni en el backend ni en la app (el cliente HTTP de la app no escribe en consola cuerpos ni cabeceras) | test: `iot.logs.test.js` espía `console.*`; `api.logs.test.js` (Vitest) espía `console.*` del cliente |
-| P16 Accesibilidad WCAG 2.1 AA | ✅ | Pares de color ≥ 4.5:1 (design.md); objetivos táctiles ≥ 48 px; estados con texto + icono | test: `tokens.test.js` calcula los contrastes de `tokens.css`; `tamanoTactil.test.js` exige la regla de 48 px en `tema.css` y que los controles de `src/` no la anulen; `ModalQrCita.test.jsx` foco inicial y Escape; manual: navegador a 390 px y emulador con TalkBack |
-| P17 Sin lógica de negocio en vistas | ✅ | Reglas en `iot.service.js`; la app solo presenta y valida formato del QR; el firmware solo decide LED/ventilador (regla física local, CA8) | manual: `/review` |
+| P16 Accesibilidad WCAG 2.1 AA | ✅ | Pares de color ≥ 4.5:1 (design.md); objetivos táctiles ≥ 48 px; estados con texto + icono | test: `tokens.test.js` calcula los contrastes de `tokens.css`; `reglas.test.js` exige la regla de 48 px en `tema.css` y que los controles de `src/` no la anulen; `ModalQrCita.test.jsx` foco inicial y Escape; manual: navegador a 390 px y emulador con TalkBack |
+| P17 Sin lógica de negocio en vistas | ✅ | Reglas en `iot.service.js`; la app presenta el orden, los conteos por etapa y la disponibilidad que da la API sin recalcular reglas; las reglas del repositorio falso son solo datos de demostración; el firmware solo decide LED/ventilador (regla física local, CA8) | test: `Inicio.test.jsx`, `CitasHoy.test.jsx` y `Consultorio.test.jsx` dan datos con la regla "rota" y esperan verlos tal cual |
 | P18 Metadatos por ruta indexable | ➖ | No se crean rutas públicas; el modal vive en `/paciente/citaspaciente` | — |
 | P19 Noindex fuera de lo público | ➖ | Sin rutas nuevas | — |
-| P20 Solo sistema de diseño | ✅ | Web: clases existentes y color del QR leído del token `--color-text` (`--ink` en el CSS); app: `tokens.css` con los valores de `system.md` y variables de Ionic conectadas a ellos | test: `ModalQrCita.test.jsx` (sin literales de color); `tokens.test.js` (mismos valores que `system.md`); `soloTokens.test.js` (ningún color ni tamaño literal fuera de `tokens.css`/`tema.css`) |
+| P20 Solo sistema de diseño | ✅ | Web: clases existentes y color del QR leído del token `--color-text` (`--ink` en el CSS); app: `tokens.css` con los valores de `system.md` y variables de Ionic conectadas a ellos | test: `ModalQrCita.test.jsx` (sin literales de color); `tokens.test.js` (mismos valores que `system.md`); `reglas.test.js` (ningún color ni tamaño literal fuera de `tokens.css`/`tema.css`) |
 
 ## Cambios por módulo
 | Módulo | Cambio | Riesgo |
@@ -135,8 +135,8 @@ lateral por rol:
 - **Permisos del dispositivo:** `INTERNET`; `CAMERA` lo pide el plugin de ML Kit al escanear, con explicación previa "Para leer el código QR de la cita". HTTP en claro solo en el build debug (red local), con las peticiones nativas de `CapacitorHttp` (sin CORS ni contenido mixto en el WebView).
 - **Compatibilidad con versiones instaladas:** no aplica (app de maqueta, una sola instalación).
 - **Contrato compartido:** `API_IOT.md`; los convertidores de la app (`src/datos/contrato.js`) y el simulador se escriben a mano contra él; un cambio de versión mayor obliga a tocar las tres piezas.
+- **Modos de prueba:** el repositorio y el login falsos existen solo en desarrollo (`import.meta.env.DEV`); el build de producción usa siempre la API (TM19). "Pegar código" es un respaldo permitido también en producción cuando falta el permiso de cámara o el módulo de Google, y en el navegador: su texto pasa por la misma validación del servidor (CA21).
 - **Navegador en desarrollo:** `npm run dev` en `maqueta-iot/app` (puerto 8100); para usar la API local desde el navegador hay que añadir `http://localhost:8100` a `FRONTEND_URL` del `.env` local del backend (no se sube).
-  se escriben a mano contra él; un cambio de versión mayor obliga a tocar las tres piezas.
 
 ## Estrategia de pruebas
 | Pieza | Nivel | Herramienta | Qué cubre |
@@ -172,13 +172,16 @@ previos), `npm test` en `maqueta-iot/app` y `pio test -e native` según lo tocad
 | TM14 | Spoofing: `X-Device-Key` capturada en la LAN (viaja en claro) | A02:2025 · API2:2023 | ESP32 ↔ API | riesgo aceptado por el alcance local (ADR 0006); mitigación: clave por dispositivo, revocable con `activo=0` | `iot.dispositivo-auth.test.js` "dispositivo inactivo → 401" |
 | TM15 | Tampering: `X-Request-Id` del cliente para inyectar en logs | A03:2025 | `requestId` | solo se acepta `[A-Za-z0-9-]` de 8 a 64 caracteres; si no, se genera uno nuevo | `iot.request-id.test.js` "id inválido o largo se reemplaza" |
 | TM16 | Information disclosure: `qr_token` en claro en la base y en respuestas existentes | A01:2025 | `citas` | token de un solo uso; ninguna respuesta existente lo incluye (`getCitasPorPeriodo` con columnas explícitas) | `citas-periodo.test.js` "respuesta sin `qrToken` ni `qr_token`" |
+| TM17 | Tampering / Information disclosure: contenido inyectado en el WebView lee el JWT | A03:2025 · MASVS-PLATFORM | app (WebView) | política de contenido en `index.html`: `default-src 'self'`, `script-src 'self'`, `style-src 'self' 'unsafe-inline'` (Ionic inyecta estilos), `img-src 'self' data:`, `connect-src` con el origen de `VITE_API_URL` (lo escribe Vite al construir); sin `dangerouslySetInnerHTML` ni HTML de la API | `reglas.test.js` "index.html tiene CSP y ningún componente usa dangerouslySetInnerHTML"; verificación manual de que no hay violaciones de CSP en la consola (T028) |
+| TM18 | Information disclosure en logs nativos (puente de Capacitor, WebView) | A09:2025 · MASVS-STORAGE | app (Android) | `loggingBehavior: "debug"` en `capacitor.config.json` (sin logs en release) y el cliente no escribe en consola | `seguridadRed.test.js` lee `capacitor.config.json` |
+| TM19 | Elevation: el build de producción conserva el login o los datos falsos | A05:2025 · MASVS-CODE | app | repositorio y login falsos solo con `import.meta.env.DEV`; "pegar código" es respaldo permitido y validado por el servidor | `contenedor.test.js` "producción usa la API y no el login falso" |
 
 ## Trazabilidad
 | Criterio de aceptación | Cambio(s) | Test(s) |
 |---|---|---|
 | CA1: QR de cita pendiente de hoy o futura | `iot` (mis-citas/qr), `ModalQrCita`, `CitasPaciente` | `iot.qr.test.js` "genera el QR de una cita propia"; `ModalQrCita.test.jsx` "muestra el QR y la instrucción"; verificación manual: K1 a 390 px en el navegador |
 | CA2: sin QR en cancelada o completada | `iot`, `CitasPaciente` | `iot.qr.test.js` 409; `CitasPaciente.test.jsx` "sin botón Ver QR" |
-| CA3: escaneo aprobado | `iot` (qr/validar), app Escanear/Resultado | `iot.qr.test.js` "aprueba dentro de la ventana"; `Resultado.test.jsx`; verificación manual: K2 en emulador |
+| CA3: escaneo aprobado | `iot` (qr/validar), app Escanear/Resultado | `iot.qr.test.js` "aprueba dentro de la ventana"; `TarjetaResultado.test.jsx`; verificación manual: K2 en emulador |
 | CA4: puerta 1 en ≤ 5 s, abierta 5 s | `iot` (comando), firmware, simulador | `iot.dispositivo.test.js` "crea ABRIR_PUERTA_1 con vencimiento"; `test_logica` "puerta se cierra tras PUERTA_ABIERTA_MS"; verificación manual: cronómetro en la integración (fase 7) |
 | CA5: rechazo con mensaje por motivo | `iot`, app Resultado | `iot.qr.test.js` un caso por motivo; `textos.test.js` (7 textos e iconos) |
 | CA6: sala llena | `iot` | `iot.qr.test.js` "rechaza con 6 en sala"; "capacidad = habilitados" |
@@ -219,8 +222,11 @@ previos), `npm test` en `maqueta-iot/app` y `pio test -e native` según lo tocad
 | TM14: clave en claro en la LAN | `verificarDispositivo` | `iot.dispositivo-auth.test.js` "inactivo → 401" |
 | TM15: `X-Request-Id` malicioso | `requestId` | `iot.request-id.test.js` |
 | TM16: `qr_token` expuesto | `citas.repository` | `citas-periodo.test.js` |
-| RNF: contraste ≥ 4.5:1 y 48 px táctiles | app tema | `tokens.test.js`; `tamanoTactil.test.js`; verificación manual: navegador a 390 px y emulador |
-| RNF: solo tokens del sistema | app, web | `tokens.test.js`; `soloTokens.test.js`; `ModalQrCita.test.jsx` |
+| TM17: contenido inyectado en el WebView | `app/index.html` | `reglas.test.js` |
+| TM18: logs nativos | `capacitor.config.json` | `seguridadRed.test.js` |
+| TM19: login o datos falsos en producción | `contenedor.js` | `contenedor.test.js` |
+| RNF: contraste ≥ 4.5:1 y 48 px táctiles | app tema | `tokens.test.js`; `reglas.test.js`; verificación manual: navegador a 390 px y emulador |
+| RNF: solo tokens del sistema | app, web | `tokens.test.js`; `reglas.test.js`; `ModalQrCita.test.jsx` |
 | RNF: logs sin QR, claves ni sesiones | backend | `iot.logs.test.js` |
 | RNF: funciona en red local | todo | verificación manual: guion de la fase 7 con celular y ESP32 en la misma red |
 
@@ -262,7 +268,7 @@ No aplica: la spec no crea ni cambia rutas públicas; el modal del QR vive en un
 - **Peticiones nativas con `CapacitorHttp`** en Android: evita CORS y contenido mixto del WebView
   (origen `https://localhost`) contra la API en HTTP local.
 - **QR con `@capacitor-mlkit/barcode-scanning`** (`scan()` con la interfaz de ML Kit) en Android;
-  en el navegador y en debug, campo "pegar código" para probar (decisión del usuario, 2026-11-10).
+  si falta el permiso o el módulo de Google, y en el navegador, campo "pegar código" (decisión del usuario, 2026-11-10).
 - **Pruebas por texto, no por rol**: en jsdom los componentes de Ionic no exponen roles ni nombres
   accesibles (prueba de concepto del 2026-11-10); la accesibilidad se comprueba a mano.
 - **Etapa en `citas.etapa_iot`** en lugar de calcularla de los registros: lectura simple para la
@@ -299,7 +305,7 @@ No aplica: la spec no crea ni cambia rutas públicas; el modal del QR vive en un
 - **Hora del contenedor en UTC:** `iot.hora.js` y tests con fecha fija.
 - **Primera migración del proyecto:** respaldo previo y prueba sobre base vacía.
 - **Red local (firewall, 2.4 GHz, IP cambiante):** pasos en la skill de pruebas; la IP vive en
-  `local.properties` y `secrets.h`.
-- **Spec grande (26 criterios):** las tareas siguen las fases y cada una cierra con sus pruebas.
+  `app/.env` (`VITE_API_URL`) y `secrets.h`.
+- **Spec grande (27 criterios):** las tareas siguen las fases y cada una cierra con sus pruebas.
 - **Sesión en claro en la LAN (TM13):** aceptado por el alcance local; no apto para producción
   sin HTTPS.

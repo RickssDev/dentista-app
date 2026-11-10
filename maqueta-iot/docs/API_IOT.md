@@ -1,7 +1,7 @@
 # Contrato de la API IoT · v1.0.0
 
 Fuente única del contrato y de las constantes del módulo maqueta IoT (spec
-[019](../../docs/specs/019-consultorio-iot-acceso/spec.md)). Backend, app Android, firmware y
+[019](../../docs/specs/019-consultorio-iot-acceso/spec.md)). Backend, app del personal (Ionic), firmware y
 simulador se ajustan a este archivo; si el código y este archivo difieren, se corrigen en el mismo
 commit. Base: `http://<host>:3000/api/v1/iot` (solo red local).
 
@@ -12,7 +12,7 @@ commit. Base: `http://<host>:3000/api/v1/iot` (solo red local).
 
 ## 1. Constantes
 Cada pieza las define en **un solo lugar**: backend `backend/src/modules/iot/iot.constants.js`;
-firmware y simulador las reciben de `GET /dispositivo/config`; la app en `data/Constantes.kt`.
+firmware y simulador las reciben de `GET /dispositivo/config`; la app en `app/src/datos/constantes.js`.
 
 | Nombre | Valor | Unidad | Quién la usa | Sale de |
 |---|---|---|---|---|
@@ -78,7 +78,8 @@ instantes ISO 8601 con desfase (`2026-11-10T09:02:00-06:00`).
 { "payload": { "aprobado": false, "motivo": "fuera_de_ventana",
   "cita": { "idCita": 5, "folio": "C005", "paciente": "Sandra M.", "fecha": "2026-11-10", "hora": "11:00" } } }
 ```
-`cita` es `null` con `formato_invalido` y `no_existe`. 400 si falta `qr` o no es texto.
+`cita` es `null` con `formato_invalido` y `no_existe`. Un `qr` de texto con otro formato o de más de 200
+caracteres responde 200 con `motivo: "formato_invalido"` y se registra; 400 solo si falta `qr` o no es texto.
 
 **`GET /citas-hoy?etapa=en_sala`** (filtro opcional) → 200
 ```json

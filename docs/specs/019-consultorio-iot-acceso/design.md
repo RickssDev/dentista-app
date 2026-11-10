@@ -35,7 +35,7 @@ Comprobación de los criterios de la spec al implementar:
 | K1 · QR visible sin desplazarse (CA1) | visible a 390 px | test de Vitest (el SVG se monta dentro del diálogo) + verificación manual a 390 px en el navegador | pendiente |
 | K2 · Resultado del escaneo entendible (CA3, CA5) | estado con texto e icono | test unitario del mapeo motivo → texto e icono + verificación manual en emulador | pendiente |
 | G-contraste (P16) | texto ≥ 4.5:1 | pares de tokens elegidos abajo, todos ≥ 4.5:1 | ✅ por cálculo |
-| G-toque | ≥ 48 px en la app, ≥ 44 px en la web | `tamanoTactil.test.js` (regla en `tema.css`) + verificación manual en el navegador a 390 px | pendiente |
+| G-toque | ≥ 48 px en la app, ≥ 44 px en la web | `reglas.test.js` (regla en `tema.css`) + verificación manual en el navegador a 390 px | pendiente |
 
 ## Imágenes de muestra
 
@@ -70,7 +70,7 @@ Piezas de Ionic: `IonMenu` (menú lateral), `IonHeader`/`IonToolbar` con `IonMen
 | Inicio | saludo con nombre y rol; resumen del día (citas de hoy, en sala, en consulta, atendidas); tarjetas grandes a Escanear QR, Citas de hoy y Sala | Escanear QR | cargando, sin conexión | CA22, CA25 |
 | Citas de hoy | filtros por etapa en chips (Todas, Programada, En sala, En consulta, Atendida, Cancelada); lista ordenada por hora: hora, folio, nombre + inicial, etapa con icono y texto | Escanear QR (botón flotante) | cargando, vacío ("No hay citas para hoy"), error | CA25, CA18 |
 | Detalle de cita | cabecera con hora, folio, nombre + inicial y etapa; línea de tiempo del recorrido: escaneos (aprobado/rechazado + motivo), entrada y salida del consultorio, con hora | — | "Sin movimientos todavía" | CA26, CA18 |
-| Escanear | vista de cámara a pantalla completa con marco guía; debajo, ayuda "Apunta al código del paciente" | (automática) | sin permiso (explicación + "Abrir ajustes"), leyendo, validando | CA3, CA5 |
+| Escanear | botón grande "Escanear QR" que abre el lector de ML Kit a pantalla completa (cámara del celular) y vuelve con el código; debajo, ayuda "Apunta al código del paciente" | Escanear QR | sin permiso o sin el módulo de Google (explicación, "Abrir ajustes" y "Pegar código"), validando | CA3, CA5, CA21 |
 | Resultado del escaneo | tarjeta grande: icono ✓ o ✕, título "Aprobado" / "Rechazado", motivo en una frase, nombre + inicial, hora, "Puerta 1 abriéndose" si aprueba | Escanear otro | aprobado, rechazado (7 motivos), error de red | CA3–CA6, CA18 |
 | Sala | ocupación `n / capacidad`; cuadrícula 2×3 como el pizarrón (A4–A6 arriba, A1–A3 abajo): cada asiento con su nombre, "Ocupado"/"Libre", icono de luz y, si existe, de ventilador con "Encendido"/"Apagado"; deshabilitados en gris con "Sin sensor"; debajo, lista "En espera" (hora, nombre + inicial, folio) | — | cargando, sin conexión (aviso con hora de la última señal), sala vacía | CA6, CA10–CA12, CA18 |
 | Consultorio | tarjeta "En consulta" (nombre + inicial, folio, hora de entrada) o "Consultorio libre"; "Siguiente: …" | Llamar siguiente / Finalizar (con confirmación) | deshabilitado con motivo, enviando, hecho (aviso de expediente pendiente) | CA13–CA15 |
@@ -136,3 +136,4 @@ Ninguno, salvo las transiciones por defecto de navegación de Ionic (respetan `p
 | 2026-11-10 | diseño | ¿Cómo se navega la app? | Menú lateral como el del panel web, solo con las opciones del módulo, más "Citas de hoy" y su detalle | usuario |
 | 2026-11-10 | supuesto | Modo oscuro en la app | No aplica, igual que el sistema | `docs/design/system.md` |
 | 2026-11-10 | refinado | La app pasa de Kotlin a Ionic + React | Mismas pantallas, componentes y reglas; piezas de Ionic, tokens en CSS y medidas en px | usuario |
+| 2026-11-10 | refinado | ¿Vista de cámara propia o lector de ML Kit? | Lector de ML Kit a pantalla completa (`scan()`); "pegar código" si falta permiso o módulo, y en el navegador | usuario (/analyze A41) |

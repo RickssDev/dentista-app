@@ -1,69 +1,59 @@
 ---
 result: pass
-round: 2
+round: 4
 mode: delta
 constitution_version: 1.0.0
 date: 2026-11-10
-spec_sha: ced88235f4d6
-plan_sha: 9ff528b59a06
-tasks_sha: 5af601b9d534
+spec_sha: 765d6216eef4
+plan_sha: bd769b3efca9
+tasks_sha: a5c1d9f54cb7
 ---
 
-# Análisis · 019 Maqueta del consultorio: acceso con QR, sala de espera y turno
+# Análisis · 019 Maqueta del consultorio — ronda 4 (app Ionic)
 
 ## Resumen
-Pasa. La ronda 2 (delta, con subagente porque el diff superaba 30 KB) confirma 24 de 25 hallazgos
-de la ronda 1 resueltos y A25 con un residuo menor; las correcciones introdujeron 9 hallazgos
-medios o bajos, sin críticos ni altos. A29 y A32 se corrigieron antes de cerrar; el resto se
-acepta para `/implement` como notas de tarea.
-Conteo de hallazgos abiertos: CRÍTICA 0 · ALTA 0 · MEDIA 4 · BAJA 3
+Pasa. La ronda 4 (delta con subagente; el diff superaba 30 KB) confirma resueltos los 16 hallazgos
+de la ronda 3 (`history/analysis.r3.md`), con efectos nuevos menores: 3 medios y 5 bajos, todos
+corregidos antes de cerrar. Sin críticos ni altos.
+Conteo de hallazgos abiertos: CRÍTICA 0 · ALTA 0 · MEDIA 0 · BAJA 0
 
 ## Cobertura
 | Métrica | Valor |
 |---|---|
-| Criterios con tarea de test e implementación | 27 / 27 |
-| Amenazas con control y test | 16 / 16 |
-| Principios de la constitución evaluados | 20 / 20 (ronda 1) |
+| Criterios con tarea viva de test e implementación | 27 / 27 |
+| Amenazas con control y test | 19 / 19 |
+| Principios de la constitución evaluados | 20 / 20 (ronda 3) |
 
 ## Seguimiento de rondas anteriores
 | ID | Severidad | Estado | Evidencia |
 |---|---|---|---|
-| A1 | CRÍTICA | resuelto con efecto nuevo (→ A28) | T022, T014, plan TM6 |
-| A2 | ALTA | resuelto (test explícito → A34) | `API_IOT.md` §4, plan Modelo de datos |
-| A3 | ALTA | resuelto con efecto nuevo (→ A26) | plan Modelo de datos, spec Decisiones |
-| A4 | ALTA | resuelto con efecto nuevo (→ A30) | T061, T062, T067, contrato "Dispositivo sin red" |
-| A5 | ALTA | resuelto | T050 |
-| A6 | ALTA | resuelto | T039, T095 |
-| A7 | ALTA | resuelto | spec Decisiones, plan P13 |
-| A8 | ALTA | resuelto | T029, T051, plan P16 |
-| A9 | ALTA | resuelto | T056, plan P7 |
-| A10 | ALTA | resuelto | T053, T058, plan P15, TM10 |
-| A11–A24 | MEDIA/BAJA | resueltos (A13 → A31; A17 → A27; A19 → A29) | ver `history/analysis.r1.md` y diff |
-| A25 | BAJA | resuelto con residuo (→ A33) | plan P17, P20 |
+| A35–A40, A42–A44, A46, A48–A50 | MEDIA/BAJA/ALTA | resueltos | ver diff desde `73c568d` |
+| A37 | BAJA | resuelto con efecto nuevo (→ A54, A57) | T060, T090 |
+| A41 | MEDIA | resuelto con efecto nuevo (→ A51) | design.md, T083 |
+| A45 | ALTA | resuelto con efecto nuevo (→ A52) | T050 |
+| A47 | MEDIA | resuelto con efecto nuevo (→ A51, A53) | plan TM17–TM19 |
 
 ## Hallazgos nuevos
 | ID | Categoría | Severidad | Ubicación | Hallazgo | Corrección |
 |---|---|---|---|---|---|
-| A26 | Conflicto | MEDIA | plan Modelo de datos; `citas.routes.js` `DELETE /:id` | Con RESTRICT, borrar por API una cita con registros da 500; no hay test de la desactivación de un usuario con registros | Aceptado: roadmap (ruta sin uso en la web) y test en T045 |
-| A27 | Ambigüedad | MEDIA | spec CA27; plan etapa calculada | Cita cancelada estando en consulta o atendida | Regla del usuario: la cancelación no saca a un paciente en consulta; sigue hasta "Finalizar" (test en T041) |
-| A28 | Ambigüedad | MEDIA | T034, T014, plan P17 | `formato_invalido` podría implementarse como 400 sin registro; sin tope de longitud | Aceptado: nota de T034 y T014 |
-| A29 | Inconsistencia | MEDIA | `API_IOT.md` sala | Comentario `//` en JSON y formas de cita sin declarar | Corregido en el contrato antes de cerrar |
-| A30 | Ambigüedad | MEDIA | contrato "Dispositivo sin red"; T061, T062, T067 | Dos fuentes de secuencia; cadencia de escritura en flash; selección de config sin prueba nativa | Aceptado: notas de T061, T062 y T067 |
-| A31 | Seguridad P3 | BAJA | ADR 0007 | `mockwebserver3` fuera de la prueba de concepto; licencia de ESP32Servo | Aceptado: notas de T003 y T060 |
-| A32 | Calidad | BAJA | T022, T039, T029 | `depende:` dentro de la nota; T029 en CA22 | Corregido antes de cerrar |
-| A33 | Inconsistencia | BAJA | T095, plan P17/P20, spec | Residuos de redacción | Aceptado: spec y plan (T090) |
-| A34 | Cobertura | BAJA | T040, T048 | Sin test del folio; simulador sin envío inmediato | Aceptado: notas de T040 y T048 |
+| A51 | Inconsistencia | MEDIA | plan TM19, T083 | "Pegar código" prohibido en producción chocaba con la decisión del usuario (respaldo si falta permiso o módulo) | TM19 cubre solo el login y los datos falsos; "pegar código" es respaldo validado por el servidor — corregido |
+| A52 | Reglas / P3 | MEDIA | T050 | Sin `depende: T069` ni detalle de la clave `app` | Añadidos — corregido |
+| A53 | Seguridad TM17 | MEDIA | T069, T028, plan TM17 | CSP sin `script-src`/`style-src` ni forma de fijar `connect-src`; sin revisión de violaciones | Directivas definidas y revisión manual en T028 — corregido |
+| A54 | Reglas | BAJA | T060 | Registrar la licencia exigía un cuarto archivo | ADR 0007 pasa a los archivos de T060 y `secrets.example.h` a T065 — corregido |
+| A55 | Inconsistencia | BAJA | tasks Constitution Check y Cobertura | P3, P10, P11, CA22 y TM3 desactualizados | Actualizados — corregido |
+| A56 | Contrato | BAJA | `API_IOT.md` `qr/validar` | Sin el límite de 200 caracteres | Añadido — corregido |
+| A57 | Residuo | BAJA | T090 | Pedía aclaraciones ya hechas | Quitado — corregido |
+| A58 | Cobertura P17 | BAJA | T081, T086 | Sin caso de datos "rotos" | Añadido — corregido |
 
 ## Decisiones pendientes del usuario
 Ninguna.
 
 ## Aceptados
-Aceptados por el usuario el 2026-11-10:
-- **A26** → nota de T045: test de que borrar un usuario con registros lo desactiva y no elimina filas de `registro_*`
-- **A26** → roadmap: `DELETE /citas/:id` sin manejo de 1451 (ruta sin uso en la web)
-- **A27** → nota de T041: una cita cancelada con `etapa_iot` `en_consulta` sigue en consulta y se puede finalizar; `atendida` no vuelve a sala; test de ambos casos
-- **A28** → nota de T034, T014: `formato_invalido` responde 200 con motivo y se registra; `qr` con más de 200 caracteres → `formato_invalido`; el aviso de la app no sustituye al resultado de la API
-- **A30** → nota de T061, T062, T067: la secuencia inicial es el máximo entre la guardada y `ultimaSecuencia` de config; se escribe en flash como mucho cada 10 eventos o al confirmar un lote; la elección entre config guardada y por defecto vive en `lib/logica` con prueba nativa
-- **A31** → nota de T003, T060: `mockwebserver3` se comprueba al compilar en T003 y la frase de la prueba de concepto del ADR se precisa; T060 registra la licencia de ESP32Servo en el ADR 0007
-- **A33** → spec: unificar "~24 criterios" y el orden de CA27; plan P17/P20 se aclaran al cerrar (T090)
-- **A34** → nota de T040, T048: test del folio (`C001`, `C042`, `C1234`); el simulador envía eventos al instante y reintenta
+Aceptados por el usuario en rondas anteriores y vigentes (notas en sus tareas vivas):
+- **A26** → nota de T045
+- **A27** → nota de T041
+- **A28** → nota de T034, T038
+- **A30** → nota de T061, T062, T067
+- **A31** → nota de T060
+- **A34** → nota de T040, T048
+- **A26** → roadmap: `DELETE /citas/:id` sin manejo de 1451

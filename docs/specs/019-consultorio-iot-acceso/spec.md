@@ -161,7 +161,7 @@ Modo: operar · umbral 80 · mínimo por punto 3 · presupuesto 5 candidatos (so
 Puertas: las de `design-spec/references/criterios.md` §2. Rúbrica: pesos por defecto.
 
 ## Requisitos no funcionales
-- Accesibilidad: contraste de texto ≥ 4.5:1, objetivos táctiles ≥ 48 dp en la app, estados nunca
+- Accesibilidad: contraste de texto ≥ 4.5:1, objetivos táctiles ≥ 48 px en la app, estados nunca
   solo por color (P16 adaptado a móvil).
 - Colores y tipografía de la app y de la web salen del sistema de diseño (P20).
 - Ningún log contiene el código del QR, claves ni sesiones (P15).
@@ -178,7 +178,7 @@ Puertas: las de `design-spec/references/criterios.md` §2. Rúbrica: pesos por d
 | 2026-11-09 | brecha | ¿Se liga asiento con paciente? | No, solo se cuenta la ocupación | usuario; pizarrón |
 | 2026-11-09 | brecha | Orden del turno | Hora de cita más temprana; empate, el que entró antes | usuario |
 | 2026-11-09 | contradicción | P13 pide auditar accesos denegados y lecturas de datos de pacientes en almacenamiento de solo anexado, y el sistema aún no tiene tabla general de auditoría | Los registros del módulo, de solo anexado, son su auditoría (CA24); los accesos denegados del módulo no se auditan hasta que exista la auditoría general. Desviación aceptada para un módulo solo local | usuario |
-| 2026-11-10 | brecha | Tamaño: ~24 criterios | Se mantiene en una sola spec; las tareas siguen las fases de `CLAUDE.md` | usuario |
+| 2026-11-10 | brecha | Tamaño: 27 criterios | Se mantiene en una sola spec; las tareas siguen las fases de `CLAUDE.md` | usuario |
 | 2026-11-10 | supuesto | P16 se mide en navegador; la app móvil no | La app cumple contraste y tamaño táctil con tests de tokens y tamaños más verificación manual en el emulador; `/design-spec` solo para la vista web del QR | usuario (respuesta a /analyze A8) |
 | 2026-11-10 | supuesto | Tiempos (ventana 30 min, puerta 5 s, orden vence 60 s, antirrebote 500 ms, sin señal 90 s, refresco ≤ 5 s) | Valores de esta spec; el contrato técnico los copia a su tabla de constantes como única fuente para el código | usuario (prompt del módulo) |
 | 2026-11-10 | supuesto | P14 `X-Request-Id` aún no existe en el sistema | Se implementa solo en las rutas del módulo (`/iot`); el resto de la API sigue como hoy | plan 019; /analyze A14 |
@@ -204,9 +204,9 @@ Puertas: las de `design-spec/references/criterios.md` §2. Rúbrica: pesos por d
   (columnas nullable, sin cambiar el enum `estado`). Migraciones según ADR 0005.
 - Payload del QR `consultorio:v1:<token>`; validación en transacción con bloqueo de fila.
 - Simulador del ESP32 y `docker-compose.iot.yml` para probar sin hardware.
-- Orden de tareas por fases: 2 Android con datos falsos → 3 backend + BD local → 4 Android↔API y
+- Orden de tareas por fases: 2 app con datos falsos → 3 backend + BD local → 4 Android↔API y
   QR web → 5 firmware (código y pruebas nativas; cableado cuando haya hardware) → 6 WiFi → 7 integración.
-- Dependencias nuevas (Android, firmware, librería QR web) con verificación y ADR en el plan (P3).
+- Dependencias nuevas (app Ionic, firmware, librería QR web) con verificación y ADR en el plan (P3).
 - Skills del módulo: `.claude/skills/` (flujo-negocio-consultorio, backend-iot-express-mysql, etc.).
 
 ## Historial
@@ -216,3 +216,4 @@ Puertas: las de `design-spec/references/criterios.md` §2. Rúbrica: pesos por d
 | 2026-11-10 | Añade H8 (Citas de hoy y recorrido del QR, CA25–CA26) | Petición del usuario al aprobar el diseño; aprobada por el usuario el mismo día |
 | 2026-11-10 | Añade CA27; ajusta decisiones de P13, P14, P16, borrados, rechazos y CI | Respuestas del usuario a /analyze (ronda 1); aprobadas por el usuario el mismo día |
 | 2026-11-10 | "Notas para /plan": la app pasa de Kotlin a Ionic + React | Decisión del usuario; no cambia ningún criterio |
+| 2026-11-10 | Redacción: 48 px, 27 criterios, notas sin Android nativo | /analyze A37 y A40; no cambia ningún criterio |
