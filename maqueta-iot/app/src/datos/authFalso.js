@@ -1,10 +1,11 @@
 // Login falso para la fase 2. Cuentas de prueba (contraseña demo1234): admin@demo (Administrador),
 // asistente@demo (Asistente) y paciente@demo (Paciente, rechazada). Mensajes del backend real.
 // Devuelve la sesión; quien llama la guarda (sesion.js). Solo existe en desarrollo (TM19).
+import { SOLO_PERSONAL } from './constantes'
 import { aSesion } from './contrato'
 
+export { SOLO_PERSONAL }
 export const CONTRASENA_DEMO = 'demo1234'
-export const SOLO_PERSONAL = 'Esta app es solo para el personal'
 
 const CUENTAS = {
   'admin@demo': { id: 1, nombre_usuario: 'Melissa', rol: 'Administrador' },

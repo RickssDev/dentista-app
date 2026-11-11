@@ -10,6 +10,9 @@ export const PREFIJO_QR = 'consultorio:v1:'
 /** Tiempo máximo de espera de una petición a la API. */
 export const TIEMPO_MAXIMO_MS = 10000
 
+/** Mensaje cuando una cuenta que no es del personal intenta entrar (CA22). */
+export const SOLO_PERSONAL = 'Esta app es solo para el personal'
+
 export const ROLES = Object.freeze({ ADMINISTRADOR: 'Administrador', ASISTENTE: 'Asistente' })
 
 export const ETAPAS = Object.freeze(['programada', 'en_sala', 'en_consulta', 'atendida', 'cancelada'])
