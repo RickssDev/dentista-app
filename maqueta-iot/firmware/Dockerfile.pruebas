@@ -1,0 +1,11 @@
+# Solo para las pruebas nativas de lib/logica (pio test -e native) en Windows sin compilador C++.
+# Compilar y subir al ESP32 se hace con la extensión PlatformIO de VS Code, no aquí.
+#   docker build -f Dockerfile.pruebas -t maqueta-firmware-pruebas .
+#   docker run --rm -v "$PWD:/firmware" -v maqueta-pio:/root/.platformio maqueta-firmware-pruebas
+FROM python:3.11-slim-bookworm
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends g++ \
+ && rm -rf /var/lib/apt/lists/* \
+ && pip install --no-cache-dir platformio==6.2.0
+WORKDIR /firmware
+CMD ["pio", "test", "-e", "native"]
