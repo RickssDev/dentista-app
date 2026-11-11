@@ -127,12 +127,29 @@ bool Puerta::debeCerrar(uint32_t ahora, uint32_t abiertaMs) {
   return true;
 }
 
-// ---- Sin implementar (spec 020, T041) ----
-void ControlSala::cambiarModo(ModoSala, const ConfigSala&, const bool[MAX_ASIENTOS]) {}
-bool ControlSala::ponerLuz(uint8_t, bool, const ConfigSala&) { return false; }
-bool ControlSala::ponerVentilador(uint8_t, bool, const ConfigSala&) { return false; }
+// ---- Modo de la sala (spec 020) ----
+
+void ControlSala::cambiarModo(ModoSala modo, const ConfigSala& config, const bool ocupado[MAX_ASIENTOS]) {
+  if (modo == modo_) return;
+  // Al pasar a manual se congela lo que se veía (en automático, lo que dictan los asientos)
+  if (modo == ModoSala::Manual) manual_ = salidasAutomaticas(config, ocupado);
+  modo_ = modo;
+}
+
+bool ControlSala::ponerLuz(uint8_t asiento, bool encendida, const ConfigSala& config) {
+  if (modo_ != ModoSala::Manual || asiento >= config.numAsientos || !config.habilitado[asiento]) return false;
+  manual_.luz[asiento] = encendida;
+  return true;
+}
+
+bool ControlSala::ponerVentilador(uint8_t ventilador, bool encendido, const ConfigSala& config) {
+  if (modo_ != ModoSala::Manual || ventilador >= config.numVentiladores) return false;
+  manual_.ventilador[ventilador] = encendido;
+  return true;
+}
+
 Salidas ControlSala::salidas(const ConfigSala& config, const bool ocupado[MAX_ASIENTOS]) const {
-  return salidasAutomaticas(config, ocupado);
+  return modo_ == ModoSala::Manual ? manual_ : salidasAutomaticas(config, ocupado);
 }
 
 }  // namespace logica
