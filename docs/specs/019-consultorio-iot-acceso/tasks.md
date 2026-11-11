@@ -268,6 +268,7 @@ Tareas hechas y obsoletas por el cambio a Ionic; el código queda en el historia
 
 ## Despliegue (lo ejecuta `/release`)
 - [ ] T095 Integración local con hardware (sin despliegue: alcance local; la ejecuta el usuario con `/implement` antes de T092; incluye las fases 6 WiFi y 7 integración)
+  - nota: 2026-11-11 — fase 6 (WiFi). El ESP32 tiene su propia clave (dispositivo 2, "ESP32 maqueta", escrita directo en `secrets.h`, ignorado por git, sin mostrarla) y la API de la PC. Se conecta al WiFi, recibe la config, envía eventos (0 pendientes) y latidos, y ejecuta y confirma `ABRIR_PUERTA_1` creada en la API (P1 abre y se cierra a los 5 s). El simulador quedó desactivado (`activo = 0`) y detenido porque la API manda las órdenes al primer dispositivo activo. Pendiente la fase 7 con la app y un QR real
   - Dos validaciones simultáneas del mismo QR contra el MySQL de Docker: una aprobada (CA20, TM5)
   - Firmware subido al ESP32 y en mesa sin WiFi: cada botón enciende su LED y su ventilador (CA8); toque corto sin efecto (CA9)
   - ESP32 con WiFi contra la API local: un escaneo aprobado abre la puerta 1 en ≤ 5 s y se cierra a los 5 s (CA4, cronómetro)
