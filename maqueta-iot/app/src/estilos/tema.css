@@ -633,3 +633,121 @@ body.barcode-scanner-active ion-content {
   font: inherit;
   font-weight: 700;
 }
+
+/* ---- Control manual de la sala (spec 020) ---- */
+.selector-modo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espacio-chico);
+}
+
+.opcion-modo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-chico);
+  border: var(--borde) solid var(--color-text-muted);
+  border-radius: var(--radio);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.opcion-modo.activa {
+  border-color: var(--primary-700);
+  background: var(--primary-100);
+  font-weight: 700;
+}
+
+.control-manual {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-chico);
+}
+
+.panel-dispositivos {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio);
+  overflow-y: auto;
+  padding: var(--margen-pantalla);
+  padding-top: calc(var(--margen-pantalla) + env(safe-area-inset-top));
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
+
+.panel-dispositivos-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-chico);
+}
+
+.panel-dispositivos h2,
+.grupo-dispositivos h3 {
+  margin: 0;
+}
+
+.grupo-dispositivos ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-chico);
+  margin: var(--espacio-chico) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fila-dispositivo {
+  display: grid;
+  grid-template-columns: var(--icono-estado) 1fr auto;
+  align-items: center;
+  gap: var(--espacio);
+  min-height: var(--alto-tarjeta);
+  padding: 0 var(--espacio);
+  border: var(--borde) solid var(--color-border);
+  border-radius: var(--radio);
+  background: var(--color-surface);
+}
+
+.fila-dispositivo ion-icon {
+  font-size: var(--icono-estado);
+  color: var(--color-text-muted);
+}
+
+.fila-dispositivo ion-icon.encendido {
+  color: var(--primary-700);
+}
+
+.fila-dispositivo-texto {
+  display: flex;
+  flex-direction: column;
+}
+
+.boton-dispositivo,
+.boton-cerrar-panel {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-chico);
+  min-width: var(--alto-tarjeta);
+  padding: 0 var(--espacio);
+  border: var(--borde) solid var(--color-text-muted);
+  border-radius: var(--radio);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 700;
+}
+
+.boton-dispositivo.principal {
+  border-color: var(--primary-700);
+  background: var(--primary-700);
+  color: var(--color-on-primary);
+}
+
+.boton-dispositivo:disabled {
+  opacity: 0.6;
+}
