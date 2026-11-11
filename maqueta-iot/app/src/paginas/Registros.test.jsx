@@ -21,6 +21,23 @@ describe('registros históricos (CA17)', () => {
     await waitFor(() => expect(filas()).toEqual(['9:00C001 · Juan P. · Entradapor Personal D.']))
   })
 
+  test('los cambios manuales de la sala muestran qué cambió y quién (020 CA12)', async () => {
+    const repo = crearRepositorioFalso({ reloj, latencia: 0 })
+    await repo.cambiarModo('manual')
+    await repo.cambiarDispositivo('A2', true)
+    await repo.cambiarDispositivo('V1', false)
+    await repo.cambiarModo('automatico')
+    render(<Registros repo={repo} hoy={HOY} />)
+    fireEvent.click(await screen.findByText('Asientos'))
+    await waitFor(() => expect(filas().slice(0, 3)).toEqual([
+      '9:00Sala en modo automáticopor Personal D.',
+      '9:00A2 · Luz encendidapor Personal D.',
+      '9:00Sala en modo manualpor Personal D.',
+    ]))
+    fireEvent.click(screen.getByText('Ventiladores'))
+    await waitFor(() => expect(filas()[0]).toBe('9:00V1 apagadopor Personal D.'))
+  })
+
   test('muestra los rechazos con su motivo', async () => {
     const repo = crearRepositorioFalso({ reloj, latencia: 0 })
     await repo.validarQr('consultorio:v1:demo-c004')

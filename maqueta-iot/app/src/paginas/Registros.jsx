@@ -96,7 +96,18 @@ function describir(tipo, r) {
       </span>
     )
   }
-  if (tipo === 'asientos') return `${r.asiento} · ${r.estado === 'ocupado' ? 'Ocupado' : 'Libre'}`
+  if (tipo === 'asientos') return describirAsiento(r)
   if (tipo === 'ventiladores') return `${r.ventilador} ${r.estado === 'encendido' ? 'encendido' : 'apagado'}`
   return `${quien} · ${r.tipo === 'entrada' ? 'Entrada' : 'Salida'}`
+}
+
+// Pestaña Asientos: ocupación del sensor y, desde la spec 020, luz y modo cambiados por el personal
+const TEXTO_ASIENTO = {
+  ocupado: 'Ocupado', libre: 'Libre', luz_encendida: 'Luz encendida', luz_apagada: 'Luz apagada',
+}
+const TEXTO_MODO = { modo_manual: 'Sala en modo manual', modo_automatico: 'Sala en modo automático' }
+
+function describirAsiento(r) {
+  if (TEXTO_MODO[r.estado]) return TEXTO_MODO[r.estado]
+  return `${r.asiento} · ${TEXTO_ASIENTO[r.estado] ?? r.estado}`
 }
