@@ -84,6 +84,13 @@ describe('019 · entradas del dispositivo', () => {
     expect(error400(() => v.cuerpoEventos(cuerpo))).toBe(400);
   });
 
+  test('020 · acepta el evento luz de un asiento', () => {
+    const [e] = v.cuerpoEventos({ eventos: [evento({ tipo: 'luz', codigo: 'A2', estado: 'encendido' })] });
+    expect(e).toMatchObject({ tipo: 'luz', codigo: 'A2', estado: 'encendido' });
+    expect(error400(() => v.cuerpoEventos({ eventos: [evento({ tipo: 'luz', codigo: 'V1', estado: 'encendido' })] }))).toBe(400);
+    expect(error400(() => v.cuerpoEventos({ eventos: [evento({ tipo: 'luz', codigo: 'A2', estado: 'ocupado' })] }))).toBe(400);
+  });
+
   test('latido sin campos e id de comando numérico', () => {
     expect(v.cuerpoVacio({})).toEqual({});
     expect(v.cuerpoVacio(undefined)).toEqual({});

@@ -63,6 +63,7 @@ function consultaRegistros(tipo, consulta) {
 const EVENTOS = {
   asiento: { codigo: /^A[1-6]$/, estados: ['ocupado', 'libre'] },
   ventilador: { codigo: /^V[1-6]$/, estados: ['encendido', 'apagado'] },
+  luz: { codigo: /^A[1-6]$/, estados: ['encendido', 'apagado'] }, // estado real de la luz (spec 020)
 };
 
 function evento(e) {

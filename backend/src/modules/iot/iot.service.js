@@ -249,10 +249,13 @@ async function finalizar(idUsuario, ahora = new Date()) {
 // ---- Dispositivo (CA4, CA7, CA10, CA11, CA12) ----
 
 async function configDispositivo(dispositivo) {
-  const [asientos, ultima] = await Promise.all([repo.asientosConfig(), repo.ultimaSecuencia(dispositivo.id)]);
+  const [asientos, ultima, modo] = await Promise.all([
+    repo.asientosConfig(), repo.ultimaSecuencia(dispositivo.id), repo.modoSala(CONSULTORIO),
+  ]);
   return {
     consultorio: CONSULTORIO,
     ultimaSecuencia: ultima,
+    modo: modo === 'manual' ? 'manual' : 'automatico', // al reconectar aplica el modo de la sala (020)
     asientos: asientos.map((a) => ({ codigo: a.codigo, habilitado: Boolean(a.habilitado), ventilador: a.ventilador ?? null })),
     constantes: { PUERTA_ABIERTA_MS, CONSULTA_COMANDOS_MS, LATIDO_MS, ANTIRREBOTE_MS },
   };
@@ -289,9 +292,10 @@ async function recibirEventos(dispositivo, eventos, ahora = new Date()) {
     let ultima = await repo.ultimaSecuenciaParaActualizar(conn, dispositivo.id);
     const nuevos = [...eventos].sort((a, b) => a.secuencia - b.secuencia).filter((e) => e.secuencia > ultima);
     for (const e of nuevos) {
-      const aplicado = e.tipo === 'asiento'
-        ? await repo.anotarAsiento(conn, e.codigo, e.estado === 'ocupado', mysql)
-        : await repo.anotarVentilador(conn, e.codigo, e.estado === 'encendido', mysql);
+      // El asiento solo registra la ocupación: luz y ventilador los reporta la maqueta (020 CA8)
+      const aplicado = e.tipo === 'asiento' ? await repo.anotarAsiento(conn, e.codigo, e.estado === 'ocupado', mysql)
+        : e.tipo === 'luz' ? await repo.actualizarLuz(conn, e.codigo, e.estado === 'encendido', mysql)
+          : await repo.anotarVentilador(conn, e.codigo, e.estado === 'encendido', mysql);
       if (!aplicado) throw new AppError(`Código desconocido: ${e.codigo}`, 400);
       ultima = e.secuencia;
     }
