@@ -30,7 +30,9 @@ Revisado contra [plan.md](plan.md):
   - nota: fallan 9 casos por la razón esperada (no existen `modo`, `luz`, `cambiarModo` ni `cambiarDispositivo`)
 - [x] T003 Implementar `modo`, `luz`, `cambiarModo` y `cambiarDispositivo` en el repositorio falso y el contrato — `maqueta-iot/app/src/datos/repositorioFalso.js`, `maqueta-iot/app/src/datos/contrato.js` — hecho cuando: T002 pasa — cubre: CA3, CA4, CA5, CA8, CA9, CA11, CA12 — depende: T002
   - nota: `MODOS` va en `constantes.js` (tercer archivo, junto a las demás constantes del contrato); a igual instante los registros salen del último al primero
-- [ ] T004 Probar el selector de modo y el panel — `maqueta-iot/app/src/componentes/ControlSala.test.jsx` — hecho cuando: falla por la razón esperada — cubre: CA1, CA6, CA7, CA9
+- [x] T004 Probar el selector de modo y el panel — `maqueta-iot/app/src/componentes/ControlSala.test.jsx` — hecho cuando: falla por la razón esperada — cubre: CA1, CA6, CA7, CA9
+  - nota: A2 — con la maqueta sin conexión el botón sigue activo y aparece "Se aplicará cuando la maqueta vuelva" (caso propio)
+  - nota: firma vacía en `ControlSala.jsx`; los 7 casos fallan en sus aserciones
 - [ ] T005 Construir `SelectorModo` y `PanelDispositivos` con sus estilos — `maqueta-iot/app/src/componentes/ControlSala.jsx`, `maqueta-iot/app/src/estilos/tema.css` — hecho cuando: T004 y `reglas.test.js` pasan — cubre: CA1, CA6, CA7, CA9 — depende: T004
 - [ ] T006 Integrar el selector y el panel en Sala con la luz real — `maqueta-iot/app/src/paginas/Sala.jsx`, `maqueta-iot/app/src/paginas/Sala.test.jsx` — hecho cuando: los tests de Sala pasan · verificación manual: APK en el celular a 390 px, selector visible sin desplazarse y panel usable — cubre: CA1, CA2, CA3, CA7 — depende: T003, T005
 - [ ] T007 Mostrar luz, modo y ventilador manual con usuario en Registros — `maqueta-iot/app/src/paginas/Registros.jsx`, `maqueta-iot/app/src/paginas/Registros.test.jsx` — hecho cuando: el test nuevo pasa — cubre: CA12 — depende: T003
