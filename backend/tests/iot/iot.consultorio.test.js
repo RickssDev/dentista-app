@@ -18,18 +18,20 @@ beforeEach(() => {
   repo.idConsultorio.mockResolvedValue(1);
   repo.dispositivoActivo.mockResolvedValue(7);
   repo.asientosDeSala.mockResolvedValue([
-    asiento('A1', { ocupado: 1, ventilador: 'V1', encendido: 1 }), asiento('A2'), asiento('A3', { ventilador: 'V3', encendido: 0 }),
+    asiento('A1', { ocupado: 1, luz_encendida: 1, ventilador: 'V1', encendido: 1 }), asiento('A2'), asiento('A3', { ventilador: 'V3', encendido: 0 }),
     asiento('A4'), asiento('A5', { habilitado: 0 }), asiento('A6', { habilitado: 0 }),
   ]);
   repo.estadoDispositivo.mockResolvedValue({ ultimo_latido: '2026-02-10T08:59:30', pendientes: 1 });
   repo.citasEnCurso.mockResolvedValue([]);
+  repo.modoSala.mockResolvedValue('manual');
 });
 
 describe('019 · sala (CA11, CA12, CA27)', () => {
   test('capacidad = habilitados, asientos con ventilador y dispositivo en línea', async () => {
     const s = await servicio.sala(AHORA);
     expect(s).toMatchObject({ consultorio: 'C1', capacidad: 4, ocupacion: 0, enConsulta: null });
-    expect(s.asientos[0]).toEqual({ codigo: 'A1', habilitado: true, ocupado: true, ventilador: { codigo: 'V1', encendido: true } });
+    expect(s.asientos[0]).toEqual({ codigo: 'A1', habilitado: true, ocupado: true, luz: true, ventilador: { codigo: 'V1', encendido: true } });
+    expect(s.modo).toBe('manual');
     expect(s.asientos[1].ventilador).toBeNull();
     expect(s.dispositivo).toEqual({ enLinea: true, ultimoLatido: '2026-02-10T08:59:30-06:00', comandosPendientes: 1 });
   });

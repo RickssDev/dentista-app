@@ -39,8 +39,8 @@ test('019 CA17 · asientos, ventiladores y consultorio con las llaves del contra
     total: 1, filas: [{ en: '2026-02-10T09:05:00', id_cita: 1, nombre_usuario: 'Juan', apellido: 'Pérez', tipo: 'entrada', ...personal }],
   });
   const dia = { fecha: '2026-02-10', pagina: 1 };
-  expect((await servicio.registros({ tipo: 'asientos', ...dia })).registros).toEqual([{ en: '2026-02-10T08:06:00-06:00', asiento: 'A1', estado: 'ocupado' }]);
-  expect((await servicio.registros({ tipo: 'ventiladores', ...dia })).registros).toEqual([{ en: '2026-02-10T08:06:00-06:00', ventilador: 'V1', estado: 'encendido' }]);
+  expect((await servicio.registros({ tipo: 'asientos', ...dia })).registros).toEqual([{ en: '2026-02-10T08:06:00-06:00', asiento: 'A1', estado: 'ocupado', usuario: null }]);
+  expect((await servicio.registros({ tipo: 'ventiladores', ...dia })).registros).toEqual([{ en: '2026-02-10T08:06:00-06:00', ventilador: 'V1', estado: 'encendido', usuario: null }]);
   expect((await servicio.registros({ tipo: 'consultorio', ...dia })).registros).toEqual([
     { en: '2026-02-10T09:05:00-06:00', folio: 'C001', paciente: 'Juan P.', tipo: 'entrada', usuario: 'Ana R.' },
   ]);
@@ -54,4 +54,18 @@ test('019 CA17 · un tipo desconocido es 400 antes de consultar', () => {
 test('019 CA24 · el repositorio no tiene consultas de edición ni borrado de registros', () => {
   const fuente = require('fs').readFileSync(require.resolve('../../src/modules/iot/iot.repository.js'), 'utf8');
   expect(fuente).not.toMatch(/(UPDATE|DELETE\s+FROM)\s+registro_/i);
+});
+
+test('020 CA12 · los cambios manuales de luz, modo y ventilador dicen quién los hizo', async () => {
+  repo.registrosDelDia.mockResolvedValueOnce({ total: 2, filas: [
+    { en: '2026-02-10T09:01:00', asiento: 'A2', estado: 'luz_encendida', ...personal },
+    { en: '2026-02-10T09:00:00', asiento: null, estado: 'modo_manual', ...personal },
+  ] });
+  repo.registrosDelDia.mockResolvedValueOnce({ total: 1, filas: [{ en: '2026-02-10T09:02:00', ventilador: 'V1', estado: 'apagado', ...personal }] });
+  const dia = { fecha: '2026-02-10', pagina: 1 };
+  expect((await servicio.registros({ tipo: 'asientos', ...dia })).registros).toEqual([
+    { en: '2026-02-10T09:01:00-06:00', asiento: 'A2', estado: 'luz_encendida', usuario: 'Ana R.' },
+    { en: '2026-02-10T09:00:00-06:00', asiento: null, estado: 'modo_manual', usuario: 'Ana R.' },
+  ]);
+  expect((await servicio.registros({ tipo: 'ventiladores', ...dia })).registros[0]).toMatchObject({ ventilador: 'V1', usuario: 'Ana R.' });
 });

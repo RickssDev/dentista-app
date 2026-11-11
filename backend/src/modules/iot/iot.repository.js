@@ -89,10 +89,11 @@ async function dispositivoActivo(conn = pool) {
   return filas[0]?.id_dispositivo ?? null;
 }
 
-async function crearComando(conn, { idDispositivo, tipo, idCita, creadoEn, venceEn }) {
+async function crearComando(conn, { idDispositivo, tipo, idCita = null, creadoEn, venceEn, modo = null, codigo = null, encendido = null }) {
   await conn.query(
-    'INSERT INTO comando_iot (id_dispositivo, tipo, id_cita, creado_en, vence_en) VALUES (?, ?, ?, ?, ?)',
-    [idDispositivo, tipo, idCita, creadoEn, venceEn],
+    `INSERT INTO comando_iot (id_dispositivo, tipo, id_cita, creado_en, vence_en, modo, codigo, encendido)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [idDispositivo, tipo, idCita, creadoEn, venceEn, modo, codigo, encendido === null ? null : Number(encendido)],
   );
 }
 
@@ -128,7 +129,7 @@ async function eventosDeCita(idCita) {
 /** Asientos de la sala con su ventilador instalado (si tiene). */
 async function asientosDeSala() {
   const [filas] = await pool.query(
-    `SELECT a.codigo, a.habilitado, a.ocupado, v.codigo AS ventilador, v.encendido
+    `SELECT a.codigo, a.habilitado, a.ocupado, a.luz_encendida, v.codigo AS ventilador, v.encendido
        FROM asiento a LEFT JOIN ventilador v ON v.id_asiento = a.id_asiento
       ORDER BY a.codigo`,
   );
@@ -199,7 +200,7 @@ async function ultimaSecuencia(idDispositivo) {
 /** Órdenes sin confirmar y aún vigentes, en orden de creación. */
 async function comandosPendientes(idDispositivo, ahora) {
   const [filas] = await pool.query(
-    `SELECT id_comando, tipo, DATE_FORMAT(vence_en, '%Y-%m-%dT%H:%i:%s') AS vence_en
+    `SELECT id_comando, tipo, DATE_FORMAT(vence_en, '%Y-%m-%dT%H:%i:%s') AS vence_en, modo, codigo, encendido
        FROM comando_iot WHERE id_dispositivo = ? AND ejecutado_en IS NULL AND vence_en > ? ORDER BY id_comando`,
     [idDispositivo, ahora],
   );
@@ -270,12 +271,18 @@ const SQL_REGISTROS = {
       s.nombre_usuario AS usuario_nombre, s.apellido AS usuario_apellido, r.id_registro_entrada AS orden`,
   },
   asientos: {
-    desde: 'FROM registro_asiento r JOIN asiento a ON a.id_asiento = r.id_asiento',
-    columnas: `${EN}, a.codigo AS asiento, r.estado, r.id_registro_asiento AS orden`,
+    desde: `FROM registro_asiento r
+      LEFT JOIN asiento a ON a.id_asiento = r.id_asiento
+      LEFT JOIN usuarios s ON s.id_usuario = r.id_usuario`,
+    columnas: `${EN}, a.codigo AS asiento, r.estado, s.nombre_usuario AS usuario_nombre, s.apellido AS usuario_apellido,
+      r.id_registro_asiento AS orden`,
   },
   ventiladores: {
-    desde: 'FROM registro_ventilador r JOIN ventilador v ON v.id_ventilador = r.id_ventilador',
-    columnas: `${EN}, v.codigo AS ventilador, r.estado, r.id_registro_ventilador AS orden`,
+    desde: `FROM registro_ventilador r
+      JOIN ventilador v ON v.id_ventilador = r.id_ventilador
+      LEFT JOIN usuarios s ON s.id_usuario = r.id_usuario`,
+    columnas: `${EN}, v.codigo AS ventilador, r.estado, s.nombre_usuario AS usuario_nombre, s.apellido AS usuario_apellido,
+      r.id_registro_ventilador AS orden`,
   },
   consultorio: {
     desde: `FROM registro_consultorio r
@@ -300,16 +307,73 @@ async function registrosDelDia(tipo, desde, hasta, limite, salto) {
   return { total: Number(total), filas };
 }
 
-// ---- Control manual de la sala (spec 020) · sin implementar (T023) ----
-async function modoSala() { throw new Error('sin implementar'); }
-async function modoSalaParaActualizar() { throw new Error('sin implementar'); }
-async function guardarModo() { throw new Error('sin implementar'); }
-async function dispositivoDeSala() { throw new Error('sin implementar'); }
-async function anotarLuzManual() { throw new Error('sin implementar'); }
-async function anotarVentiladorManual() { throw new Error('sin implementar'); }
-async function insertarRegistroModo() { throw new Error('sin implementar'); }
-async function recalcularAutomatico() { throw new Error('sin implementar'); }
-async function actualizarLuz() { throw new Error('sin implementar'); }
+// ---- Control manual de la sala (spec 020) ----
+
+/** Modo de la sala (del consultorio de la maqueta); automático si aún no hay fila. */
+async function modoSala(codigo = 'C1') {
+  const [filas] = await pool.query('SELECT modo FROM consultorio WHERE codigo = ?', [codigo]);
+  return filas[0]?.modo ?? 'automatico';
+}
+
+/** Modo bloqueado hasta terminar la transacción: dos cambios a la vez se aplican en orden. */
+async function modoSalaParaActualizar(conn, codigo = 'C1') {
+  const [filas] = await conn.query('SELECT id_consultorio, modo FROM consultorio WHERE codigo = ? FOR UPDATE', [codigo]);
+  return filas[0] ?? null;
+}
+
+async function guardarModo(conn, idConsultorioSala, modo) {
+  await conn.query('UPDATE consultorio SET modo = ? WHERE id_consultorio = ?', [modo, idConsultorioSala]);
+}
+
+/** Luz de un asiento habilitado o ventilador instalado; null si no es un dispositivo de la sala. */
+async function dispositivoDeSala(conn, codigo) {
+  const [filas] = await conn.query(
+    `SELECT 'luz' AS tipo FROM asiento WHERE codigo = ? AND habilitado = 1
+     UNION ALL
+     SELECT 'ventilador' AS tipo FROM ventilador WHERE codigo = ? AND id_asiento IS NOT NULL
+     LIMIT 1`,
+    [codigo, codigo],
+  );
+  return filas[0] ? { tipo: filas[0].tipo } : null;
+}
+
+async function anotarLuzManual(conn, codigo, encendida, idUsuario, momento) {
+  await conn.query('UPDATE asiento SET luz_encendida = ?, actualizado_en = ? WHERE codigo = ?', [encendida ? 1 : 0, momento, codigo]);
+  await conn.query(
+    'INSERT INTO registro_asiento (id_asiento, estado, fecha_hora, id_usuario) SELECT id_asiento, ?, ?, ? FROM asiento WHERE codigo = ?',
+    [encendida ? 'luz_encendida' : 'luz_apagada', momento, idUsuario, codigo],
+  );
+}
+
+async function anotarVentiladorManual(conn, codigo, encendido, idUsuario, momento) {
+  await conn.query('UPDATE ventilador SET encendido = ?, actualizado_en = ? WHERE codigo = ?', [encendido ? 1 : 0, momento, codigo]);
+  await conn.query(
+    'INSERT INTO registro_ventilador (id_ventilador, estado, fecha_hora, id_usuario) SELECT id_ventilador, ?, ?, ? FROM ventilador WHERE codigo = ?',
+    [encendido ? 'encendido' : 'apagado', momento, idUsuario, codigo],
+  );
+}
+
+async function insertarRegistroModo(conn, modo, idUsuario, momento) {
+  await conn.query(
+    'INSERT INTO registro_asiento (id_asiento, estado, fecha_hora, id_usuario) VALUES (NULL, ?, ?, ?)',
+    [`modo_${modo}`, momento, idUsuario],
+  );
+}
+
+/** Al volver a automático: cada luz y ventilador refleja otra vez si su asiento está ocupado (CA4). */
+async function recalcularAutomatico(conn, momento) {
+  await conn.query('UPDATE asiento SET luz_encendida = (habilitado = 1 AND ocupado = 1), actualizado_en = ?', [momento]);
+  await conn.query(
+    'UPDATE ventilador v JOIN asiento a ON a.id_asiento = v.id_asiento SET v.encendido = a.ocupado, v.actualizado_en = ?',
+    [momento],
+  );
+}
+
+/** Estado real de una luz que reporta la maqueta (evento `luz`); false si el asiento no existe. */
+async function actualizarLuz(conn, codigo, encendida, momento) {
+  const [r] = await conn.query('UPDATE asiento SET luz_encendida = ?, actualizado_en = ? WHERE codigo = ?', [encendida ? 1 : 0, momento, codigo]);
+  return r.affectedRows > 0;
+}
 
 module.exports = {
   conexion,

@@ -180,19 +180,21 @@ function estadoDelDispositivo(d, ahora) {
 
 async function sala(ahora = new Date()) {
   const { dia, mysql } = hora.enMexico(ahora);
-  const [asientos, enCurso, dispositivo] = await Promise.all([
-    repo.asientosDeSala(), repo.citasEnCurso(), repo.estadoDispositivo(mysql),
+  const [asientos, enCurso, dispositivo, modo] = await Promise.all([
+    repo.asientosDeSala(), repo.citasEnCurso(), repo.estadoDispositivo(mysql), repo.modoSala(CONSULTORIO),
   ]);
   const espera = enEspera(enCurso, dia);
   const consulta = enConsultaDe(enCurso);
   return {
     consultorio: CONSULTORIO,
+    modo: modo === 'manual' ? 'manual' : 'automatico',
     capacidad: asientos.filter((a) => a.habilitado).length,
     ocupacion: espera.length,
     asientos: asientos.map((a) => ({
       codigo: a.codigo,
       habilitado: Boolean(a.habilitado),
       ocupado: Boolean(a.ocupado),
+      luz: Boolean(a.luz_encendida),
       ventilador: a.ventilador ? { codigo: a.ventilador, encendido: Boolean(a.encendido) } : null,
     })),
     enEspera: espera.map((c) => {
@@ -258,7 +260,13 @@ async function configDispositivo(dispositivo) {
 
 async function comandos(dispositivo, ahora = new Date()) {
   const filas = await repo.comandosPendientes(dispositivo.id, hora.enMexico(ahora).mysql);
-  return filas.map((c) => ({ id: c.id_comando, tipo: c.tipo, venceEn: hora.aInstante(c.vence_en) }));
+  return filas.map((c) => ({
+    id: c.id_comando,
+    tipo: c.tipo,
+    venceEn: hora.aInstante(c.vence_en),
+    ...(c.tipo === TIPOS_COMANDO.MODO ? { modo: c.modo } : {}),
+    ...(c.tipo === TIPOS_COMANDO.DISPOSITIVO ? { codigo: c.codigo, encendido: Boolean(c.encendido) } : {}),
+  }));
 }
 
 /** Confirma una orden: 404 si no es suya, 409 si ya se confirmó o venció (CA7). */
@@ -301,14 +309,17 @@ async function latido(dispositivo, ahora = new Date()) {
 
 const diaSiguiente = (dia) => new Date(Date.parse(`${dia}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
 
+// Quién hizo un cambio manual (020); null si lo decidió el asiento o la maqueta
+const quien = (r) => (r.usuario_nombre ? nombreCorto(r.usuario_nombre, r.usuario_apellido) : null);
+
 const DTO_REGISTRO = {
   entradas: (r) => ({
     en: hora.aInstante(r.en), folio: r.id_cita ? folio(r.id_cita) : null,
     paciente: r.id_cita ? nombreCorto(r.nombre_usuario, r.apellido) : null,
     resultado: r.resultado, motivo: r.motivo ?? null, usuario: nombreCorto(r.usuario_nombre, r.usuario_apellido),
   }),
-  asientos: (r) => ({ en: hora.aInstante(r.en), asiento: r.asiento, estado: r.estado }),
-  ventiladores: (r) => ({ en: hora.aInstante(r.en), ventilador: r.ventilador, estado: r.estado }),
+  asientos: (r) => ({ en: hora.aInstante(r.en), asiento: r.asiento ?? null, estado: r.estado, usuario: quien(r) }),
+  ventiladores: (r) => ({ en: hora.aInstante(r.en), ventilador: r.ventilador, estado: r.estado, usuario: quien(r) }),
   consultorio: (r) => ({
     en: hora.aInstante(r.en), folio: folio(r.id_cita), paciente: nombreCorto(r.nombre_usuario, r.apellido),
     tipo: r.tipo, usuario: nombreCorto(r.usuario_nombre, r.usuario_apellido),
@@ -322,8 +333,52 @@ async function registros({ tipo, fecha, pagina }) {
   return { pagina, total, registros: filas.map(DTO_REGISTRO[tipo]) };
 }
 
+// ---- Control manual de la sala (spec 020: CA3–CA5, CA7, CA9, CA12) ----
+
+/** Crea una orden para la maqueta si hay un dispositivo registrado. */
+async function ordenar(conn, ahora, datos) {
+  const idDispositivo = await repo.dispositivoActivo(conn);
+  if (!idDispositivo) return;
+  await repo.crearComando(conn, {
+    idDispositivo, ...datos,
+    creadoEn: hora.enMexico(ahora).mysql, venceEn: hora.enMexico(hora.sumarSegundos(ahora, COMANDO_VENCE_S)).mysql,
+  });
+}
+
+/** Cambia el modo de toda la sala; pasar a manual conserva el estado de cada luz y ventilador. */
+async function cambiarModo(modo, idUsuario, ahora = new Date()) {
+  const { mysql } = hora.enMexico(ahora);
+  await enTransaccion(async (conn) => {
+    const actual = await repo.modoSalaParaActualizar(conn, CONSULTORIO);
+    if (!actual) throw new AppError('La sala no está configurada', 409);
+    if (actual.modo === modo) return;
+    await repo.guardarModo(conn, actual.id_consultorio, modo);
+    await repo.insertarRegistroModo(conn, modo, idUsuario, mysql);
+    if (modo === 'automatico') await repo.recalcularAutomatico(conn, mysql);
+    await ordenar(conn, ahora, { tipo: TIPOS_COMANDO.MODO, modo });
+  });
+  return sala(ahora);
+}
+
+/** Enciende o apaga una luz de asiento o un ventilador; solo en manual (CA9). */
+async function cambiarDispositivo(codigo, encendido, idUsuario, ahora = new Date()) {
+  const { mysql } = hora.enMexico(ahora);
+  await enTransaccion(async (conn) => {
+    const actual = await repo.modoSalaParaActualizar(conn, CONSULTORIO);
+    const dispositivo = await repo.dispositivoDeSala(conn, codigo);
+    if (!dispositivo) throw new AppError('Dispositivo no encontrado', 404);
+    if (actual?.modo !== 'manual') throw new AppError('La sala está en automático', 409);
+    if (dispositivo.tipo === 'luz') await repo.anotarLuzManual(conn, codigo, encendido, idUsuario, mysql);
+    else await repo.anotarVentiladorManual(conn, codigo, encendido, idUsuario, mysql);
+    await ordenar(conn, ahora, { tipo: TIPOS_COMANDO.DISPOSITIVO, codigo, encendido });
+  });
+  return sala(ahora);
+}
+
 module.exports = {
   folio, nombreCorto, citaCorta, etapaDe, citaCompleta, enTransaccion, obtenerQr, validarQr, citasHoy, recorrido,
   sala, llamarSiguiente, finalizar, configDispositivo, comandos, confirmarComando, recibirEventos, latido,
   registros,
+  cambiarModo,
+  cambiarDispositivo,
 };
