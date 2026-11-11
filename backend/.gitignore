@@ -6,3 +6,5 @@ backups/
 *.sql
 !db/schema.sql
 node_modules/
+# Migraciones versionadas (ADR 0005)
+!db/migrations/*.sql
