@@ -154,12 +154,17 @@ exports.findCitaExistente = async (fecha_agendada, hora) => {
   return rows[0];
 };
 
+// Columnas explícitas: la tabla tiene además qr_token y etapa_iot de la maqueta (spec 019), que no
+// deben salir en esta respuesta.
+const COLUMNAS_PERIODO = `
+  id_cita, fecha_agendada, hora, motivo, estado, fecha_creacion, id_paciente, id_servicio, recordatorio_enviado`;
+
 exports.getCitasPorPeriodo = async (tipo) => {
   let query = '';
 
   if (tipo === 'diaria') {
     query = `
-      SELECT * 
+      SELECT ${COLUMNAS_PERIODO}
       FROM citas
       WHERE DATE(fecha_agendada) = CURDATE()
     `;
@@ -167,7 +172,7 @@ exports.getCitasPorPeriodo = async (tipo) => {
 
   if (tipo === 'semanal') {
     query = `
-      SELECT * 
+      SELECT ${COLUMNAS_PERIODO}
       FROM citas
       WHERE YEARWEEK(fecha_agendada, 1) = YEARWEEK(CURDATE(), 1)
     `;
@@ -175,7 +180,7 @@ exports.getCitasPorPeriodo = async (tipo) => {
 
   if (tipo === 'mensual') {
     query = `
-      SELECT * 
+      SELECT ${COLUMNAS_PERIODO}
       FROM citas
       WHERE MONTH(fecha_agendada) = MONTH(CURDATE())
       AND YEAR(fecha_agendada) = YEAR(CURDATE())
