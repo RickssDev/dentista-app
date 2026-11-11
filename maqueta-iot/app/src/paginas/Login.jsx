@@ -64,7 +64,7 @@ export default function Login({ auth, alEntrar = () => {}, mostrarAyudaDemo = fa
           <IonButton type="submit" expand="block" disabled={enviando} onClick={entrar}>
             {enviando ? <><IonSpinner name="crescent" aria-hidden="true" />&nbsp;Entrando…</> : 'Entrar'}
           </IonButton>
-          {mostrarAyudaDemo && (
+          {import.meta.env.DEV && mostrarAyudaDemo && (
             <p className="texto-secundario">Datos de prueba: admin@demo o asistente@demo · contraseña demo1234</p>
           )}
         </form>
