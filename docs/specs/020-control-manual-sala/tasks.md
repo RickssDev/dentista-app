@@ -34,7 +34,8 @@ Revisado contra [plan.md](plan.md):
   - nota: A2 — con la maqueta sin conexión el botón sigue activo y aparece "Se aplicará cuando la maqueta vuelva" (caso propio)
   - nota: firma vacía en `ControlSala.jsx`; los 7 casos fallan en sus aserciones
 - [x] T005 Construir `SelectorModo` y `PanelDispositivos` con sus estilos — `maqueta-iot/app/src/componentes/ControlSala.jsx`, `maqueta-iot/app/src/estilos/tema.css` — hecho cuando: T004 y `reglas.test.js` pasan — cubre: CA1, CA6, CA7, CA9 — depende: T004
-- [ ] T006 Integrar el selector y el panel en Sala con la luz real — `maqueta-iot/app/src/paginas/Sala.jsx`, `maqueta-iot/app/src/paginas/Sala.test.jsx` — hecho cuando: los tests de Sala pasan · verificación manual: APK en el celular a 390 px, selector visible sin desplazarse y panel usable — cubre: CA1, CA2, CA3, CA7 — depende: T003, T005
+- [x] T006 Integrar el selector y el panel en Sala con la luz real — `maqueta-iot/app/src/paginas/Sala.jsx`, `maqueta-iot/app/src/paginas/Sala.test.jsx` — hecho cuando: los tests de Sala pasan · verificación manual: APK en el celular a 390 px, selector visible sin desplazarse y panel usable — cubre: CA1, CA2, CA3, CA7 — depende: T003, T005
+  - nota: verificación manual OK 2026-11-10 (usuario): "ya revise lo de sala y se ve bien"; queda sujeto a la confirmación del maestro
 - [x] T007 Mostrar luz, modo y ventilador manual con usuario en Registros — `maqueta-iot/app/src/paginas/Registros.jsx`, `maqueta-iot/app/src/paginas/Registros.test.jsx` — hecho cuando: el test nuevo pasa — cubre: CA12 — depende: T003
 
 ## Fase 3 · Backend y BD local
