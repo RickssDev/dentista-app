@@ -54,7 +54,7 @@ void mantener(uint32_t ahora) {
 static int pedir(const char* metodo, const String& ruta, const String& cuerpo, String* respuesta) {
   if (!conectado()) return SIN_RED;
   HTTPClient http;
-  http.setConnectTimeout(TIMEOUT_HTTP_MS);
+  http.setConnectTimeout(TIMEOUT_CONEXION_MS);
   http.setTimeout(TIMEOUT_HTTP_MS);
   if (!http.begin(String(API_BASE) + "/iot" + ruta)) return SIN_RED;
   http.addHeader("X-Device-Key", DEVICE_KEY);

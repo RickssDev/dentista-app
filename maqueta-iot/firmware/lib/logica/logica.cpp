@@ -152,4 +152,54 @@ Salidas ControlSala::salidas(const ConfigSala& config, const bool ocupado[MAX_AS
   return modo_ == ModoSala::Manual ? manual_ : salidasAutomaticas(config, ocupado);
 }
 
+// ---- Agenda de red ----
+
+void AgendaRed::tiempos(uint32_t consultaComandosMs, uint32_t latidoMs) {
+  consulta_ = consultaComandosMs;
+  latido_ = latidoMs;
+}
+
+TareaRed AgendaRed::siguiente(uint32_t ahora, bool tieneConfig, bool eventosUrgentes, bool hayEventos) {
+  if (enPausa_ && ahora - pausaDesde_ < espera_) return TareaRed::Ninguna;  // la API no respondía
+  enPausa_ = false;
+  if (!hayEventos) reintentarEventos_ = false;
+  if (!tieneConfig) return TareaRed::Config;
+
+  const bool puedeEnviar = !huboEnvio_ || ahora - ultimoEnvio_ >= ENVIO_MINIMO_MS;
+  if (eventosUrgentes && hayEventos && puedeEnviar) return enviar(ahora);
+  if (primeraOrdenes_ || ahora - ultimaOrdenes_ >= consulta_) {
+    primeraOrdenes_ = false;
+    ultimaOrdenes_ = ahora;
+    reintentarEventos_ = hayEventos;  // los pendientes se reintentan junto con cada consulta
+    return TareaRed::Ordenes;
+  }
+  if (primerLatido_ || ahora - ultimoLatido_ >= latido_) {
+    primerLatido_ = false;
+    ultimoLatido_ = ahora;
+    return TareaRed::Latido;
+  }
+  if (reintentarEventos_ && hayEventos && puedeEnviar) return enviar(ahora);
+  return TareaRed::Ninguna;
+}
+
+TareaRed AgendaRed::enviar(uint32_t ahora) {
+  huboEnvio_ = true;
+  ultimoEnvio_ = ahora;
+  reintentarEventos_ = false;
+  return TareaRed::Eventos;
+}
+
+void AgendaRed::resultado(bool exito, uint32_t ahora) {
+  if (exito) {
+    fallosSeguidos_ = 0;
+    espera_ = ESPERA_INICIAL_MS;
+    enPausa_ = false;
+    return;
+  }
+  espera_ = fallosSeguidos_ == 0 ? ESPERA_INICIAL_MS : (espera_ * 2 > ESPERA_MAXIMA_MS ? ESPERA_MAXIMA_MS : espera_ * 2);
+  if (fallosSeguidos_ < 255) fallosSeguidos_++;
+  enPausa_ = true;
+  pausaDesde_ = ahora;
+}
+
 }  // namespace logica

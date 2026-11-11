@@ -154,4 +154,41 @@ class ControlSala {
   Salidas manual_;
 };
 
+// ---- Agenda de red (fix 2026-11-11: el loop no debe bloquearse si la API no responde) ----
+
+enum class TareaRed : uint8_t { Ninguna, Config, Eventos, Ordenes, Latido };
+
+/**
+ * Decide qué petición de red toca en esta vuelta del loop: como mucho una, para que entre petición
+ * y petición se lean los asientos (CA8). Si una petición falla, la red descansa ESPERA_INICIAL_MS
+ * y la espera se duplica en cada fallo seguido hasta ESPERA_MAXIMA_MS; un éxito la reinicia.
+ */
+class AgendaRed {
+ public:
+  static constexpr uint32_t ESPERA_INICIAL_MS = 2000;
+  static constexpr uint32_t ESPERA_MAXIMA_MS = 30000;
+  static constexpr uint32_t ENVIO_MINIMO_MS = 500;
+
+  void tiempos(uint32_t consultaComandosMs, uint32_t latidoMs);
+  TareaRed siguiente(uint32_t ahora, bool tieneConfig, bool eventosUrgentes, bool hayEventos);
+  void resultado(bool exito, uint32_t ahora);
+  uint32_t esperaActual() const { return espera_; }
+
+ private:
+  TareaRed enviar(uint32_t ahora);
+  uint32_t consulta_ = 2000;
+  uint32_t latido_ = 30000;
+  uint32_t ultimaOrdenes_ = 0;
+  uint32_t ultimoLatido_ = 0;
+  uint32_t ultimoEnvio_ = 0;
+  uint32_t pausaDesde_ = 0;
+  bool enPausa_ = false;
+  bool primeraOrdenes_ = true;
+  bool primerLatido_ = true;
+  bool huboEnvio_ = false;
+  bool reintentarEventos_ = false;
+  uint8_t fallosSeguidos_ = 0;
+  uint32_t espera_ = ESPERA_INICIAL_MS;
+};
+
 }  // namespace logica

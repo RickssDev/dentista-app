@@ -303,6 +303,84 @@ void test_020_volver_a_automatico_recalcula_desde_los_asientos() {
   TEST_ASSERT_FALSE(s.luz[5]);
 }
 
+// ---- Agenda de red (fix 2026-11-11: sin API el loop no se bloquea, CA8) ----
+static AgendaRed agendaLista() {
+  AgendaRed a;
+  a.tiempos(2000, 30000);
+  return a;
+}
+
+void test_fix_una_sola_peticion_por_vuelta_en_orden_de_prioridad() {
+  AgendaRed a = agendaLista();
+  TEST_ASSERT_TRUE(a.siguiente(0, false, true, true) == TareaRed::Config);
+  a.resultado(true, 0);
+  TEST_ASSERT_TRUE(a.siguiente(10, true, true, true) == TareaRed::Eventos);
+  a.resultado(true, 10);
+  TEST_ASSERT_TRUE(a.siguiente(20, true, false, false) == TareaRed::Ordenes);
+  a.resultado(true, 20);
+  TEST_ASSERT_TRUE(a.siguiente(30, true, false, false) == TareaRed::Latido);
+  a.resultado(true, 30);
+  TEST_ASSERT_TRUE(a.siguiente(40, true, false, false) == TareaRed::Ninguna);
+}
+
+void test_fix_si_la_api_no_responde_la_red_descansa_y_no_reintenta_en_cada_vuelta() {
+  AgendaRed a = agendaLista();
+  TEST_ASSERT_TRUE(a.siguiente(1000, false, false, false) == TareaRed::Config);
+  a.resultado(false, 1000);
+  for (uint32_t t = 1000; t < 3000; t += 100) {
+    TEST_ASSERT_TRUE(a.siguiente(t, false, true, true) == TareaRed::Ninguna);
+  }
+  TEST_ASSERT_TRUE(a.siguiente(3000, false, true, true) == TareaRed::Config);
+}
+
+void test_fix_la_espera_crece_hasta_30_s_y_un_exito_la_reinicia() {
+  AgendaRed a = agendaLista();
+  uint32_t t = 0;
+  const uint32_t esperadas[] = {2000, 4000, 8000, 16000, 30000, 30000};
+  for (uint32_t e : esperadas) {
+    TEST_ASSERT_TRUE(a.siguiente(t, false, false, false) == TareaRed::Config);
+    a.resultado(false, t);
+    TEST_ASSERT_EQUAL_UINT32(e, a.esperaActual());
+    TEST_ASSERT_TRUE(a.siguiente(t + e - 1, false, false, false) == TareaRed::Ninguna);
+    t += e;
+  }
+  TEST_ASSERT_TRUE(a.siguiente(t, false, false, false) == TareaRed::Config);
+  a.resultado(true, t);
+  TEST_ASSERT_EQUAL_UINT32(AgendaRed::ESPERA_INICIAL_MS, a.esperaActual());
+}
+
+void test_fix_ordenes_y_latido_con_su_frecuencia_y_eventos_sin_saturar() {
+  AgendaRed a = agendaLista();
+  a.siguiente(0, true, false, false);  // primeras órdenes
+  a.resultado(true, 0);
+  a.siguiente(1, true, false, false);  // primer latido
+  a.resultado(true, 1);
+  TEST_ASSERT_TRUE(a.siguiente(1999, true, false, false) == TareaRed::Ninguna);
+  TEST_ASSERT_TRUE(a.siguiente(2000, true, false, false) == TareaRed::Ordenes);
+  a.resultado(true, 2000);
+  TEST_ASSERT_TRUE(a.siguiente(2100, true, true, true) == TareaRed::Eventos);
+  a.resultado(true, 2100);
+  TEST_ASSERT_TRUE(a.siguiente(2300, true, true, true) == TareaRed::Ninguna);  // < 500 ms del último envío
+  TEST_ASSERT_TRUE(a.siguiente(2600, true, true, true) == TareaRed::Eventos);
+  a.resultado(true, 2600);
+  TEST_ASSERT_TRUE(a.siguiente(30001, true, false, false) == TareaRed::Ordenes);
+  a.resultado(true, 30001);
+  TEST_ASSERT_TRUE(a.siguiente(30002, true, false, false) == TareaRed::Latido);
+}
+
+void test_fix_eventos_pendientes_se_reintentan_con_la_consulta() {
+  AgendaRed a = agendaLista();
+  a.siguiente(0, true, false, false);
+  a.resultado(true, 0);
+  a.siguiente(1, true, false, false);
+  a.resultado(true, 1);
+  // Pendientes que ya no son urgentes (el envío falló antes): esperan a la siguiente consulta
+  TEST_ASSERT_TRUE(a.siguiente(1000, true, false, true) == TareaRed::Ninguna);
+  TEST_ASSERT_TRUE(a.siguiente(2000, true, false, true) == TareaRed::Ordenes);
+  a.resultado(true, 2000);
+  TEST_ASSERT_TRUE(a.siguiente(2001, true, false, true) == TareaRed::Eventos);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_un_toque_corto_no_cuenta);
@@ -333,5 +411,10 @@ int main(int, char**) {
   RUN_TEST(test_020_en_manual_el_personal_enciende_y_apaga);
   RUN_TEST(test_020_indices_fuera_de_la_sala_se_rechazan);
   RUN_TEST(test_020_volver_a_automatico_recalcula_desde_los_asientos);
+  RUN_TEST(test_fix_una_sola_peticion_por_vuelta_en_orden_de_prioridad);
+  RUN_TEST(test_fix_si_la_api_no_responde_la_red_descansa_y_no_reintenta_en_cada_vuelta);
+  RUN_TEST(test_fix_la_espera_crece_hasta_30_s_y_un_exito_la_reinicia);
+  RUN_TEST(test_fix_ordenes_y_latido_con_su_frecuencia_y_eventos_sin_saturar);
+  RUN_TEST(test_fix_eventos_pendientes_se_reintentan_con_la_consulta);
   return UNITY_END();
 }

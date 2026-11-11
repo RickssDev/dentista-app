@@ -18,6 +18,7 @@ static logica::ColaEventos cola;
 static logica::OrdenesEjecutadas ejecutadas;
 static logica::Antirrebote antirrebote[NUM_ASIENTOS];
 static logica::Puerta puerta[NUM_PUERTAS];
+static logica::AgendaRed agenda;  // una petición de red por vuelta (fix 2026-11-11)
 static bool ocupado[logica::MAX_ASIENTOS] = {};
 static logica::Salidas aplicadas;  // lo que hoy está encendido de verdad
 
@@ -27,10 +28,6 @@ static uint32_t consultaComandosMs = CONSULTA_COMANDOS_MS;
 static uint32_t latidoMs = LATIDO_MS;
 
 static bool configDeLaApi = false;
-static uint32_t ultimaConsulta = 0;
-static uint32_t ultimoLatido = 0;
-static uint32_t ultimoEnvio = 0;
-constexpr uint32_t ENVIO_MINIMO_MS = 500;  // sin red, no se reintenta el envío en cada vuelta
 
 // ---- Puertas ----
 static void abrirPuerta(uint8_t i, uint32_t ahora) {
@@ -79,29 +76,31 @@ static void aplicarSalidas(uint32_t ahora) {
 }
 
 // ---- Red ----
-static void tomarConfig() {
+static bool tomarConfig() {
   red::ConfigRemota remota;
-  if (!red::pedirConfig(remota)) return;
+  if (!red::pedirConfig(remota)) return false;
   config = remota.sala;
   memoria::guardarConfig(config);
   puertaAbiertaMs = remota.puertaAbiertaMs;
   consultaComandosMs = remota.consultaComandosMs;
   latidoMs = remota.latidoMs;
+  agenda.tiempos(consultaComandosMs, latidoMs);
   // Si la API guardó secuencias más altas (p. ej. tras borrar la flash), seguir desde ahí
   if (cola.pendientes() == 0 && remota.ultimaSecuencia > cola.secuencia()) cola.iniciar(cola.secuencia(), remota.ultimaSecuencia);
   control.cambiarModo(remota.modo, config, ocupado);  // 020: el modo de la sala al reconectar
   configDeLaApi = true;
   Serial.printf("[red] Config recibida: modo %s, secuencia %lu\n",
                 remota.modo == logica::ModoSala::Manual ? "manual" : "automatico", static_cast<unsigned long>(cola.secuencia()));
+  return true;
 }
 
-static void enviarEventos(uint32_t ahora) {
-  if (cola.pendientes() == 0 || ahora - ultimoEnvio < ENVIO_MINIMO_MS) return;
-  ultimoEnvio = ahora;
+static bool enviarEventos() {
   logica::Evento lote[50];
   const uint8_t n = cola.lote(lote, 50);
   uint32_t ultima = 0;
-  if (red::enviarEventos(lote, n, ultima)) cola.confirmar(ultima);
+  if (!red::enviarEventos(lote, n, ultima)) return false;
+  cola.confirmar(ultima);
+  return true;
 }
 
 static void ejecutar(const red::Orden& o, uint32_t ahora) {
@@ -122,33 +121,37 @@ static void ejecutar(const red::Orden& o, uint32_t ahora) {
   }
 }
 
-static void atenderOrdenes(uint32_t ahora) {
+static bool atenderOrdenes(uint32_t ahora) {
   red::Orden ordenes[red::MAX_ORDENES];
   const int n = red::pedirOrdenes(ordenes, red::MAX_ORDENES);
+  if (n == red::SIN_RED) return false;
   for (int i = 0; i < n; i++) {
     // Una orden repetida (su confirmación no llegó) no se ejecuta otra vez: solo se reconfirma
     if (ejecutadas.esNueva(ordenes[i].id)) ejecutar(ordenes[i], ahora);
     red::confirmar(ordenes[i].id);  // si falla, la API la vuelve a dar y se reconfirma
   }
+  return true;
 }
 
+/**
+ * Como mucho una petición por vuelta (logica::AgendaRed): entre una y otra se leen los asientos, y
+ * si la API no responde la red descansa en lugar de congelar el loop (CA8, fix 2026-11-11).
+ */
 static void atenderRed(uint32_t ahora) {
   red::mantener(ahora);
   if (!red::conectado()) {
     configDeLaApi = false;  // al volver la red se pide otra vez (modo y relación al día)
     return;
   }
-  if (!configDeLaApi) tomarConfig();
-  if (cola.envioUrgente()) enviarEventos(ahora);  // los cambios salen al instante
-  if (ahora - ultimaConsulta >= consultaComandosMs) {
-    ultimaConsulta = ahora;
-    atenderOrdenes(ahora);
-    enviarEventos(ahora);  // reintento de pendientes en cada consulta
+  bool exito = true;
+  switch (agenda.siguiente(ahora, configDeLaApi, cola.envioUrgente(), cola.pendientes() > 0)) {
+    case logica::TareaRed::Config: exito = tomarConfig(); break;
+    case logica::TareaRed::Eventos: exito = enviarEventos(); break;
+    case logica::TareaRed::Ordenes: exito = atenderOrdenes(ahora); break;
+    case logica::TareaRed::Latido: exito = red::latido(); break;
+    case logica::TareaRed::Ninguna: return;
   }
-  if (ahora - ultimoLatido >= latidoMs) {
-    ultimoLatido = ahora;
-    red::latido();
-  }
+  agenda.resultado(exito, millis());
 }
 
 // ---- Monitor serie (pruebas en mesa) ----
@@ -183,6 +186,7 @@ void setup() {
   config = memoria::configInicial();  // sin red: la guardada o la de config.h
   for (uint8_t i = 0; i < NUM_ASIENTOS; i++) antirrebote[i] = logica::Antirrebote(ANTIRREBOTE_MS);
   cola.iniciar(memoria::secuenciaGuardada(), 0);
+  agenda.tiempos(consultaComandosMs, latidoMs);
   red::iniciar();
   Serial.println("[maqueta] Lista. Monitor: 1 / 2 abren P1 / P2 · c cierra · e estado");
 }

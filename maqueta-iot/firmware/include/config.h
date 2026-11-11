@@ -35,6 +35,7 @@ constexpr uint32_t PUERTA_ABIERTA_MS = 5000;
 constexpr uint32_t CONSULTA_COMANDOS_MS = 2000;
 constexpr uint32_t LATIDO_MS = 30000;
 constexpr uint32_t ANTIRREBOTE_MS = 500;
-constexpr uint32_t TIMEOUT_HTTP_MS = 3000;  // ninguna llamada de red congela el loop más de esto
+constexpr uint32_t TIMEOUT_HTTP_MS = 3000;      // respuesta: ninguna llamada espera más que esto
+constexpr uint32_t TIMEOUT_CONEXION_MS = 1000;  // conectar con la PC en la red local (si no está, no tarda más)
 
 constexpr uint32_t VELOCIDAD_SERIE = 115200;
