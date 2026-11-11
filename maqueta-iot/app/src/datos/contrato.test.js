@@ -53,6 +53,13 @@ describe('contrato de la API IoT', () => {
     expect(s.dispositivo.enLinea).toBe(true)
   })
 
+  test('sala con modo y luz (1.1.0)', () => {
+    const s = aSala(bloqueCon('"capacidad"').payload)
+    expect(s.modo).toBe('automatico')
+    expect(s.asientos.map((a) => a.luz)).toEqual([true, false])
+    expect(aSala({ ...bloqueCon('"capacidad"').payload, modo: 'otro' }).modo).toBe('automatico')
+  })
+
   test('página de registros', () => {
     const p = aPaginaRegistros(bloqueCon('"registros"').payload)
     expect(p.pagina).toBe(1)

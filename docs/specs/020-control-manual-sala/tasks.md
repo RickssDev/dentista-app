@@ -1,6 +1,7 @@
 ---
 spec: 020-control-manual-sala
 plan: plan.md
+impl_base: d3e34bd
 status: approved   # aprobado con la spec ("hazlo, te apruebo", 2026-11-10)
 ---
 
@@ -24,7 +25,9 @@ Revisado contra [plan.md](plan.md):
 - [x] T001 Pasar el contrato a 1.1.0 — `maqueta-iot/docs/API_IOT.md` — hecho cuando: el registro de cambios, `GET /sala`, los dos `PUT`, las órdenes, el evento `luz`, la `config` con `modo` y los registros quedan descritos
 
 ## Fase 2 · App con datos falsos
-- [ ] T002 Probar modo, dispositivos y registros en el repositorio falso y el contrato — `maqueta-iot/app/src/datos/repositorioFalso.test.js`, `maqueta-iot/app/src/datos/contrato.test.js` — hecho cuando: falla por la razón esperada — cubre: CA3, CA4, CA5, CA8, CA9, CA11, CA12
+- [x] T002 Probar modo, dispositivos y registros en el repositorio falso y el contrato — `maqueta-iot/app/src/datos/repositorioFalso.test.js`, `maqueta-iot/app/src/datos/contrato.test.js` — hecho cuando: falla por la razón esperada — cubre: CA3, CA4, CA5, CA8, CA9, CA11, CA12
+  - nota: A1 — se comprueba que `sala()` refleja el modo que dejó `cambiarModo`; el caso de dos usuarios va en T021
+  - nota: fallan 9 casos por la razón esperada (no existen `modo`, `luz`, `cambiarModo` ni `cambiarDispositivo`)
 - [ ] T003 Implementar `modo`, `luz`, `cambiarModo` y `cambiarDispositivo` en el repositorio falso y el contrato — `maqueta-iot/app/src/datos/repositorioFalso.js`, `maqueta-iot/app/src/datos/contrato.js` — hecho cuando: T002 pasa — cubre: CA3, CA4, CA5, CA8, CA9, CA11, CA12 — depende: T002
 - [ ] T004 Probar el selector de modo y el panel — `maqueta-iot/app/src/componentes/ControlSala.test.jsx` — hecho cuando: falla por la razón esperada — cubre: CA1, CA6, CA7, CA9
 - [ ] T005 Construir `SelectorModo` y `PanelDispositivos` con sus estilos — `maqueta-iot/app/src/componentes/ControlSala.jsx`, `maqueta-iot/app/src/estilos/tema.css` — hecho cuando: T004 y `reglas.test.js` pasan — cubre: CA1, CA6, CA7, CA9 — depende: T004
