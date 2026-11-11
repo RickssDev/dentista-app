@@ -39,7 +39,8 @@ Revisado contra [plan.md](plan.md):
 - [x] T007 Mostrar luz, modo y ventilador manual con usuario en Registros — `maqueta-iot/app/src/paginas/Registros.jsx`, `maqueta-iot/app/src/paginas/Registros.test.jsx` — hecho cuando: el test nuevo pasa — cubre: CA12 — depende: T003
 
 ## Fase 3 · Backend y BD local
-- [ ] T020 Migración 004 con su prueba, previo respaldo local — `backend/db/migrations/004_iot_control_manual.sql`, `backend/scripts/probar-migraciones.sh` — hecho cuando: `probar-migraciones.sh` termina sin error dos veces
+- [x] T020 Migración 004 con su prueba, previo respaldo local — `backend/db/migrations/004_iot_control_manual.sql`, `backend/scripts/probar-migraciones.sh` — hecho cuando: `probar-migraciones.sh` termina sin error dos veces
+  - nota: respaldo previo `backend/backups/dentissa-antes-020-20261110-2021.sql`; aplicada dos veces en la BD local y `probar-migraciones.sh` termina sin error con 001–004. El modo vive en `consultorio.modo` (la sala es del consultorio C1). `schema.sql` regenerado: las 4 líneas que cambian son los enum ampliados y `id_asiento` que pasa a NULL
 - [ ] T021 Probar los endpoints de control — `backend/tests/iot/iot.control.test.js` — hecho cuando: falla por la razón esperada — cubre: CA3, CA4, CA5, CA7, CA9, CA10, CA11, CA12
 - [ ] T022 Implementar rutas, validación y control — `backend/src/modules/iot/iot.routes.js`, `backend/src/modules/iot/iot.validacion.js`, `backend/src/modules/iot/iot.controller.js` — hecho cuando: los casos de permisos y validación de T021 pasan — cubre: CA10, CA11 — depende: T021, T020
 - [ ] T023 Implementar modo, dispositivos, órdenes y registros — `backend/src/modules/iot/iot.service.js`, `backend/src/modules/iot/iot.repository.js` — hecho cuando: T021 pasa completo — cubre: CA3, CA4, CA5, CA7, CA9, CA12 — depende: T022

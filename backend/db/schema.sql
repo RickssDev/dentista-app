@@ -19,6 +19,7 @@ CREATE TABLE `asiento` (
   `habilitado` tinyint(1) NOT NULL DEFAULT '1',
   `ocupado` tinyint(1) NOT NULL DEFAULT '0',
   `actualizado_en` datetime DEFAULT NULL,
+  `luz_encendida` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id_asiento`),
   UNIQUE KEY `uq_asiento_codigo` (`codigo`),
   KEY `fk_asiento_consultorio` (`id_consultorio`),
@@ -54,11 +55,14 @@ DROP TABLE IF EXISTS `comando_iot`;
 CREATE TABLE `comando_iot` (
   `id_comando` int NOT NULL AUTO_INCREMENT,
   `id_dispositivo` int NOT NULL,
-  `tipo` enum('ABRIR_PUERTA_1','ABRIR_PUERTA_2') COLLATE utf8mb4_general_ci NOT NULL,
+  `tipo` enum('ABRIR_PUERTA_1','ABRIR_PUERTA_2','MODO','DISPOSITIVO') COLLATE utf8mb4_general_ci NOT NULL,
   `id_cita` int DEFAULT NULL,
   `creado_en` datetime NOT NULL,
   `vence_en` datetime NOT NULL,
   `ejecutado_en` datetime DEFAULT NULL,
+  `modo` enum('automatico','manual') COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `codigo` varchar(5) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `encendido` tinyint(1) DEFAULT NULL,
   PRIMARY KEY (`id_comando`),
   KEY `idx_comando_pendientes` (`id_dispositivo`,`ejecutado_en`,`vence_en`),
   KEY `fk_comando_cita` (`id_cita`),
@@ -90,6 +94,7 @@ CREATE TABLE `consultorio` (
   `id_consultorio` int NOT NULL AUTO_INCREMENT,
   `codigo` varchar(5) COLLATE utf8mb4_general_ci NOT NULL,
   `nombre` varchar(50) COLLATE utf8mb4_general_ci NOT NULL,
+  `modo` enum('automatico','manual') COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'automatico',
   PRIMARY KEY (`id_consultorio`),
   UNIQUE KEY `uq_consultorio_codigo` (`codigo`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -185,13 +190,16 @@ DROP TABLE IF EXISTS `registro_asiento`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `registro_asiento` (
   `id_registro_asiento` int NOT NULL AUTO_INCREMENT,
-  `id_asiento` int NOT NULL,
-  `estado` enum('ocupado','libre') COLLATE utf8mb4_general_ci NOT NULL,
+  `id_asiento` int DEFAULT NULL,
+  `estado` enum('ocupado','libre','luz_encendida','luz_apagada','modo_manual','modo_automatico') COLLATE utf8mb4_general_ci NOT NULL,
   `fecha_hora` datetime NOT NULL,
+  `id_usuario` int DEFAULT NULL,
   PRIMARY KEY (`id_registro_asiento`),
   KEY `idx_registro_asiento_fecha` (`fecha_hora`),
   KEY `fk_registro_asiento_asiento` (`id_asiento`),
-  CONSTRAINT `fk_registro_asiento_asiento` FOREIGN KEY (`id_asiento`) REFERENCES `asiento` (`id_asiento`)
+  KEY `fk_registro_asiento_usuario` (`id_usuario`),
+  CONSTRAINT `fk_registro_asiento_asiento` FOREIGN KEY (`id_asiento`) REFERENCES `asiento` (`id_asiento`),
+  CONSTRAINT `fk_registro_asiento_usuario` FOREIGN KEY (`id_usuario`) REFERENCES `usuarios` (`id_usuario`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `registro_consultorio`;
@@ -240,9 +248,12 @@ CREATE TABLE `registro_ventilador` (
   `id_ventilador` int NOT NULL,
   `estado` enum('encendido','apagado') COLLATE utf8mb4_general_ci NOT NULL,
   `fecha_hora` datetime NOT NULL,
+  `id_usuario` int DEFAULT NULL,
   PRIMARY KEY (`id_registro_ventilador`),
   KEY `idx_registro_ventilador_fecha` (`fecha_hora`),
   KEY `fk_registro_ventilador_ventilador` (`id_ventilador`),
+  KEY `fk_registro_ventilador_usuario` (`id_usuario`),
+  CONSTRAINT `fk_registro_ventilador_usuario` FOREIGN KEY (`id_usuario`) REFERENCES `usuarios` (`id_usuario`),
   CONSTRAINT `fk_registro_ventilador_ventilador` FOREIGN KEY (`id_ventilador`) REFERENCES `ventilador` (`id_ventilador`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
