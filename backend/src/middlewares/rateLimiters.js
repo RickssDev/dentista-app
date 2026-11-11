@@ -45,3 +45,19 @@ exports.limitadorCambioContrasena = crearLimitador({
 	soloFallidos: true,
 	mensaje: 'Demasiados intentos fallidos. Espera 15 minutos e inténtalo de nuevo.'
 });
+
+// Módulo maqueta IoT (spec 019, TM8). Validar QR: 30 por minuto por IP (un escaneo cada 2 s de sobra)
+exports.limitadorQr = crearLimitador({
+	minutos: 1,
+	maxProduccion: 30,
+	maxDesarrollo: 120,
+	mensaje: 'Demasiados intentos de validación. Espera un minuto.'
+});
+
+// Dispositivo: consulta cada 2 s, eventos y latido → 120 por minuto por IP
+exports.limitadorDispositivo = crearLimitador({
+	minutos: 1,
+	maxProduccion: 120,
+	maxDesarrollo: 600,
+	mensaje: 'Demasiadas peticiones del dispositivo.'
+});
