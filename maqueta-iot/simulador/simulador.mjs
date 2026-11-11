@@ -5,6 +5,7 @@
 //   (o con el archivo .env de esta carpeta: node --env-file=.env simulador.mjs)
 //
 // Órdenes por teclado: sentar A1 · levantar A1 · estado · ayuda · salir
+// Spec 020: obedece MODO (automático/manual) y DISPOSITIVO (luz de un asiento o ventilador).
 // Nunca escribe la clave en pantalla.
 import { createInterface } from 'node:readline';
 
@@ -33,7 +34,8 @@ async function api(metodo, ruta, cuerpo) {
 
 // ---- Estado local (como el ESP32) ----
 const estado = {
-  asientos: new Map(), // codigo → { habilitado, ocupado, ventilador }
+  asientos: new Map(), // codigo → { habilitado, ocupado, luz, ventilador }
+  modo: 'automatico', // spec 020: en manual, luz y ventilador no siguen al asiento
   ventiladores: new Map(), // codigo → encendido
   puertas: { 1: 'cerrada', 2: 'cerrada' },
   secuencia: 0,
@@ -48,10 +50,13 @@ async function cargarConfig() {
   estado.secuencia = Math.max(estado.secuencia, config.ultimaSecuencia);
   for (const a of config.asientos) {
     const previo = estado.asientos.get(a.codigo);
-    estado.asientos.set(a.codigo, { habilitado: a.habilitado, ocupado: previo?.ocupado ?? false, ventilador: a.ventilador });
+    estado.asientos.set(a.codigo, {
+      habilitado: a.habilitado, ocupado: previo?.ocupado ?? false, luz: previo?.luz ?? false, ventilador: a.ventilador,
+    });
     if (a.ventilador && !estado.ventiladores.has(a.ventilador)) estado.ventiladores.set(a.ventilador, false);
   }
-  decir(`Config: ${config.consultorio}, ${config.asientos.length} asientos, secuencia ${estado.secuencia}`);
+  if (config.modo && config.modo !== estado.modo) aplicarModo(config.modo); // al reconectar, el modo de la sala
+  decir(`Config: ${config.consultorio}, ${config.asientos.length} asientos, secuencia ${estado.secuencia}, modo ${estado.modo}`);
 }
 
 // ---- Eventos: se envían al instante y los que fallan se reintentan en cada consulta (A34) ----
@@ -71,7 +76,28 @@ async function enviarPendientes() {
   }
 }
 
-/** Regla local del ESP32: la luz y el ventilador siguen al asiento. */
+/** Cambia una luz o un ventilador y encola su evento (solo si cambia de verdad). */
+function ponerLuz(codigo, encendida) {
+  const asiento = estado.asientos.get(codigo);
+  if (!asiento || asiento.luz === encendida) return;
+  asiento.luz = encendida;
+  encolar('luz', codigo, encendida ? 'encendido' : 'apagado');
+  decir(`Luz ${codigo} ${encendida ? 'encendida' : 'apagada'}`);
+}
+
+function ponerVentilador(codigo, encendido) {
+  if (!estado.ventiladores.has(codigo) || estado.ventiladores.get(codigo) === encendido) return;
+  estado.ventiladores.set(codigo, encendido);
+  encolar('ventilador', codigo, encendido ? 'encendido' : 'apagado');
+  decir(`${codigo} ${encendido ? 'encendido' : 'apagado'}`);
+}
+
+/** Regla local del ESP32 en automático: la luz y el ventilador siguen al asiento. */
+function seguirAsiento(asiento, codigo) {
+  ponerLuz(codigo, asiento.habilitado && asiento.ocupado);
+  if (asiento.ventilador) ponerVentilador(asiento.ventilador, asiento.ocupado);
+}
+
 async function cambiarAsiento(codigo, ocupado) {
   const asiento = estado.asientos.get(codigo);
   if (!asiento) return decir(`No existe el asiento ${codigo}`);
@@ -79,13 +105,25 @@ async function cambiarAsiento(codigo, ocupado) {
   if (asiento.ocupado === ocupado) return decir(`${codigo} ya estaba ${ocupado ? 'ocupado' : 'libre'}`);
   asiento.ocupado = ocupado;
   encolar('asiento', codigo, ocupado ? 'ocupado' : 'libre');
-  decir(`${codigo} ${ocupado ? 'ocupado · luz encendida' : 'libre · luz apagada'}`);
-  if (asiento.ventilador) {
-    estado.ventiladores.set(asiento.ventilador, ocupado);
-    encolar('ventilador', asiento.ventilador, ocupado ? 'encendido' : 'apagado');
-    decir(`${asiento.ventilador} ${ocupado ? 'encendido' : 'apagado'}`);
-  }
+  decir(`${codigo} ${ocupado ? 'ocupado' : 'libre'}`);
+  if (estado.modo === 'automatico') seguirAsiento(asiento, codigo);
+  else decir('Modo manual: la luz y el ventilador no cambian solos');
   await enviarPendientes();
+}
+
+/** Spec 020: pasar a manual conserva todo; volver a automático recalcula desde los asientos. */
+function aplicarModo(modo) {
+  estado.modo = modo === 'manual' ? 'manual' : 'automatico';
+  decir(`Sala en modo ${estado.modo}`);
+  if (estado.modo === 'automatico') {
+    for (const [codigo, asiento] of estado.asientos) seguirAsiento(asiento, codigo);
+  }
+}
+
+function aplicarDispositivo(codigo, encendido) {
+  if (estado.modo !== 'manual') return decir(`Orden para ${codigo} ignorada: la sala está en automático`);
+  if (/^A[1-6]$/.test(codigo)) ponerLuz(codigo, encendido);
+  else ponerVentilador(codigo, encendido);
 }
 
 // ---- Órdenes de la API ----
@@ -95,18 +133,24 @@ async function atenderComandos() {
   const comandos = await api('GET', '/dispositivo/comandos');
   for (const c of comandos) {
     const puerta = PUERTA[c.tipo];
-    if (!puerta) {
+    if (puerta) {
+      estado.puertas[puerta] = 'abierta';
+      decir(`Puerta ${puerta} abriéndose (orden ${c.id})`);
+      setTimeout(() => {
+        estado.puertas[puerta] = 'cerrada';
+        decir(`Puerta ${puerta} cerrada`);
+      }, estado.constantes.PUERTA_ABIERTA_MS);
+    } else if (c.tipo === 'MODO') {
+      aplicarModo(c.modo);
+    } else if (c.tipo === 'DISPOSITIVO') {
+      aplicarDispositivo(c.codigo, Boolean(c.encendido));
+    } else {
       decir(`Orden desconocida ${c.tipo}: se ignora`);
       continue;
     }
-    estado.puertas[puerta] = 'abierta';
-    decir(`Puerta ${puerta} abriéndose (orden ${c.id})`);
     await api('POST', `/dispositivo/comandos/${c.id}/ack`, {});
-    setTimeout(() => {
-      estado.puertas[puerta] = 'cerrada';
-      decir(`Puerta ${puerta} cerrada`);
-    }, estado.constantes.PUERTA_ABIERTA_MS);
   }
+  await enviarPendientes();
 }
 
 async function cicloComandos() {
@@ -138,9 +182,9 @@ async function cicloLatido() {
 }
 
 function mostrarEstado() {
-  const asientos = [...estado.asientos].map(([c, a]) => `${c}:${!a.habilitado ? '—' : a.ocupado ? 'ocupado' : 'libre'}`).join(' ');
+  const asientos = [...estado.asientos].map(([c, a]) => `${c}:${!a.habilitado ? '—' : a.ocupado ? 'ocupado' : 'libre'}${a.luz ? '+luz' : ''}`).join(' ');
   const ventiladores = [...estado.ventiladores].map(([c, e]) => `${c}:${e ? 'on' : 'off'}`).join(' ');
-  decir(`Asientos ${asientos} | Ventiladores ${ventiladores} | Puertas P1:${estado.puertas[1]} P2:${estado.puertas[2]} | Pendientes ${estado.pendientes.length} | ${estado.enLinea ? 'en línea' : 'sin conexión'}`);
+  decir(`Asientos ${asientos} | Ventiladores ${ventiladores} | Puertas P1:${estado.puertas[1]} P2:${estado.puertas[2]} | Modo ${estado.modo} | Pendientes ${estado.pendientes.length} | ${estado.enLinea ? 'en línea' : 'sin conexión'}`);
 }
 
 const AYUDA = 'Órdenes: sentar A1 · levantar A1 · estado · ayuda · salir';
