@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { REFRESCO_APP_MS } from '../datos/constantes'
 import { crearRepositorioFalso } from '../datos/repositorioFalso'
@@ -74,5 +74,53 @@ describe('sala de espera (CA10, CA11, CA12)', () => {
     await avanzar(0)
     expect(screen.getByText('Sin conexión')).toBeTruthy()
     expect(screen.getByText('Reintentar')).toBeTruthy()
+  })
+})
+
+describe('control manual desde la sala (spec 020)', () => {
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => vi.useRealTimers())
+  const marcado = (texto) => screen.getByText(texto).closest('[role="radio"]').getAttribute('aria-checked')
+
+  test('en automático se ve el modo y no hay botón ni panel (CA1, CA2)', async () => {
+    render(<Sala repo={crearRepositorioFalso({ reloj, latencia: 0 })} />)
+    await avanzar(0)
+    expect(marcado('Automático')).toBe('true')
+    expect(screen.queryByText('Controlar dispositivos')).toBeNull()
+  })
+
+  test('al pasar a manual aparece el botón, y el panel cambia la luz de un asiento libre (CA3, CA7)', async () => {
+    render(<Sala repo={crearRepositorioFalso({ reloj, latencia: 0 })} />)
+    await avanzar(0)
+    fireEvent.click(screen.getByText('Manual'))
+    await avanzar(0)
+    expect(marcado('Manual')).toBe('true')
+    expect(screen.getByText(/no siguen a los asientos/)).toBeTruthy()
+    fireEvent.click(screen.getByText('Controlar dispositivos'))
+    const fila = screen.getByText('Luz A2').closest('[data-dispositivo]')
+    fireEvent.click(fila.querySelector('button'))
+    await avanzar(0)
+    expect(fila.textContent).toContain('Encendido')
+    fireEvent.click(screen.getByText('Cerrar'))
+    expect(screen.queryByText('Luz A2')).toBeNull()
+    expect(celda('A2')).toBe('A2LibreLuz encendida')
+  })
+
+  test('muestra la luz tal como llega aunque no coincida con el asiento (P17)', async () => {
+    const datos = sala({ modo: 'manual', asientos: [{ codigo: 'A1', habilitado: true, ocupado: true, luz: false, ventilador: { codigo: 'V1', encendido: false } }] })
+    render(<Sala repo={{ sala: async () => ({ ok: true, valor: datos }) }} />)
+    await avanzar(0)
+    expect(celda('A1')).toBe('A1OcupadoLuz apagadaV1 apagado')
+  })
+
+  test('un error al cambiar el modo se avisa y el modo no cambia', async () => {
+    const repo = crearRepositorioFalso({ reloj, latencia: 0 })
+    repo.cambiarModo = async () => ({ ok: false, mensaje: 'No se pudo conectar' })
+    render(<Sala repo={repo} />)
+    await avanzar(0)
+    fireEvent.click(screen.getByText('Manual'))
+    await avanzar(0)
+    expect(screen.getByText('No se pudo conectar')).toBeTruthy()
+    expect(marcado('Automático')).toBe('true')
   })
 })
