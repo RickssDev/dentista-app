@@ -1,6 +1,6 @@
 // Convertidores de las respuestas de la API (maqueta-iot/docs/API_IOT.md v1.0.0) a los datos que
 // usan las pantallas. Se escriben a mano contra el contrato; contrato.test.js lee sus ejemplos.
-import { ETAPAS, MOTIVOS, ROLES } from './constantes'
+import { ETAPAS, MODOS, MOTIVOS, ROLES } from './constantes'
 
 const etapaValida = (e) => (ETAPAS.includes(e) ? e : null)
 const motivoValido = (m) => (MOTIVOS.includes(m) ? m : null)
@@ -63,12 +63,14 @@ export const aRecorrido = (r) => ({
 
 export const aSala = (s) => ({
   consultorio: s.consultorio,
+  modo: s.modo === MODOS.MANUAL ? MODOS.MANUAL : MODOS.AUTOMATICO,
   capacidad: s.capacidad,
   ocupacion: s.ocupacion,
   asientos: (s.asientos ?? []).map((a) => ({
     codigo: a.codigo,
     habilitado: Boolean(a.habilitado),
     ocupado: Boolean(a.ocupado),
+    luz: Boolean(a.luz),
     ventilador: a.ventilador ? { codigo: a.ventilador.codigo, encendido: Boolean(a.ventilador.encendido) } : null,
   })),
   enEspera: (s.enEspera ?? []).map(aCitaCorta),

@@ -1,12 +1,13 @@
 // Datos falsos en memoria para la fase 2 (sin API), con las citas del pizarrón
 // (maqueta-iot/docs/pizarron.jpg). Las reglas que simula (motivos, turno) son SOLO datos de
 // demostración: en la app real las decide la API (P17). QR de prueba: consultorio:v1:demo-c001…c005.
-import { PREFIJO_QR } from './constantes'
+import { MODOS, PREFIJO_QR } from './constantes'
 
 const ZONA = 'America/Mexico_City'
 const POR_PAGINA = 20
 
 const exito = (valor) => ({ ok: true, valor })
+const USUARIO = 'Personal D.' // quien opera la demo
 const fallo = (mensaje) => ({ ok: false, mensaje, sesionVencida: false })
 
 /** Fecha, hora e instante ISO en la hora de Ciudad de México (sin horario de verano desde 2022). */
@@ -35,8 +36,9 @@ export function crearRepositorioFalso({ reloj = () => new Date(), latencia = 300
 
   // Pizarrón: A1–A3 abajo y A4–A6 arriba; ventiladores físicos en A1 (V1) y A3 (V3)
   const asientos = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6'].map((codigo) => ({
-    codigo, habilitado: true, ocupado: false, ventilador: { A1: 'V1', A3: 'V3' }[codigo] ?? null,
+    codigo, habilitado: true, ocupado: false, luz: false, ventilador: { A1: 'V1', A3: 'V3' }[codigo] ?? null, ventiladorEncendido: false,
   }))
+  let modo = MODOS.AUTOMATICO
   const eventos = [] // { idCita, evento }
   const registros = { entradas: [], asientos: [], ventiladores: [], consultorio: [] }
 
@@ -52,20 +54,24 @@ export function crearRepositorioFalso({ reloj = () => new Date(), latencia = 300
   function anotarEntrada(cita, aprobado, motivo, en) {
     eventos.push({ idCita: cita?.id ?? null, evento: { tipo: 'escaneo', en, aprobado, motivo } })
     registros.entradas.push({
-      en, folio: cita ? folioDe(cita.id) : null, paciente: cita?.paciente ?? null, aprobado, motivo, usuario: 'Personal D.',
+      en, folio: cita ? folioDe(cita.id) : null, paciente: cita?.paciente ?? null, aprobado, motivo, usuario: USUARIO,
       asiento: null, ventilador: null, estado: null, tipo: null,
     })
   }
+  // En automático la luz y el ventilador siguen al asiento; en manual solo cambia la ocupación (020 CA8)
   function anotarAsiento(asiento, ocupado, en) {
     asiento.ocupado = ocupado
-    registros.asientos.push({ en, asiento: asiento.codigo, estado: ocupado ? 'ocupado' : 'libre' })
+    registros.asientos.push({ en, asiento: asiento.codigo, estado: ocupado ? 'ocupado' : 'libre', usuario: null })
+    if (modo !== MODOS.AUTOMATICO) return
+    asiento.luz = ocupado
     if (asiento.ventilador) {
-      registros.ventiladores.push({ en, ventilador: asiento.ventilador, estado: ocupado ? 'encendido' : 'apagado' })
+      asiento.ventiladorEncendido = ocupado
+      registros.ventiladores.push({ en, ventilador: asiento.ventilador, estado: ocupado ? 'encendido' : 'apagado', usuario: null })
     }
   }
   function anotarConsultorio(cita, tipo, en) {
     eventos.push({ idCita: cita.id, evento: { tipo: `consultorio_${tipo}`, en, aprobado: null, motivo: null } })
-    registros.consultorio.push({ en, folio: folioDe(cita.id), paciente: cita.paciente, usuario: 'Personal D.', tipo })
+    registros.consultorio.push({ en, folio: folioDe(cita.id), paciente: cita.paciente, usuario: USUARIO, tipo })
   }
 
   // Estado inicial del pizarrón: C005 y C001 entraron; A1 y A3 ocupados
@@ -91,11 +97,12 @@ export function crearRepositorioFalso({ reloj = () => new Date(), latencia = 300
 
   const salaActual = () => ({
     consultorio: 'C1',
+    modo,
     capacidad: asientos.filter((a) => a.habilitado).length,
     ocupacion: citas.filter((c) => c.etapa === 'en_sala').length,
     asientos: asientos.map((a) => ({
-      codigo: a.codigo, habilitado: a.habilitado, ocupado: a.ocupado,
-      ventilador: a.ventilador ? { codigo: a.ventilador, encendido: a.ocupado } : null,
+      codigo: a.codigo, habilitado: a.habilitado, ocupado: a.ocupado, luz: a.luz,
+      ventilador: a.ventilador ? { codigo: a.ventilador, encendido: a.ventiladorEncendido } : null,
     })),
     enEspera: citas.filter((c) => c.etapa === 'en_sala').sort((a, b) => a.hora.localeCompare(b.hora)).map((c) => corta(c)),
     enConsulta: citas.filter((c) => c.etapa === 'en_consulta').map(completa)[0] ?? null,
@@ -160,8 +167,42 @@ export function crearRepositorioFalso({ reloj = () => new Date(), latencia = 300
       return exito(completa(c))
     }),
 
+    // Spec 020: modo de la sala y control manual de luces y ventiladores (las puertas no)
+    cambiarModo: (nuevo) => operar(() => {
+      if (!Object.values(MODOS).includes(nuevo)) return fallo('Modo no válido')
+      if (nuevo === modo) return exito(salaActual())
+      modo = nuevo
+      registros.asientos.push({ en: ahora().instante, asiento: null, estado: `modo_${nuevo}`, usuario: USUARIO })
+      if (modo === MODOS.AUTOMATICO) {
+        for (const a of asientos) {
+          a.luz = a.habilitado && a.ocupado
+          a.ventiladorEncendido = a.ocupado
+        }
+      }
+      return exito(salaActual())
+    }),
+
+    cambiarDispositivo: (codigo, encendido) => operar(() => {
+      if (typeof encendido !== 'boolean') return fallo('Estado no válido')
+      const luz = asientos.find((a) => a.habilitado && a.codigo === codigo)
+      const conVentilador = asientos.find((a) => a.ventilador && a.ventilador === codigo)
+      if (!luz && !conVentilador) return fallo('Dispositivo no válido')
+      if (modo !== MODOS.MANUAL) return fallo('La sala está en automático')
+      const en = ahora().instante
+      if (luz) {
+        luz.luz = encendido
+        registros.asientos.push({ en, asiento: codigo, estado: encendido ? 'luz_encendida' : 'luz_apagada', usuario: USUARIO })
+      } else {
+        conVentilador.ventiladorEncendido = encendido
+        registros.ventiladores.push({ en, ventilador: codigo, estado: encendido ? 'encendido' : 'apagado', usuario: USUARIO })
+      }
+      return exito(salaActual())
+    }),
+
     registros: (tipo, fecha, pagina = 1) => operar(() => {
-      const todos = (registros[tipo] ?? []).filter((r) => r.en.startsWith(fecha)).sort((a, b) => b.en.localeCompare(a.en))
+      // Lo más reciente primero; a igual instante, el último anotado primero
+      const todos = (registros[tipo] ?? []).map((r, i) => ({ r, i })).filter(({ r }) => r.en.startsWith(fecha))
+        .sort((a, b) => b.r.en.localeCompare(a.r.en) || b.i - a.i).map(({ r }) => r)
       return exito({ pagina, total: todos.length, registros: todos.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA) })
     }),
   }

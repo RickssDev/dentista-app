@@ -25,4 +25,7 @@ export const MOTIVOS = Object.freeze([
   'sala_llena',
 ])
 
+/** Modo de la sala (API_IOT.md 1.1.0, spec 020): en automático luz y ventilador siguen al asiento. */
+export const MODOS = Object.freeze({ AUTOMATICO: 'automatico', MANUAL: 'manual' })
+
 export const TIPOS_REGISTRO = Object.freeze(['entradas', 'asientos', 'ventiladores', 'consultorio'])
