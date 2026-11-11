@@ -6,7 +6,7 @@ const repo = require('./iot.repository');
 const hora = require('./iot.hora');
 const {
   ANTIRREBOTE_MS, COMANDO_VENCE_S, CONSULTA_COMANDOS_MS, LATIDO_MS, PREFIJO_QR, PUERTA_ABIERTA_MS, QR_MAXIMO,
-  QR_VENTANA_MIN, SIN_SENAL_S, TIPOS_COMANDO,
+  QR_VENTANA_MIN, REGISTROS_POR_PAGINA, SIN_SENAL_S, TIPOS_COMANDO,
 } = require('./iot.constants');
 
 const CONSULTORIO = 'C1'; // la maqueta tiene un consultorio
@@ -297,7 +297,33 @@ async function latido(dispositivo, ahora = new Date()) {
   return {};
 }
 
+// ---- Registros históricos del Administrador (CA17) ----
+
+const diaSiguiente = (dia) => new Date(Date.parse(`${dia}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
+
+const DTO_REGISTRO = {
+  entradas: (r) => ({
+    en: hora.aInstante(r.en), folio: r.id_cita ? folio(r.id_cita) : null,
+    paciente: r.id_cita ? nombreCorto(r.nombre_usuario, r.apellido) : null,
+    resultado: r.resultado, motivo: r.motivo ?? null, usuario: nombreCorto(r.usuario_nombre, r.usuario_apellido),
+  }),
+  asientos: (r) => ({ en: hora.aInstante(r.en), asiento: r.asiento, estado: r.estado }),
+  ventiladores: (r) => ({ en: hora.aInstante(r.en), ventilador: r.ventilador, estado: r.estado }),
+  consultorio: (r) => ({
+    en: hora.aInstante(r.en), folio: folio(r.id_cita), paciente: nombreCorto(r.nombre_usuario, r.apellido),
+    tipo: r.tipo, usuario: nombreCorto(r.usuario_nombre, r.usuario_apellido),
+  }),
+};
+
+async function registros({ tipo, fecha, pagina }) {
+  const { total, filas } = await repo.registrosDelDia(
+    tipo, `${fecha} 00:00:00`, `${diaSiguiente(fecha)} 00:00:00`, REGISTROS_POR_PAGINA, (pagina - 1) * REGISTROS_POR_PAGINA,
+  );
+  return { pagina, total, registros: filas.map(DTO_REGISTRO[tipo]) };
+}
+
 module.exports = {
   folio, nombreCorto, citaCorta, etapaDe, citaCompleta, enTransaccion, obtenerQr, validarQr, citasHoy, recorrido,
   sala, llamarSiguiente, finalizar, configDispositivo, comandos, confirmarComando, recibirEventos, latido,
+  registros,
 };

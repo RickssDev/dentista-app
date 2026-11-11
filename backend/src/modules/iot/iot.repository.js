@@ -254,6 +254,52 @@ async function registrarLatido(idDispositivo, momento) {
   await pool.query('UPDATE dispositivo SET ultimo_latido = ? WHERE id_dispositivo = ?', [momento, idDispositivo]);
 }
 
+// ---- Registros históricos (solo lectura: no hay consultas de edición ni borrado) ----
+
+const EN = "DATE_FORMAT(r.fecha_hora, '%Y-%m-%dT%H:%i:%s') AS en";
+
+// Consulta fija por tipo (el tipo ya pasó por la lista blanca); los valores van con `?`
+const SQL_REGISTROS = {
+  entradas: {
+    desde: `FROM registro_entrada r
+      LEFT JOIN citas c ON c.id_cita = r.id_cita
+      LEFT JOIN paciente p ON p.id_paciente = c.id_paciente
+      LEFT JOIN usuarios u ON u.id_usuario = p.id_usuario
+      JOIN usuarios s ON s.id_usuario = r.id_usuario`,
+    columnas: `${EN}, r.id_cita, u.nombre_usuario, u.apellido, r.resultado, r.motivo,
+      s.nombre_usuario AS usuario_nombre, s.apellido AS usuario_apellido, r.id_registro_entrada AS orden`,
+  },
+  asientos: {
+    desde: 'FROM registro_asiento r JOIN asiento a ON a.id_asiento = r.id_asiento',
+    columnas: `${EN}, a.codigo AS asiento, r.estado, r.id_registro_asiento AS orden`,
+  },
+  ventiladores: {
+    desde: 'FROM registro_ventilador r JOIN ventilador v ON v.id_ventilador = r.id_ventilador',
+    columnas: `${EN}, v.codigo AS ventilador, r.estado, r.id_registro_ventilador AS orden`,
+  },
+  consultorio: {
+    desde: `FROM registro_consultorio r
+      JOIN citas c ON c.id_cita = r.id_cita
+      JOIN paciente p ON p.id_paciente = c.id_paciente
+      JOIN usuarios u ON u.id_usuario = p.id_usuario
+      JOIN usuarios s ON s.id_usuario = r.id_usuario`,
+    columnas: `${EN}, r.id_cita, u.nombre_usuario, u.apellido, r.tipo,
+      s.nombre_usuario AS usuario_nombre, s.apellido AS usuario_apellido, r.id_registro_consultorio AS orden`,
+  },
+};
+
+/** Una página de registros de un día [desde, hasta), lo más reciente primero, y el total. */
+async function registrosDelDia(tipo, desde, hasta, limite, salto) {
+  const { desde: tablas, columnas } = SQL_REGISTROS[tipo];
+  const filtro = 'WHERE r.fecha_hora >= ? AND r.fecha_hora < ?';
+  const [[{ total }]] = await pool.query(`SELECT COUNT(*) AS total ${tablas} ${filtro}`, [desde, hasta]);
+  const [filas] = await pool.query(
+    `SELECT ${columnas} ${tablas} ${filtro} ORDER BY r.fecha_hora DESC, orden DESC LIMIT ? OFFSET ?`,
+    [desde, hasta, limite, salto],
+  );
+  return { total: Number(total), filas };
+}
+
 module.exports = {
   conexion,
   buscarDispositivoPorHash,
@@ -286,4 +332,5 @@ module.exports = {
   anotarAsiento,
   anotarVentilador,
   registrarLatido,
+  registrosDelDia,
 };
