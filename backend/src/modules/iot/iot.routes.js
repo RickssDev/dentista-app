@@ -37,4 +37,15 @@ dispositivo.post('/eventos', controller.eventos);
 dispositivo.post('/latido', controller.latido);
 router.use('/dispositivo', dispositivo);
 
+// Log de errores de /iot (P14, P15): una línea con el requestId, el método, la ruta sin consulta y
+// el estado. De un error propio (AppError) se escribe su mensaje; de cualquier otro, solo su tipo y
+// código, porque el mensaje de la base o de una librería puede llevar valores (token, clave, JWT).
+// El manejador global responde como siempre y no lo vuelve a registrar.
+router.use((err, req, _res, next) => {
+  const detalle = err.isOperational ? err.message : [err.name ?? 'Error', err.code].filter(Boolean).join(' ');
+  console.error(`[iot] ${req.requestId} ${req.method} ${req.originalUrl.split('?')[0]} -> ${err.statusCode ?? 500} ${detalle}`);
+  err.registrado = true;
+  next(err);
+});
+
 module.exports = router;

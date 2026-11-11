@@ -137,7 +137,8 @@ const errorHandler = (err, _req, res, _next) => {
   const statusCode = normalizedError.statusCode || 500;
   const isOperational = Boolean(normalizedError.isOperational);
 
-  console.error(normalizedError.stack || normalizedError);
+  // Un error que ya registró su módulo (p. ej. /iot con su requestId) no se vuelve a registrar
+  if (!err.registrado) console.error(normalizedError.stack || normalizedError);
 
   res.status(statusCode).json({
     success: false,
@@ -187,7 +188,8 @@ const errorHandler = (err, _req, res, _next) => {
   const statusCode = normalizedError.statusCode || 500;
   const isOperational = Boolean(normalizedError.isOperational);
 
-  console.error(normalizedError.stack || normalizedError);
+  // Un error que ya registró su módulo (p. ej. /iot con su requestId) no se vuelve a registrar
+  if (!err.registrado) console.error(normalizedError.stack || normalizedError);
 
   res.status(statusCode).json({
     success: false,
