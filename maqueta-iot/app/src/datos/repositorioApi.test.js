@@ -75,3 +75,21 @@ describe('019 CA22 · login contra la API', () => {
     expect(await malas.auth.iniciarSesion('x@example.test', 'y')).toEqual({ ok: false, mensaje: 'Credenciales inválidas', sesionVencida: false })
   })
 })
+
+describe('020 · control manual contra la API', () => {
+  const salaManual = { consultorio: 'C1', modo: 'manual', capacidad: 6, ocupacion: 0, enEspera: [], enConsulta: null, dispositivo: { enLinea: false },
+    asientos: [{ codigo: 'A2', habilitado: true, ocupado: false, luz: true, ventilador: null }] }
+
+  test('CA7 · cambiar el modo y un dispositivo usa las rutas PUT del contrato y devuelve la sala', async () => {
+    const { repo, fetchFn } = montar({ 'PUT /iot/sala/modo': ok(salaManual), 'PUT /iot/sala/dispositivos/A2': ok(salaManual) })
+    expect((await repo.cambiarModo('manual')).valor.modo).toBe('manual')
+    expect((await repo.cambiarDispositivo('A2', true)).valor.asientos[0]).toMatchObject({ codigo: 'A2', luz: true })
+    const cuerpos = fetchFn.mock.calls.map(([, o]) => JSON.parse(o.body))
+    expect(cuerpos).toEqual([{ modo: 'manual' }, { encendido: true }])
+  })
+
+  test('CA9 · en automático llega el rechazo con su mensaje', async () => {
+    const { repo } = montar({ 'PUT /iot/sala/dispositivos/V1': [409, { message: 'La sala está en automático' }] })
+    expect(await repo.cambiarDispositivo('V1', false)).toEqual({ ok: false, mensaje: 'La sala está en automático', sesionVencida: false })
+  })
+})

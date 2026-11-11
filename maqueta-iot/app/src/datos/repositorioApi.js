@@ -29,5 +29,10 @@ export function crearRepositorioApi({ api, alVencerSesion = () => {} }) {
     finalizar: () => llamar('POST', '/iot/consultorio/finalizar', {}, (v) => aCita(v.cita)),
     registros: (tipo, fecha, pagina = 1) =>
       llamar('GET', `/iot/registros/${encodeURIComponent(tipo)}${consulta({ fecha, pagina })}`, undefined, aPaginaRegistros),
+
+    // Spec 020: modo de la sala y luces/ventiladores; la API responde con la sala actualizada
+    cambiarModo: (modo) => llamar('PUT', '/iot/sala/modo', { modo }, aSala),
+    cambiarDispositivo: (codigo, encendido) =>
+      llamar('PUT', `/iot/sala/dispositivos/${encodeURIComponent(codigo)}`, { encendido }, aSala),
   }
 }

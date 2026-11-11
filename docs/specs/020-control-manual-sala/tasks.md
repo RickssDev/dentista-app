@@ -51,7 +51,8 @@ Revisado contra [plan.md](plan.md):
   - nota: 5 casos nuevos (3 fallaban antes del cambio); comprobado rompiéndolo (el evento `luz` tratado como asiento → falla) y restaurado. CA8 en el servidor: un evento de asiento solo registra la ocupación y nunca cambia luz ni ventilador. La config lleva el `modo` para que el ESP32 lo aplique al reconectar. Archivo extra justificado: `iot.validacion.js` acepta el tipo `luz` (solo A1–A6) y su prueba está en `iot.entrada.test.js`. La comparación exacta de la config de la 019 incluye ahora `modo`. Suite: 290 pasan y 5 pendientes
 
 ## Fase 4 · App↔API
-- [ ] T030 Probar e implementar `cambiarModo` y `cambiarDispositivo` contra la API — `maqueta-iot/app/src/datos/repositorioApi.js`, `maqueta-iot/app/src/datos/repositorioApi.test.js` — hecho cuando: el test pasa contra un servidor simulado — cubre: CA7, CA9 — depende: T023
+- [x] T030 Probar e implementar `cambiarModo` y `cambiarDispositivo` contra la API — `maqueta-iot/app/src/datos/repositorioApi.js`, `maqueta-iot/app/src/datos/repositorioApi.test.js` — hecho cuando: el test pasa contra un servidor simulado — cubre: CA7, CA9 — depende: T023
+  - nota: 2 pruebas nuevas en `repositorioApi.test.js` (con el servidor simulado) fallaban sin las operaciones y ahora pasan: `PUT /iot/sala/modo` y `PUT /iot/sala/dispositivos/:codigo` devuelven la sala convertida, y el 409 en automático llega con su mensaje
 
 ## Fase 5 · Firmware y simulador
 - [ ] T040 Probar la regla manual y las órdenes en la lógica — `maqueta-iot/firmware/test/test_logica/test_main.cpp` — hecho cuando: `pio test -e native` falla por la razón esperada — cubre: CA3, CA4, CA7, CA8
