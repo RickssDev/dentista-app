@@ -257,7 +257,8 @@ Tareas hechas y obsoletas por el cambio a Ionic; el código queda en el historia
   - nota: añadida por /analyze A4 (2026-11-10)
   - nota: A30 — secuencia inicial = máximo entre la guardada y `ultimaSecuencia` de config; escritura en flash como mucho cada 10 eventos o al confirmar un lote; la elección entre config guardada y por defecto vive en `lib/logica` con prueba nativa
   - nota: A30 — `pio run` compila con `Preferences` del core. Al arrancar, `configInicial()` usa la config guardada si es válida y de la misma versión; si no, la de `config.h`, vía `logica::elegirConfig` (con prueba nativa en T061). La secuencia se guarda cuando `ColaEventos::hayQueGuardar()` lo pide (cada 10 eventos o al confirmar). Una versión en la flash evita leer una config con otro formato
-- [ ] T066 Orquestar el `loop` sin `delay()` — `maqueta-iot/firmware/src/main.cpp` — hecho cuando: `pio run` y `pio test -e native` pasan; no hay `delay()` fuera de `setup` — cubre: CA8 — depende: T067
+- [x] T066 Orquestar el `loop` sin `delay()` — `maqueta-iot/firmware/src/main.cpp` — hecho cuando: `pio run` y `pio test -e native` pasan; no hay `delay()` fuera de `setup` — cubre: CA8 — depende: T067
+  - nota: `pio run` compila (RAM 15.4 %, flash 91.2 %: si falta espacio, cambiar a la tabla de particiones `huge_app`) y `pio test -e native` pasa (28). El único `delay()` está en `setup`. Cada vuelta: monitor serie, asientos con antirrebote, regla de luces y ventiladores (automática o manual, 020), cierre de puertas y red con sus tiempos. Los cambios salen al instante y los pendientes se reintentan en cada consulta; una orden repetida solo se reconfirma; al reconectar se vuelve a pedir la config (modo y relación). Sin red, todo sigue funcionando con la config guardada o la de `config.h`
 
 ## Integración y documentación
 - [ ] T090 Actualizar `docs/architecture.md`: módulo `iot`, clientes app y dispositivo en el diagrama, autenticación por `X-Device-Key`
