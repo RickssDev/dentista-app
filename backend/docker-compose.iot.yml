@@ -1,0 +1,21 @@
+# Override local del módulo maqueta IoT (spec 019): añade el simulador del ESP32.
+# Solo para desarrollo local; no se usa con docker-compose.prod.yml.
+#   docker compose -f docker-compose.yml -f docker-compose.iot.yml up -d
+#   docker attach backend-simulador-1     (órdenes: sentar A1 · levantar A1 · estado; salir con Ctrl+P Ctrl+Q)
+# La clave del dispositivo va en ../maqueta-iot/simulador/.env (ignorado por git).
+services:
+  simulador:
+    image: node:22-alpine
+    working_dir: /simulador
+    command: ["node", "simulador.mjs"]
+    volumes:
+      - ../maqueta-iot/simulador:/simulador:ro
+    env_file:
+      - ../maqueta-iot/simulador/.env
+    environment:
+      API_URL: http://backend:3000/api/v1/iot
+    stdin_open: true
+    tty: true
+    depends_on:
+      - backend
+    restart: unless-stopped
