@@ -47,7 +47,7 @@ describe('019 · modal Código de acceso', () => {
   })
 
   test('P20 · el componente no tiene literales de color', () => {
-    const fuente = readFileSync('src/components/ModalQrCita.jsx', 'utf8')
+    const fuente = readFileSync(new URL('../src/components/ModalQrCita.jsx', import.meta.url), 'utf8')
     expect(fuente).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/)
   })
 })
