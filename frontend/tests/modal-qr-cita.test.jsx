@@ -1,12 +1,12 @@
 // 019 CA1 · Modal "Código de acceso" del portal del paciente (T051).
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { readFileSync } from 'node:fs'
 
 vi.mock('../src/services/iotService', () => ({ obtenerQrCita: vi.fn() }))
 
 import { obtenerQrCita } from '../src/services/iotService'
 import ModalQrCita from '../src/components/ModalQrCita.jsx'
+import fuente from '../src/components/ModalQrCita.jsx?raw'
 
 const QR = { qr: `consultorio:v1:${'a'.repeat(43)}`, fecha: '2030-01-07', hora: '09:30' }
 
@@ -47,7 +47,6 @@ describe('019 · modal Código de acceso', () => {
   })
 
   test('P20 · el componente no tiene literales de color', () => {
-    const fuente = readFileSync(new URL('../src/components/ModalQrCita.jsx', import.meta.url), 'utf8')
     expect(fuente).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/)
   })
 })
