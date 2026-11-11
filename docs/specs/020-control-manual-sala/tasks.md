@@ -1,0 +1,99 @@
+---
+spec: 020-control-manual-sala
+plan: plan.md
+status: approved   # aprobado con la spec ("hazlo, te apruebo", 2026-11-10)
+---
+
+# Tareas · 020 Maqueta del consultorio: control manual de la sala
+
+Formato:
+`- [ ] T### [P] <verbo + qué> — <archivos> — hecho cuando: <criterio> — cubre: CA# — depende: T###`
+- T001–T089: trabajo. T090–T099: reservadas.
+- Mismas fases del módulo que la 019. La fase 2 es la app con datos falsos; las fases 3 a 5 son
+  backend, app↔API y firmware.
+
+## Constitution Check
+Revisado contra [plan.md](plan.md):
+- P2: cada tarea de implementación depende de su test.
+- P7: la migración 004 va con su prueba y con el respaldo previo.
+- P8: los permisos se prueban en T021.
+- P16 y P20: T004 y T006 corren `reglas.test.js`.
+- Sin dependencias nuevas (P3, P11).
+
+## Preparación
+- [x] T001 Pasar el contrato a 1.1.0 — `maqueta-iot/docs/API_IOT.md` — hecho cuando: el registro de cambios, `GET /sala`, los dos `PUT`, las órdenes, el evento `luz`, la `config` con `modo` y los registros quedan descritos
+
+## Fase 2 · App con datos falsos
+- [ ] T002 Probar modo, dispositivos y registros en el repositorio falso y el contrato — `maqueta-iot/app/src/datos/repositorioFalso.test.js`, `maqueta-iot/app/src/datos/contrato.test.js` — hecho cuando: falla por la razón esperada — cubre: CA3, CA4, CA5, CA8, CA9, CA11, CA12
+- [ ] T003 Implementar `modo`, `luz`, `cambiarModo` y `cambiarDispositivo` en el repositorio falso y el contrato — `maqueta-iot/app/src/datos/repositorioFalso.js`, `maqueta-iot/app/src/datos/contrato.js` — hecho cuando: T002 pasa — cubre: CA3, CA4, CA5, CA8, CA9, CA11, CA12 — depende: T002
+- [ ] T004 Probar el selector de modo y el panel — `maqueta-iot/app/src/componentes/ControlSala.test.jsx` — hecho cuando: falla por la razón esperada — cubre: CA1, CA6, CA7, CA9
+- [ ] T005 Construir `SelectorModo` y `PanelDispositivos` con sus estilos — `maqueta-iot/app/src/componentes/ControlSala.jsx`, `maqueta-iot/app/src/estilos/tema.css` — hecho cuando: T004 y `reglas.test.js` pasan — cubre: CA1, CA6, CA7, CA9 — depende: T004
+- [ ] T006 Integrar el selector y el panel en Sala con la luz real — `maqueta-iot/app/src/paginas/Sala.jsx`, `maqueta-iot/app/src/paginas/Sala.test.jsx` — hecho cuando: los tests de Sala pasan · verificación manual: APK en el celular a 390 px, selector visible sin desplazarse y panel usable — cubre: CA1, CA2, CA3, CA7 — depende: T003, T005
+- [ ] T007 Mostrar luz, modo y ventilador manual con usuario en Registros — `maqueta-iot/app/src/paginas/Registros.jsx`, `maqueta-iot/app/src/paginas/Registros.test.jsx` — hecho cuando: el test nuevo pasa — cubre: CA12 — depende: T003
+
+## Fase 3 · Backend y BD local
+- [ ] T020 Migración 004 con su prueba, previo respaldo local — `backend/db/migrations/004_iot_control_manual.sql`, `backend/scripts/probar-migraciones.sh` — hecho cuando: `probar-migraciones.sh` termina sin error dos veces
+- [ ] T021 Probar los endpoints de control — `backend/tests/iot/iot.control.test.js` — hecho cuando: falla por la razón esperada — cubre: CA3, CA4, CA5, CA7, CA9, CA10, CA11, CA12
+- [ ] T022 Implementar rutas, validación y control — `backend/src/modules/iot/iot.routes.js`, `backend/src/modules/iot/iot.validacion.js`, `backend/src/modules/iot/iot.controller.js` — hecho cuando: los casos de permisos y validación de T021 pasan — cubre: CA10, CA11 — depende: T021, T020
+- [ ] T023 Implementar modo, dispositivos, órdenes y registros — `backend/src/modules/iot/iot.service.js`, `backend/src/modules/iot/iot.repository.js` — hecho cuando: T021 pasa completo — cubre: CA3, CA4, CA5, CA7, CA9, CA12 — depende: T022
+- [ ] T024 Probar e implementar el evento `luz` y que el asiento no recalcule en manual — `backend/tests/iot/iot.dispositivo.test.js`, `backend/src/modules/iot/iot.service.js` — hecho cuando: el test nuevo pasa — cubre: CA8 — depende: T023
+
+## Fase 4 · App↔API
+- [ ] T030 Probar e implementar `cambiarModo` y `cambiarDispositivo` contra la API — `maqueta-iot/app/src/datos/repositorioApi.js`, `maqueta-iot/app/src/datos/repositorioApi.test.js` — hecho cuando: el test pasa contra un servidor simulado — cubre: CA7, CA9 — depende: T023
+
+## Fase 5 · Firmware y simulador
+- [ ] T040 Probar la regla manual y las órdenes en la lógica — `maqueta-iot/firmware/test/test_logica/test_main.cpp` — hecho cuando: `pio test -e native` falla por la razón esperada — cubre: CA3, CA4, CA7, CA8
+- [ ] T041 Implementar la regla manual y las órdenes — `maqueta-iot/firmware/lib/logica/logica.h`, `maqueta-iot/firmware/lib/logica/logica.cpp`, `maqueta-iot/firmware/src/red.cpp` — hecho cuando: T040 pasa — cubre: CA3, CA4, CA7, CA8 — depende: T040
+- [ ] T042 Responder a `MODO` y `DISPOSITIVO` en el simulador — `maqueta-iot/simulador/` — hecho cuando: con la API local, cambiar el modo y un dispositivo desde la app se refleja en el simulador en ≤ 5 s — cubre: CA3, CA7 — depende: T023
+
+## Integración y documentación
+- [ ] T090 Actualizar `docs/architecture.md` si cambió la estructura
+- [ ] T091 Actualizar `docs/deployment.md` y `docs/observability.md` si cambiaron variables, entornos, pasos de deploy, logs, eventos de auditoría o métricas
+- [ ] T092 Marcar spec como `implemented`
+
+## Despliegue (lo ejecuta `/release`)
+- [ ] T095 Desplegar a staging y verificar criterios de aceptación
+  - Fuera de alcance (solo local): verificación en la maqueta física con el ESP32 en la integración del módulo
+- [ ] T096 Aprobación humana para producción
+- [ ] T097 Desplegar a producción y vigilar métricas del plan (Rollout)
+- [ ] T098 Marcar spec como `released`
+
+## Cobertura
+| Criterio | Tarea(s) de test | Tarea(s) de implementación |
+|---|---|---|
+| CA1 | T004 | T005, T006 |
+| CA2 | T006 | T006 |
+| CA3 | T002, T021, T040 | T003, T006, T023, T041 |
+| CA4 | T002, T021, T040 | T003, T023, T041 |
+| CA5 | T002, T021 | T003, T023 |
+| CA6 | T004 | T005 |
+| CA7 | T004, T021, T030, T040 | T005, T006, T023, T030, T041, T042 |
+| CA8 | T002, T024, T040 | T003, T024, T041 |
+| CA9 | T002, T004, T021 | T003, T005, T023, T030 |
+| CA10 | T021 | T022 |
+| CA11 | T002, T021 | T003, T022 |
+| CA12 | T002, T021, T007 | T003, T007, T023 |
+
+| Amenaza (TM#) | Tarea(s) de control | Tarea(s) de test |
+|---|---|---|
+| TM1 | T022 | T021 |
+| TM2 | T022 | T021 |
+| TM3 | T023 | T021 |
+
+| Cambio del plan (módulo) | Tarea(s) |
+|---|---|
+| `maqueta-iot/docs/API_IOT.md` | T001 |
+| `maqueta-iot/app/src/datos/` | T002, T003, T030 |
+| `maqueta-iot/app/src/componentes/ControlSala.jsx` | T004, T005 |
+| `maqueta-iot/app/src/paginas/Sala.jsx` | T006 |
+| `maqueta-iot/app/src/paginas/Registros.jsx` | T007 |
+| `maqueta-iot/app/src/estilos/tema.css` | T005 |
+| `backend/db/migrations/004_iot_control_manual.sql` | T020 |
+| `backend/src/modules/iot/` | T022, T023, T024 |
+| `maqueta-iot/firmware/` | T040, T041 |
+| `maqueta-iot/simulador/` | T042 |
+
+| Requisito no funcional | Tarea(s) de test o verificación manual (T095) |
+|---|---|
+| Contraste, 48 px, texto + icono | T005 (`reglas.test.js`), T006 (verificación manual) |
+| Solo tokens | T005 (`reglas.test.js`) |

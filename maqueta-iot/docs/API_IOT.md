@@ -1,4 +1,4 @@
-# Contrato de la API IoT · v1.0.0
+# Contrato de la API IoT · v1.1.0
 
 Fuente única del contrato y de las constantes del módulo maqueta IoT (spec
 [019](../../docs/specs/019-consultorio-iot-acceso/spec.md)). Backend, app del personal (Ionic), firmware y
@@ -9,6 +9,7 @@ commit. Base: `http://<host>:3000/api/v1/iot` (solo red local).
 | Versión | Fecha | Cambio |
 |---|---|---|
 | 1.0.0 | 2026-11-10 | Versión inicial (plan de la spec 019), ajustada tras `/analyze` ronda 1: folio, `X-Request-Id`, envío de eventos, forma de `cita` y `enConsulta` |
+| 1.1.0 | 2026-11-10 | Spec [020](../../docs/specs/020-control-manual-sala/spec.md): modo de la sala, `luz` por asiento, `PUT /sala/modo`, `PUT /sala/dispositivos/:codigo`, órdenes `MODO` y `DISPOSITIVO`, evento `luz` y registros con usuario |
 
 ## 1. Constantes
 Cada pieza las define en **un solo lugar**: backend `backend/src/modules/iot/iot.constants.js`;
@@ -97,13 +98,24 @@ caracteres responde 200 con `motivo: "formato_invalido"` y se registra; 400 solo
 ```json
 { "payload": {
   "consultorio": "C1", "capacidad": 6, "ocupacion": 2,
-  "asientos": [ { "codigo": "A1", "habilitado": true, "ocupado": true, "ventilador": { "codigo": "V1", "encendido": true } },
-                { "codigo": "A2", "habilitado": true, "ocupado": false, "ventilador": null } ],
+  "modo": "automatico",
+  "asientos": [ { "codigo": "A1", "habilitado": true, "ocupado": true, "luz": true, "ventilador": { "codigo": "V1", "encendido": true } },
+                { "codigo": "A2", "habilitado": true, "ocupado": false, "luz": false, "ventilador": null } ],
   "enEspera": [ { "idCita": 2, "folio": "C002", "paciente": "Luis S.", "hora": "09:30" } ],
   "enConsulta": null,
   "dispositivo": { "enLinea": true, "ultimoLatido": "…", "comandosPendientes": 0 } } }
 ```
 `capacidad` = asientos habilitados; `ocupacion` = pacientes en etapa `en_sala`.
+`modo` ∈ `automatico` · `manual` (de toda la sala). `luz` y `ventilador.encendido` son el estado real
+que reporta la maqueta; en automático coinciden con `ocupado`, en manual los decide el personal.
+
+**`PUT /sala/modo`** (020) — cuerpo `{ "modo": "manual" }` → 200 `{ "payload": <sala> }` y orden `MODO`
+para la maqueta · 400 si `modo` no es válido. Pasar a manual conserva el estado de cada luz y ventilador.
+
+**`PUT /sala/dispositivos/:codigo`** (020) — `codigo` = asiento habilitado (`A1`…`A6`, su luz) o
+ventilador instalado (`V1`, `V3`); cuerpo `{ "encendido": true }` → 200 `{ "payload": <sala> }` y orden
+`DISPOSITIVO` · 409 `"La sala está en automático"` · 404 si el código no existe, no está habilitado o es
+una puerta · 400 si `encendido` no es booleano.
 `enConsulta` es `null` o un objeto `cita` (§4). Formas de cita por endpoint: `validar` y `citas-hoy`
 usan la forma corta del ejemplo; `enEspera` omite `etapa`; `recorrido`, `enConsulta`,
 `llamar-siguiente` y `finalizar` usan el objeto `cita` completo.
@@ -118,19 +130,24 @@ usan la forma corta del ejemplo; `enEspera` omite `etapa`; `recorrido`, `enConsu
 { "payload": { "pagina": 1, "total": 3, "registros": [
   { "en": "…", "folio": "C005", "paciente": "Sandra M.", "resultado": "aprobado", "motivo": null, "usuario": "Ana R." } ] } }
 ```
-Asientos: `{ "en", "asiento", "estado": "ocupado|libre" }` · ventiladores: `{ "en", "ventilador", "estado": "encendido|apagado" }` ·
+Asientos: `{ "en", "asiento", "estado": "ocupado|libre|luz_encendida|luz_apagada|modo_manual|modo_automatico", "usuario" }`
+(los de luz y modo los hace el personal, 020; `asiento` es `null` en los de modo) · ventiladores:
+`{ "en", "ventilador", "estado": "encendido|apagado", "usuario" }` (`usuario` `null` si lo decidió el asiento) ·
 consultorio: `{ "en", "folio", "paciente", "tipo": "entrada|salida", "usuario" }`. 20 por página.
 
 ### Dispositivo
 **`GET /dispositivo/config`** → 200
 ```json
-{ "payload": { "consultorio": "C1", "ultimaSecuencia": 42,
+{ "payload": { "consultorio": "C1", "ultimaSecuencia": 42, "modo": "automatico",
   "asientos": [ { "codigo": "A1", "habilitado": true, "ventilador": "V1" }, { "codigo": "A2", "habilitado": true, "ventilador": null } ],
   "constantes": { "PUERTA_ABIERTA_MS": 5000, "CONSULTA_COMANDOS_MS": 2000, "LATIDO_MS": 30000, "ANTIRREBOTE_MS": 500 } } }
 ```
 
 **`GET /dispositivo/comandos`** → 200 `{ "payload": [ { "id": 12, "tipo": "ABRIR_PUERTA_1", "venceEn": "…" } ] }`
-(solo pendientes y no vencidos; `tipo` ∈ `ABRIR_PUERTA_1` · `ABRIR_PUERTA_2`).
+(solo pendientes y no vencidos; `tipo` ∈ `ABRIR_PUERTA_1` · `ABRIR_PUERTA_2` · `MODO` · `DISPOSITIVO`).
+020: `MODO` lleva `"modo": "automatico|manual"`; `DISPOSITIVO` lleva `"codigo"` y `"encendido"`. En manual el
+firmware no cambia luz ni ventilador por el asiento (sigue enviando los eventos de asiento); al volver
+a automático, cada luz y ventilador vuelve a seguir a su asiento. Si arranca sin red, empieza en automático.
 
 **`POST /dispositivo/comandos/:id/ack`** → 200 · 404 si no es suyo · 409 si ya vencido o confirmado.
 
@@ -142,6 +159,7 @@ consultorio: `{ "en", "folio", "paciente", "tipo": "entrada|salida", "usuario" }
 → 200 `{ "payload": { "ultimaSecuencia": 42 } }`. Máximo 50 eventos por lote; los de `secuencia` ≤
 la última guardada se ignoran (reintentos). Al arrancar, el dispositivo continúa desde la
 `ultimaSecuencia` que le da `GET /dispositivo/config`. `ocurridoEn` = `millis()` del dispositivo (solo para ordenar).
+`tipo` ∈ `asiento` · `ventilador` · `luz` (020, `codigo` = asiento, `estado` `encendido|apagado`).
 400 si un código, tipo o estado no es válido (no se guarda nada del lote).
 
 **`POST /dispositivo/latido`** — cuerpo `{}` → 200.
