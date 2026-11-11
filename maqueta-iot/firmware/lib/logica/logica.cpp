@@ -127,4 +127,12 @@ bool Puerta::debeCerrar(uint32_t ahora, uint32_t abiertaMs) {
   return true;
 }
 
+// ---- Sin implementar (spec 020, T041) ----
+void ControlSala::cambiarModo(ModoSala, const ConfigSala&, const bool[MAX_ASIENTOS]) {}
+bool ControlSala::ponerLuz(uint8_t, bool, const ConfigSala&) { return false; }
+bool ControlSala::ponerVentilador(uint8_t, bool, const ConfigSala&) { return false; }
+Salidas ControlSala::salidas(const ConfigSala& config, const bool ocupado[MAX_ASIENTOS]) const {
+  return salidasAutomaticas(config, ocupado);
+}
+
 }  // namespace logica

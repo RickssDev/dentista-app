@@ -232,6 +232,77 @@ void test_el_tiempo_funciona_al_desbordar_millis() {
   TEST_ASSERT_TRUE(p.debeCerrar(0x00000400u, 5000));
 }
 
+// ---- Modo de la sala (spec 020: CA3, CA4, CA7, CA8) ----
+void test_020_arranca_en_automatico_y_sigue_a_los_asientos() {
+  ControlSala c;
+  bool ocupado[MAX_ASIENTOS] = {true, false, false, false, false, false};
+  TEST_ASSERT_TRUE(c.modo() == ModoSala::Automatico);
+  Salidas s = c.salidas(salaPorDefecto(), ocupado);
+  TEST_ASSERT_TRUE(s.luz[0]);
+  TEST_ASSERT_TRUE(s.ventilador[0]);
+}
+
+void test_020_en_automatico_no_se_controla_a_mano() {
+  ControlSala c;
+  TEST_ASSERT_FALSE(c.ponerLuz(1, true, salaPorDefecto()));
+  TEST_ASSERT_FALSE(c.ponerVentilador(1, true, salaPorDefecto()));
+}
+
+void test_020_a_manual_conserva_el_estado_y_el_asiento_ya_no_manda() {
+  ConfigSala cfg = salaPorDefecto();
+  ControlSala c;
+  bool ocupado[MAX_ASIENTOS] = {true, false, false, false, false, false};
+  c.cambiarModo(ModoSala::Manual, cfg, ocupado);
+  TEST_ASSERT_TRUE(c.modo() == ModoSala::Manual);
+  Salidas s = c.salidas(cfg, ocupado);
+  TEST_ASSERT_TRUE(s.luz[0]);
+  TEST_ASSERT_TRUE(s.ventilador[0]);
+  ocupado[0] = false;  // A1 se levanta
+  ocupado[1] = true;   // alguien se sienta en A2
+  s = c.salidas(cfg, ocupado);
+  TEST_ASSERT_TRUE(s.luz[0]);   // CA8: no cambia sola
+  TEST_ASSERT_FALSE(s.luz[1]);
+}
+
+void test_020_en_manual_el_personal_enciende_y_apaga() {
+  ConfigSala cfg = salaPorDefecto();
+  ControlSala c;
+  bool ocupado[MAX_ASIENTOS] = {};
+  c.cambiarModo(ModoSala::Manual, cfg, ocupado);
+  TEST_ASSERT_TRUE(c.ponerLuz(4, true, cfg));
+  TEST_ASSERT_TRUE(c.ponerVentilador(1, true, cfg));
+  Salidas s = c.salidas(cfg, ocupado);
+  TEST_ASSERT_TRUE(s.luz[4]);
+  TEST_ASSERT_TRUE(s.ventilador[1]);
+  TEST_ASSERT_TRUE(c.ponerLuz(4, false, cfg));
+  TEST_ASSERT_FALSE(c.salidas(cfg, ocupado).luz[4]);
+}
+
+void test_020_indices_fuera_de_la_sala_se_rechazan() {
+  ConfigSala cfg = salaPorDefecto();
+  cfg.habilitado[5] = false;
+  ControlSala c;
+  bool ocupado[MAX_ASIENTOS] = {};
+  c.cambiarModo(ModoSala::Manual, cfg, ocupado);
+  TEST_ASSERT_FALSE(c.ponerLuz(5, true, cfg));   // asiento sin sensor
+  TEST_ASSERT_FALSE(c.ponerLuz(9, true, cfg));
+  TEST_ASSERT_FALSE(c.ponerVentilador(2, true, cfg));  // solo hay 2 ventiladores
+}
+
+void test_020_volver_a_automatico_recalcula_desde_los_asientos() {
+  ConfigSala cfg = salaPorDefecto();
+  ControlSala c;
+  bool ocupado[MAX_ASIENTOS] = {false, false, true, false, false, false};
+  c.cambiarModo(ModoSala::Manual, cfg, ocupado);
+  c.ponerLuz(2, false, cfg);
+  c.ponerLuz(5, true, cfg);
+  c.cambiarModo(ModoSala::Automatico, cfg, ocupado);
+  Salidas s = c.salidas(cfg, ocupado);
+  TEST_ASSERT_TRUE(s.luz[2]);
+  TEST_ASSERT_TRUE(s.ventilador[1]);
+  TEST_ASSERT_FALSE(s.luz[5]);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_un_toque_corto_no_cuenta);
@@ -256,5 +327,11 @@ int main(int, char**) {
   RUN_TEST(test_la_puerta_se_cierra_sola_tras_el_tiempo);
   RUN_TEST(test_reabrir_una_puerta_abierta_vuelve_a_contar);
   RUN_TEST(test_el_tiempo_funciona_al_desbordar_millis);
+  RUN_TEST(test_020_arranca_en_automatico_y_sigue_a_los_asientos);
+  RUN_TEST(test_020_en_automatico_no_se_controla_a_mano);
+  RUN_TEST(test_020_a_manual_conserva_el_estado_y_el_asiento_ya_no_manda);
+  RUN_TEST(test_020_en_manual_el_personal_enciende_y_apaga);
+  RUN_TEST(test_020_indices_fuera_de_la_sala_se_rechazan);
+  RUN_TEST(test_020_volver_a_automatico_recalcula_desde_los_asientos);
   return UNITY_END();
 }

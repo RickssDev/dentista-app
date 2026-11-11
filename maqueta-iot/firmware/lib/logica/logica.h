@@ -131,4 +131,27 @@ class Puerta {
   uint32_t desde_ = 0;
 };
 
+// ---- Modo de la sala (spec 020: CA3, CA4, CA7, CA8) ----
+
+enum class ModoSala : uint8_t { Automatico, Manual };
+
+/**
+ * En automático, luces y ventiladores siguen a los asientos. En manual, conservan el estado que
+ * tenían al cambiar de modo y solo cambian por orden del personal; los asientos se siguen leyendo.
+ * Al volver a automático, todo se recalcula desde los asientos. Arranca en automático (lo seguro).
+ */
+class ControlSala {
+ public:
+  ModoSala modo() const { return modo_; }
+  void cambiarModo(ModoSala modo, const ConfigSala& config, const bool ocupado[MAX_ASIENTOS]);
+  /** Solo en manual; false en automático o si el índice no existe en la sala. */
+  bool ponerLuz(uint8_t asiento, bool encendida, const ConfigSala& config);
+  bool ponerVentilador(uint8_t ventilador, bool encendido, const ConfigSala& config);
+  Salidas salidas(const ConfigSala& config, const bool ocupado[MAX_ASIENTOS]) const;
+
+ private:
+  ModoSala modo_ = ModoSala::Automatico;
+  Salidas manual_;
+};
+
 }  // namespace logica

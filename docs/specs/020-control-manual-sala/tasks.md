@@ -55,7 +55,8 @@ Revisado contra [plan.md](plan.md):
   - nota: 2 pruebas nuevas en `repositorioApi.test.js` (con el servidor simulado) fallaban sin las operaciones y ahora pasan: `PUT /iot/sala/modo` y `PUT /iot/sala/dispositivos/:codigo` devuelven la sala convertida, y el 409 en automático llega con su mensaje
 
 ## Fase 5 · Firmware y simulador
-- [ ] T040 Probar la regla manual y las órdenes en la lógica — `maqueta-iot/firmware/test/test_logica/test_main.cpp` — hecho cuando: `pio test -e native` falla por la razón esperada — cubre: CA3, CA4, CA7, CA8
+- [x] T040 Probar la regla manual y las órdenes en la lógica — `maqueta-iot/firmware/test/test_logica/test_main.cpp` — hecho cuando: `pio test -e native` falla por la razón esperada — cubre: CA3, CA4, CA7, CA8
+  - nota: 6 pruebas nuevas de `ControlSala` en `test_logica`. Fallan 2 por la razón esperada (sin el modo manual no se conserva el estado ni se controla a mano). Las otras 4 (automático, rechazos y recálculo) ya pasan con la firma vacía; se comprueban rompiendo el código en T041. Corren en Docker como las de la 019
 - [ ] T041 Implementar la regla manual y las órdenes — `maqueta-iot/firmware/lib/logica/logica.h`, `maqueta-iot/firmware/lib/logica/logica.cpp`, `maqueta-iot/firmware/src/red.cpp` — hecho cuando: T040 pasa — cubre: CA3, CA4, CA7, CA8 — depende: T040
 - [x] T042 Responder a `MODO` y `DISPOSITIVO` en el simulador — `maqueta-iot/simulador/` — hecho cuando: con la API local, cambiar el modo y un dispositivo desde la app se refleja en el simulador en ≤ 5 s — cubre: CA3, CA7 — depende: T023
   - nota: probado con la API local y el simulador en Docker: a manual → "Sala en modo manual"; A2 y V1 encendidos en ≤ 6 s; de vuelta a automático, recalcula desde los asientos y los apaga; órdenes confirmadas (0 pendientes). En manual, `sentar` solo envía el evento de asiento. También envía el evento `luz` en automático, para que la API conozca la luz real, y aplica el `modo` de la config al reconectar
