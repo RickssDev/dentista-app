@@ -300,6 +300,17 @@ async function registrosDelDia(tipo, desde, hasta, limite, salto) {
   return { total: Number(total), filas };
 }
 
+// ---- Control manual de la sala (spec 020) · sin implementar (T023) ----
+async function modoSala() { throw new Error('sin implementar'); }
+async function modoSalaParaActualizar() { throw new Error('sin implementar'); }
+async function guardarModo() { throw new Error('sin implementar'); }
+async function dispositivoDeSala() { throw new Error('sin implementar'); }
+async function anotarLuzManual() { throw new Error('sin implementar'); }
+async function anotarVentiladorManual() { throw new Error('sin implementar'); }
+async function insertarRegistroModo() { throw new Error('sin implementar'); }
+async function recalcularAutomatico() { throw new Error('sin implementar'); }
+async function actualizarLuz() { throw new Error('sin implementar'); }
+
 module.exports = {
   conexion,
   buscarDispositivoPorHash,
@@ -333,4 +344,13 @@ module.exports = {
   anotarVentilador,
   registrarLatido,
   registrosDelDia,
+  modoSala,
+  modoSalaParaActualizar,
+  guardarModo,
+  dispositivoDeSala,
+  anotarLuzManual,
+  anotarVentiladorManual,
+  insertarRegistroModo,
+  recalcularAutomatico,
+  actualizarLuz,
 };
