@@ -112,6 +112,126 @@ void test_config_guardada_danada_se_descarta() {
   TEST_ASSERT_EQUAL_INT8(SIN_VENTILADOR, elegirConfig(&g, salaPorDefecto()).ventiladorDeAsiento[1]);
 }
 
+// ---- Cola de eventos (CA4, CA11; A30, A34) ----
+void test_un_evento_nuevo_pide_envio_inmediato() {
+  ColaEventos c;
+  c.iniciar(0, 0);
+  TEST_ASSERT_FALSE(c.envioUrgente());
+  c.agregar(TipoEvento::Asiento, "A1", true, 100);
+  TEST_ASSERT_TRUE(c.envioUrgente());
+  TEST_ASSERT_EQUAL_UINT8(1, c.pendientes());
+}
+
+void test_la_secuencia_crece_desde_la_mayor_entre_flash_y_api() {
+  ColaEventos c;
+  c.iniciar(40, 42);
+  c.agregar(TipoEvento::Asiento, "A1", true, 1);
+  c.agregar(TipoEvento::Ventilador, "V1", true, 2);
+  Evento e[4];
+  TEST_ASSERT_EQUAL_UINT8(2, c.lote(e, 4));
+  TEST_ASSERT_EQUAL_UINT32(43, e[0].secuencia);
+  TEST_ASSERT_EQUAL_UINT32(44, e[1].secuencia);
+  TEST_ASSERT_EQUAL_STRING("V1", e[1].codigo);
+  ColaEventos d;
+  d.iniciar(50, 42);  // la API perdió datos: sigue desde la de flash
+  d.agregar(TipoEvento::Luz, "A2", false, 3);
+  d.lote(e, 1);
+  TEST_ASSERT_EQUAL_UINT32(51, e[0].secuencia);
+}
+
+void test_si_el_envio_falla_se_reintenta_en_el_mismo_orden() {
+  ColaEventos c;
+  c.iniciar(0, 0);
+  c.agregar(TipoEvento::Asiento, "A1", true, 1);
+  c.agregar(TipoEvento::Asiento, "A2", true, 2);
+  c.agregar(TipoEvento::Asiento, "A1", false, 3);
+  Evento e[2];
+  TEST_ASSERT_EQUAL_UINT8(2, c.lote(e, 2));  // primer intento (falla: nadie confirma)
+  TEST_ASSERT_EQUAL_UINT8(2, c.lote(e, 2));  // reintento: los mismos
+  TEST_ASSERT_EQUAL_UINT32(1, e[0].secuencia);
+  c.confirmar(2);  // la API guardó 1 y 2
+  TEST_ASSERT_EQUAL_UINT8(1, c.pendientes());
+  TEST_ASSERT_EQUAL_UINT8(1, c.lote(e, 2));
+  TEST_ASSERT_EQUAL_UINT32(3, e[0].secuencia);
+  TEST_ASSERT_FALSE(e[0].activo);
+}
+
+void test_llena_descarta_el_mas_viejo_sin_romper_el_orden() {
+  ColaEventos c;
+  c.iniciar(0, 0);
+  for (uint16_t i = 0; i < ColaEventos::CAPACIDAD + 2; i++) c.agregar(TipoEvento::Asiento, "A1", i % 2, i);
+  Evento e[1];
+  TEST_ASSERT_EQUAL_UINT8(ColaEventos::CAPACIDAD, c.pendientes());
+  c.lote(e, 1);
+  TEST_ASSERT_EQUAL_UINT32(3, e[0].secuencia);
+}
+
+void test_guardar_en_flash_cada_10_eventos_o_al_confirmar() {
+  ColaEventos c;
+  c.iniciar(0, 0);
+  for (uint8_t i = 0; i < 9; i++) c.agregar(TipoEvento::Asiento, "A1", true, i);
+  TEST_ASSERT_FALSE(c.hayQueGuardar());
+  c.agregar(TipoEvento::Asiento, "A1", false, 9);
+  TEST_ASSERT_TRUE(c.hayQueGuardar());
+  c.marcarGuardada();
+  TEST_ASSERT_FALSE(c.hayQueGuardar());
+  c.confirmar(10);
+  TEST_ASSERT_TRUE(c.hayQueGuardar());
+}
+
+// ---- Órdenes (CA4, CA7) ----
+void test_tipos_de_orden() {
+  TEST_ASSERT_TRUE(tipoDeComando("ABRIR_PUERTA_1") == TipoComando::AbrirPuerta1);
+  TEST_ASSERT_TRUE(tipoDeComando("ABRIR_PUERTA_2") == TipoComando::AbrirPuerta2);
+  TEST_ASSERT_TRUE(tipoDeComando("MODO") == TipoComando::Modo);
+  TEST_ASSERT_TRUE(tipoDeComando("DISPOSITIVO") == TipoComando::Dispositivo);
+  TEST_ASSERT_TRUE(tipoDeComando("ABRIR_PUERTA_3") == TipoComando::Desconocido);
+  TEST_ASSERT_TRUE(tipoDeComando(nullptr) == TipoComando::Desconocido);
+}
+
+void test_una_orden_repetida_no_se_ejecuta_dos_veces() {
+  OrdenesEjecutadas o;
+  TEST_ASSERT_TRUE(o.esNueva(12));
+  TEST_ASSERT_FALSE(o.esNueva(12));
+  TEST_ASSERT_TRUE(o.esNueva(13));
+  for (uint32_t id = 100; id < 100 + OrdenesEjecutadas::MEMORIA; id++) o.esNueva(id);
+  TEST_ASSERT_TRUE(o.esNueva(12));  // olvidada tras MEMORIA órdenes nuevas
+}
+
+void test_una_orden_vencida_o_ajena_no_se_reintenta() {
+  TEST_ASSERT_TRUE(OrdenesEjecutadas::confirmacionTerminada(200));
+  TEST_ASSERT_TRUE(OrdenesEjecutadas::confirmacionTerminada(409));
+  TEST_ASSERT_TRUE(OrdenesEjecutadas::confirmacionTerminada(404));
+  TEST_ASSERT_FALSE(OrdenesEjecutadas::confirmacionTerminada(-1));  // sin red: reintentar
+  TEST_ASSERT_FALSE(OrdenesEjecutadas::confirmacionTerminada(500));
+}
+
+// ---- Puerta (CA4) ----
+void test_la_puerta_se_cierra_sola_tras_el_tiempo() {
+  Puerta p;
+  p.abrir(1000);
+  TEST_ASSERT_TRUE(p.abierta());
+  TEST_ASSERT_FALSE(p.debeCerrar(5999, 5000));
+  TEST_ASSERT_TRUE(p.debeCerrar(6000, 5000));
+  TEST_ASSERT_FALSE(p.abierta());
+  TEST_ASSERT_FALSE(p.debeCerrar(9000, 5000));
+}
+
+void test_reabrir_una_puerta_abierta_vuelve_a_contar() {
+  Puerta p;
+  p.abrir(0);
+  p.abrir(4000);
+  TEST_ASSERT_FALSE(p.debeCerrar(8999, 5000));
+  TEST_ASSERT_TRUE(p.debeCerrar(9000, 5000));
+}
+
+void test_el_tiempo_funciona_al_desbordar_millis() {
+  Puerta p;
+  p.abrir(0xFFFFF000u);
+  TEST_ASSERT_FALSE(p.debeCerrar(0x00000100u, 5000));
+  TEST_ASSERT_TRUE(p.debeCerrar(0x00000400u, 5000));
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_un_toque_corto_no_cuenta);
@@ -125,5 +245,16 @@ int main(int, char**) {
   RUN_TEST(test_sin_config_guardada_usa_la_por_defecto);
   RUN_TEST(test_config_guardada_valida_gana);
   RUN_TEST(test_config_guardada_danada_se_descarta);
+  RUN_TEST(test_un_evento_nuevo_pide_envio_inmediato);
+  RUN_TEST(test_la_secuencia_crece_desde_la_mayor_entre_flash_y_api);
+  RUN_TEST(test_si_el_envio_falla_se_reintenta_en_el_mismo_orden);
+  RUN_TEST(test_llena_descarta_el_mas_viejo_sin_romper_el_orden);
+  RUN_TEST(test_guardar_en_flash_cada_10_eventos_o_al_confirmar);
+  RUN_TEST(test_tipos_de_orden);
+  RUN_TEST(test_una_orden_repetida_no_se_ejecuta_dos_veces);
+  RUN_TEST(test_una_orden_vencida_o_ajena_no_se_reintenta);
+  RUN_TEST(test_la_puerta_se_cierra_sola_tras_el_tiempo);
+  RUN_TEST(test_reabrir_una_puerta_abierta_vuelve_a_contar);
+  RUN_TEST(test_el_tiempo_funciona_al_desbordar_millis);
   return UNITY_END();
 }
