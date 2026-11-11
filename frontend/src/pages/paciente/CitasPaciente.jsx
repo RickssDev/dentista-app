@@ -6,11 +6,13 @@ import {
   FaCommentDots,
   FaCheckCircle,
   FaStar,
+  FaQrcode,
 } from "react-icons/fa";
 import Sidebar from "../../components/sidebar";
 import EncabezadoModulo from "../../components/EncabezadoModulo";
 import ModalFormulario from "../../components/ModalFormulario";
 import ModalConfirmacion from "../../components/ModalConfirmacion";
+import ModalQrCita from "../../components/ModalQrCita";
 import { api } from "../../services/api";
 import { hoyClave } from "../../utils/fechas";
 import "../../styles/adminpanel.css";
@@ -22,6 +24,10 @@ const FORM_COMENTARIO_VACIO = { calificacion: 0, comentario: "" };
 
 const formatearFecha = (fechaISO = "") =>
   fechaISO ? fechaISO.substring(0, 10).split("-").reverse().join("/") : "";
+
+// El código de acceso (spec 019) solo existe para citas pendientes de hoy o futuras (CA1, CA2)
+const tieneCodigoDeAcceso = (cita, hoy) =>
+  (cita.estado || "").toLowerCase() === "pendiente" && (cita.fecha_agendada || "").substring(0, 10) >= hoy;
 
 const formatearHora = (hora) => {
   if (!hora) return "";
@@ -49,6 +55,9 @@ function CitasPaciente() {
   const [cargandoHorarios, setCargandoHorarios] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [errorAgendar, setErrorAgendar] = useState("");
+
+  // Código de acceso de la cita (spec 019)
+  const [citaQr, setCitaQr] = useState(null);
 
   // Dejar comentario
   const [citaComentar, setCitaComentar] = useState(null);
@@ -277,6 +286,18 @@ function CitasPaciente() {
                       </div>
                     </div>
 
+                    {tieneCodigoDeAcceso(cita, fechaMinima) && (
+                      <div className="cita-acciones">
+                        <button
+                          type="button"
+                          className="btn-card-edit"
+                          onClick={() => setCitaQr(cita.id)}
+                        >
+                          <FaQrcode /> Ver QR
+                        </button>
+                      </div>
+                    )}
+
                     {estado === "completada" && (
                       <div className="cita-acciones">
                         {cita.comentado ? (
@@ -301,6 +322,11 @@ function CitasPaciente() {
           )}
         </div>
       </div>
+
+      {/* Código de acceso: se monta por cita para empezar siempre limpio */}
+      {citaQr !== null && (
+        <ModalQrCita abierto idCita={citaQr} onCerrar={() => setCitaQr(null)} />
+      )}
 
       {/* Agendar nueva cita */}
       <ModalFormulario
