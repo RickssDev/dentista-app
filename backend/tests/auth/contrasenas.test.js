@@ -7,7 +7,7 @@ jest.mock('google-auth-library', () => ({
 }));
 jest.mock('../../src/middlewares/rateLimiters', () => {
   const paso = (_req, _res, next) => next();
-  return { limitadorLogin: paso, limitadorRegistro: paso, limitadorCambioContrasena: paso };
+  return { limitadorLogin: paso, limitadorRegistro: paso, limitadorCambioContrasena: paso, limitadorQr: paso, limitadorDispositivo: paso };
 });
 
 const db = require('../../src/config/db');

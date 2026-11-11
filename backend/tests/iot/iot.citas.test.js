@@ -6,7 +6,7 @@ const servicio = require('../../src/modules/iot/iot.service');
 const AHORA = new Date('2026-02-10T15:00:00Z');
 const fila = (id, horaCita, extra = {}) => ({
   id_cita: id, fecha: '2026-02-10', hora: horaCita, estado: 'pendiente', etapa_iot: null,
-  nombre_usuario: 'Juan', apellido: 'Pérez', correo: 'no-debe-salir@ejemplo.com', ...extra,
+  nombre_usuario: 'Juan', apellido: 'Pérez', correo: 'no-debe-salir@example.test', ...extra,
 });
 
 beforeEach(() => jest.resetAllMocks());
