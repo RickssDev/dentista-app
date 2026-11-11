@@ -1,0 +1,40 @@
+// Pines y valores de hardware de la maqueta (spec 019). Único lugar del código con pines:
+// tabla de la skill hardware-cableado-maqueta. Nunca usar GPIO 6–11 (flash) ni 1 y 3 (USB serie);
+// evitar 0, 2, 5, 12 y 15 (arranque). 34–39 son solo entrada y sin pull-up interno.
+#pragma once
+#include <stdint.h>
+
+// ---- Asientos A1–A6: botón a GND, presionado = LOW = ocupado ----
+constexpr uint8_t NUM_ASIENTOS = 6;
+constexpr const char* CODIGO_ASIENTO[NUM_ASIENTOS] = {"A1", "A2", "A3", "A4", "A5", "A6"};
+constexpr uint8_t PIN_ASIENTO[NUM_ASIENTOS] = {32, 33, 25, 26, 27, 34};  // A6 en 34: 10 kΩ externa a 3V3
+constexpr bool PULLUP_INTERNO[NUM_ASIENTOS] = {true, true, true, true, true, false};
+
+// ---- LED de cada asiento (GPIO → 220 Ω → ánodo; cátodo a GND) ----
+constexpr uint8_t PIN_LED[NUM_ASIENTOS] = {16, 17, 18, 19, 21, 22};
+
+// ---- Ventiladores instalados (GPIO → 1 kΩ → base del transistor) ----
+constexpr uint8_t NUM_VENTILADORES = 2;
+constexpr const char* CODIGO_VENTILADOR[NUM_VENTILADORES] = {"V1", "V3"};
+constexpr uint8_t PIN_VENTILADOR[NUM_VENTILADORES] = {4, 14};  // GPIO14 da un pulso al arrancar: normal
+// Asiento al que pertenece cada ventilador por defecto (sin config de la API): V1→A1, V3→A3
+constexpr int8_t ASIENTO_DE_VENTILADOR[NUM_VENTILADORES] = {0, 2};
+
+// ---- Puertas: servos SG90 (café = GND, rojo = 5 V, naranja = señal) ----
+constexpr uint8_t NUM_PUERTAS = 2;
+constexpr const char* CODIGO_PUERTA[NUM_PUERTAS] = {"P1", "P2"};  // P1 entrada a sala, P2 consultorio
+constexpr uint8_t PIN_SERVO[NUM_PUERTAS] = {23, 13};
+// Ángulos en grados; se calibran en mesa según cómo quede montada cada puerta
+constexpr uint8_t ANGULO_CERRADA[NUM_PUERTAS] = {0, 0};
+constexpr uint8_t ANGULO_ABIERTA[NUM_PUERTAS] = {90, 90};
+constexpr uint16_t SERVO_PULSO_MIN_US = 500;
+constexpr uint16_t SERVO_PULSO_MAX_US = 2400;
+
+// ---- Valores por defecto (API_IOT.md §1); la API los manda en GET /dispositivo/config ----
+constexpr uint32_t PUERTA_ABIERTA_MS = 5000;
+constexpr uint32_t CONSULTA_COMANDOS_MS = 2000;
+constexpr uint32_t LATIDO_MS = 30000;
+constexpr uint32_t ANTIRREBOTE_MS = 500;
+constexpr uint32_t TIMEOUT_HTTP_MS = 3000;  // ninguna llamada de red congela el loop más de esto
+
+constexpr uint32_t VELOCIDAD_SERIE = 115200;

@@ -49,10 +49,14 @@ Fuente tipográfica: Plus Jakarta Sans (OFL-1.1) como recurso de la app, no como
 | Librería | Versión | Fecha | Licencia | Registro | Uso |
 |---|---|---|---|---|---|
 | bblanchon/ArduinoJson | 7.4.3 | 2026-03-02 | MIT | registry.platformio.org | JSON |
-| madhephaestus/ESP32Servo | 3.2.1 | 2026-05-31 | por confirmar al instalar (el registro no la declara) | registry.platformio.org | servos SG90 |
+| madhephaestus/ESP32Servo | 3.2.1 | 2026-05-31 | LGPL-2.1 o posterior (cabecera de `src/ESP32Servo.h`; confirmada al instalar, 2026-11-11) | registry.platformio.org | servos SG90 |
 
 Si la licencia de ESP32Servo no resulta compatible, se controla el servo con el PWM del ESP32
 (`ledcAttach`/`ledcWrite`) sin librería. Plataforma `espressif32` y framework Arduino de PlatformIO.
+La LGPL-2.1 es compatible con la maqueta: el firmware no se distribuye y la librería se usa sin
+modificar (si algún día se distribuye el binario, hay que permitir enlazarlo con otra versión de la
+librería). Versiones resueltas en la primera compilación (2026-11-11): plataforma
+`espressif32` 8.0.0 con `framework-arduinoespressif32` 3.3.12, fijada en `platformio.ini`.
 
 ## Alternativas consideradas
 - Escáner de Google Play (`play-services-code-scanner`) — sin permiso de cámara, pero depende de
