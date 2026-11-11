@@ -19,9 +19,23 @@
   "frontend": [
     "@fontsource-variable/jost",
     "@react-oauth/google",
+    "qrcode.react",
     "react",
     "react-dom",
     "react-icons",
+    "react-router-dom"
+  ],
+  "app": [
+    "@capacitor-mlkit/barcode-scanning",
+    "@capacitor/android",
+    "@capacitor/core",
+    "@capacitor/preferences",
+    "@ionic/react",
+    "@ionic/react-router",
+    "ionicons",
+    "react",
+    "react-dom",
+    "react-router",
     "react-router-dom"
   ]
 }

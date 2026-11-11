@@ -3,18 +3,21 @@ const path = require('path');
 
 const RAIZ = path.resolve(__dirname, '../../..');
 const leer = (ruta) => fs.readFileSync(path.join(RAIZ, ruta), 'utf8');
-const paquete = (nombre) => JSON.parse(leer(`${nombre}/package.json`));
+// La app del personal de la maqueta (spec 019, ADR 0008) vive en maqueta-iot/app
+const CARPETA = { backend: 'backend', frontend: 'frontend', app: 'maqueta-iot/app' };
+const paquete = (nombre) => JSON.parse(leer(`${CARPETA[nombre]}/package.json`));
 const registradas = require('./dependencias-produccion.json');
 
 const HERRAMIENTAS = {
   backend: ['jest', 'supertest', 'eslint', '@eslint/js', 'globals'],
   frontend: ['vitest', 'jsdom', '@testing-library/react', '@testing-library/dom', '@testing-library/user-event'],
+  app: ['vitest', 'jsdom', '@testing-library/react', '@testing-library/dom', '@capacitor/cli', 'vite'],
 };
 
 const WORKFLOW = '.github/workflows/ai-dd.yml';
 
 describe('TM4 · cadena de suministro', () => {
-  test.each(['backend', 'frontend'])('las herramientas de %s son solo de desarrollo', (nombre) => {
+  test.each(['backend', 'frontend', 'app'])('las herramientas de %s son solo de desarrollo', (nombre) => {
     const { dependencies, devDependencies } = paquete(nombre);
     for (const herramienta of HERRAMIENTAS[nombre]) {
       expect(dependencies).not.toHaveProperty([herramienta]);
@@ -23,13 +26,22 @@ describe('TM4 · cadena de suministro', () => {
   });
 
   // Se compara por nombre: actualizar versiones no exige tocar la lista.
-  test.each(['backend', 'frontend'])('P3 · las dependencias de producción de %s están registradas', (nombre) => {
+  test.each(['backend', 'frontend', 'app'])('P3 · las dependencias de producción de %s están registradas', (nombre) => {
     expect(Object.keys(paquete(nombre).dependencies).sort()).toEqual([...registradas[nombre]].sort());
+  });
+
+  test('019 ADR 0007 y 0008 · las dependencias de la maqueta van con versión exacta', () => {
+    const exacta = /^\d+\.\d+\.\d+$/;
+    expect(paquete('frontend').dependencies['qrcode.react']).toBe('4.2.0');
+    for (const [nombre, version] of Object.entries(paquete('app').dependencies)) {
+      expect([nombre, exacta.test(version)]).toEqual([nombre, true]);
+    }
   });
 
   test('cada paquete versiona su lockfile', () => {
     expect(fs.existsSync(path.join(RAIZ, 'backend/package-lock.json'))).toBe(true);
     expect(fs.existsSync(path.join(RAIZ, 'frontend/package-lock.json'))).toBe(true);
+    expect(fs.existsSync(path.join(RAIZ, 'maqueta-iot/app/package-lock.json'))).toBe(true);
   });
 
   test('la imagen del backend no incluye pruebas ni herramientas de desarrollo', () => {
