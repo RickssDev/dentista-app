@@ -274,6 +274,7 @@ Tareas hechas y obsoletas por el cambio a Ionic; el código queda en el historia
   - ESP32 con WiFi contra la API local: un escaneo aprobado abre la puerta 1 en ≤ 5 s y se cierra a los 5 s (CA4, cronómetro)
   - Guion completo con las 5 citas del pizarrón, celular y ESP32 en la misma red: entrada, sala llena, turnos, finalizar y expediente en la web → `completada` (RNF red local, CA16)
   - Monitor serie sin `DEVICE_KEY` ni `WIFI_PASS` (TM10)
+  - nota: verificación manual OK 2026-11-11 (usuario): fase 7 de punta a punta con la maqueta real. Un QR de la web escaneado con la app abre P1; "Llamar siguiente" abre P2; "Finalizar" funciona; el asiento con jumper aparece en Sala con su luz y su ventilador; el control manual funciona ("hace todo lo mencionado incluyendo el jumper y control manual todo")
 - [-] T096 Aprobación humana para producción — obsoleta: alcance solo local, sin producción (spec 019) (2026-11-10)
 - [-] T097 Desplegar a producción y vigilar métricas del plan — obsoleta: alcance solo local, sin producción (spec 019) (2026-11-10)
 - [-] T098 Marcar spec como `released` — obsoleta: alcance solo local, sin producción (spec 019) (2026-11-10)

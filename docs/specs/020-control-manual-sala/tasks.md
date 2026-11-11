@@ -71,6 +71,7 @@ Revisado contra [plan.md](plan.md):
 ## Despliegue (lo ejecuta `/release`)
 - [ ] T095 Desplegar a staging y verificar criterios de aceptación
   - Fuera de alcance (solo local): verificación en la maqueta física con el ESP32 en la integración del módulo
+  - nota: verificación manual OK 2026-11-11 (usuario): con el ESP32 real, el modo manual desde la app enciende y apaga la luz (D16) y el ventilador V1 (D4), y al volver a automático todo sigue a los asientos
 - [ ] T096 Aprobación humana para producción
 - [ ] T097 Desplegar a producción y vigilar métricas del plan (Rollout)
 - [ ] T098 Marcar spec como `released`
