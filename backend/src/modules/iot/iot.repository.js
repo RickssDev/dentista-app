@@ -181,6 +181,79 @@ async function insertarRegistroConsultorio(conn, { idConsultorio: consultorio, i
   );
 }
 
+// ---- Dispositivo ----
+
+async function asientosConfig() {
+  const [filas] = await pool.query(
+    `SELECT a.codigo, a.habilitado, v.codigo AS ventilador
+       FROM asiento a LEFT JOIN ventilador v ON v.id_asiento = a.id_asiento ORDER BY a.codigo`,
+  );
+  return filas;
+}
+
+async function ultimaSecuencia(idDispositivo) {
+  const [filas] = await pool.query('SELECT ultima_secuencia FROM dispositivo WHERE id_dispositivo = ?', [idDispositivo]);
+  return Number(filas[0]?.ultima_secuencia ?? 0);
+}
+
+/** Órdenes sin confirmar y aún vigentes, en orden de creación. */
+async function comandosPendientes(idDispositivo, ahora) {
+  const [filas] = await pool.query(
+    `SELECT id_comando, tipo, DATE_FORMAT(vence_en, '%Y-%m-%dT%H:%i:%s') AS vence_en
+       FROM comando_iot WHERE id_dispositivo = ? AND ejecutado_en IS NULL AND vence_en > ? ORDER BY id_comando`,
+    [idDispositivo, ahora],
+  );
+  return filas;
+}
+
+async function comandoParaActualizar(conn, idComando, idDispositivo) {
+  const [filas] = await conn.query(
+    `SELECT id_comando, DATE_FORMAT(vence_en, '%Y-%m-%d %H:%i:%s') AS vence_en, ejecutado_en
+       FROM comando_iot WHERE id_comando = ? AND id_dispositivo = ? FOR UPDATE`,
+    [idComando, idDispositivo],
+  );
+  return filas[0] ?? null;
+}
+
+async function marcarComandoEjecutado(conn, idComando, momento) {
+  await conn.query('UPDATE comando_iot SET ejecutado_en = ? WHERE id_comando = ?', [momento, idComando]);
+}
+
+async function ultimaSecuenciaParaActualizar(conn, idDispositivo) {
+  const [filas] = await conn.query('SELECT ultima_secuencia FROM dispositivo WHERE id_dispositivo = ? FOR UPDATE', [idDispositivo]);
+  return Number(filas[0]?.ultima_secuencia ?? 0);
+}
+
+async function guardarSecuencia(conn, idDispositivo, secuencia) {
+  await conn.query('UPDATE dispositivo SET ultima_secuencia = ? WHERE id_dispositivo = ?', [secuencia, idDispositivo]);
+}
+
+/** Estado de un asiento y su registro; devuelve false si el código no existe. */
+async function anotarAsiento(conn, codigo, ocupado, momento) {
+  const [r] = await conn.query('UPDATE asiento SET ocupado = ?, actualizado_en = ? WHERE codigo = ?', [ocupado ? 1 : 0, momento, codigo]);
+  if (r.affectedRows === 0) return false;
+  await conn.query(
+    'INSERT INTO registro_asiento (id_asiento, estado, fecha_hora) SELECT id_asiento, ?, ? FROM asiento WHERE codigo = ?',
+    [ocupado ? 'ocupado' : 'libre', momento, codigo],
+  );
+  return true;
+}
+
+/** Estado de un ventilador y su registro; devuelve false si el código no existe. */
+async function anotarVentilador(conn, codigo, encendido, momento) {
+  const [r] = await conn.query('UPDATE ventilador SET encendido = ?, actualizado_en = ? WHERE codigo = ?', [encendido ? 1 : 0, momento, codigo]);
+  if (r.affectedRows === 0) return false;
+  await conn.query(
+    'INSERT INTO registro_ventilador (id_ventilador, estado, fecha_hora) SELECT id_ventilador, ?, ? FROM ventilador WHERE codigo = ?',
+    [encendido ? 'encendido' : 'apagado', momento, codigo],
+  );
+  return true;
+}
+
+async function registrarLatido(idDispositivo, momento) {
+  await pool.query('UPDATE dispositivo SET ultimo_latido = ? WHERE id_dispositivo = ?', [momento, idDispositivo]);
+}
+
 module.exports = {
   conexion,
   buscarDispositivoPorHash,
@@ -203,4 +276,14 @@ module.exports = {
   citasEnCursoParaActualizar,
   idConsultorio,
   insertarRegistroConsultorio,
+  asientosConfig,
+  ultimaSecuencia,
+  comandosPendientes,
+  comandoParaActualizar,
+  marcarComandoEjecutado,
+  ultimaSecuenciaParaActualizar,
+  guardarSecuencia,
+  anotarAsiento,
+  anotarVentilador,
+  registrarLatido,
 };

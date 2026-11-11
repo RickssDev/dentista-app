@@ -5,7 +5,8 @@ const AppError = require('../../utils/AppError');
 const repo = require('./iot.repository');
 const hora = require('./iot.hora');
 const {
-  COMANDO_VENCE_S, PREFIJO_QR, QR_MAXIMO, QR_VENTANA_MIN, SIN_SENAL_S, TIPOS_COMANDO,
+  ANTIRREBOTE_MS, COMANDO_VENCE_S, CONSULTA_COMANDOS_MS, LATIDO_MS, PREFIJO_QR, PUERTA_ABIERTA_MS, QR_MAXIMO,
+  QR_VENTANA_MIN, SIN_SENAL_S, TIPOS_COMANDO,
 } = require('./iot.constants');
 
 const CONSULTORIO = 'C1'; // la maqueta tiene un consultorio
@@ -243,7 +244,60 @@ async function finalizar(idUsuario, ahora = new Date()) {
   });
 }
 
+// ---- Dispositivo (CA4, CA7, CA10, CA11, CA12) ----
+
+async function configDispositivo(dispositivo) {
+  const [asientos, ultima] = await Promise.all([repo.asientosConfig(), repo.ultimaSecuencia(dispositivo.id)]);
+  return {
+    consultorio: CONSULTORIO,
+    ultimaSecuencia: ultima,
+    asientos: asientos.map((a) => ({ codigo: a.codigo, habilitado: Boolean(a.habilitado), ventilador: a.ventilador ?? null })),
+    constantes: { PUERTA_ABIERTA_MS, CONSULTA_COMANDOS_MS, LATIDO_MS, ANTIRREBOTE_MS },
+  };
+}
+
+async function comandos(dispositivo, ahora = new Date()) {
+  const filas = await repo.comandosPendientes(dispositivo.id, hora.enMexico(ahora).mysql);
+  return filas.map((c) => ({ id: c.id_comando, tipo: c.tipo, venceEn: hora.aInstante(c.vence_en) }));
+}
+
+/** Confirma una orden: 404 si no es suya, 409 si ya se confirmó o venció (CA7). */
+async function confirmarComando(dispositivo, idComando, ahora = new Date()) {
+  const { mysql } = hora.enMexico(ahora);
+  return enTransaccion(async (conn) => {
+    const comando = await repo.comandoParaActualizar(conn, idComando, dispositivo.id);
+    if (!comando) throw new AppError('Orden no encontrada', 404);
+    if (comando.ejecutado_en) throw new AppError('La orden ya se confirmó', 409);
+    if (comando.vence_en <= mysql) throw new AppError('La orden ya venció', 409);
+    await repo.marcarComandoEjecutado(conn, idComando, mysql);
+    return {};
+  });
+}
+
+/** Lote atómico: aplica solo las secuencias nuevas y en orden; un código inexistente anula todo. */
+async function recibirEventos(dispositivo, eventos, ahora = new Date()) {
+  const { mysql } = hora.enMexico(ahora);
+  return enTransaccion(async (conn) => {
+    let ultima = await repo.ultimaSecuenciaParaActualizar(conn, dispositivo.id);
+    const nuevos = [...eventos].sort((a, b) => a.secuencia - b.secuencia).filter((e) => e.secuencia > ultima);
+    for (const e of nuevos) {
+      const aplicado = e.tipo === 'asiento'
+        ? await repo.anotarAsiento(conn, e.codigo, e.estado === 'ocupado', mysql)
+        : await repo.anotarVentilador(conn, e.codigo, e.estado === 'encendido', mysql);
+      if (!aplicado) throw new AppError(`Código desconocido: ${e.codigo}`, 400);
+      ultima = e.secuencia;
+    }
+    if (nuevos.length > 0) await repo.guardarSecuencia(conn, dispositivo.id, ultima);
+    return { ultimaSecuencia: ultima };
+  });
+}
+
+async function latido(dispositivo, ahora = new Date()) {
+  await repo.registrarLatido(dispositivo.id, hora.enMexico(ahora).mysql);
+  return {};
+}
+
 module.exports = {
   folio, nombreCorto, citaCorta, etapaDe, citaCompleta, enTransaccion, obtenerQr, validarQr, citasHoy, recorrido,
-  sala, llamarSiguiente, finalizar,
+  sala, llamarSiguiente, finalizar, configDispositivo, comandos, confirmarComando, recibirEventos, latido,
 };
