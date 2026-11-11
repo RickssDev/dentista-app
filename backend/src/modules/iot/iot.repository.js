@@ -123,6 +123,64 @@ async function eventosDeCita(idCita) {
   return filas;
 }
 
+// ---- Sala y consultorio ----
+
+/** Asientos de la sala con su ventilador instalado (si tiene). */
+async function asientosDeSala() {
+  const [filas] = await pool.query(
+    `SELECT a.codigo, a.habilitado, a.ocupado, v.codigo AS ventilador, v.encendido
+       FROM asiento a LEFT JOIN ventilador v ON v.id_asiento = a.id_asiento
+      ORDER BY a.codigo`,
+  );
+  return filas;
+}
+
+/** Último latido y órdenes pendientes vigentes del dispositivo activo; null si no hay ninguno. */
+async function estadoDispositivo(ahora) {
+  const [filas] = await pool.query(
+    `SELECT DATE_FORMAT(d.ultimo_latido, '%Y-%m-%dT%H:%i:%s') AS ultimo_latido,
+            (SELECT COUNT(*) FROM comando_iot k
+              WHERE k.id_dispositivo = d.id_dispositivo AND k.ejecutado_en IS NULL AND k.vence_en > ?) AS pendientes
+       FROM dispositivo d WHERE d.activo = 1 ORDER BY d.id_dispositivo LIMIT 1`,
+    [ahora],
+  );
+  return filas[0] ?? null;
+}
+
+// Citas en sala o en consulta, con el momento en que entraron a la sala y al consultorio
+const SQL_CITAS_EN_CURSO = `
+  SELECT ${COLUMNAS_CITA},
+    (SELECT DATE_FORMAT(MIN(re.fecha_hora), '%Y-%m-%dT%H:%i:%s') FROM registro_entrada re
+      WHERE re.id_cita = c.id_cita AND re.resultado = 'aprobado') AS entrada_sala,
+    (SELECT DATE_FORMAT(MAX(rc.fecha_hora), '%Y-%m-%dT%H:%i:%s') FROM registro_consultorio rc
+      WHERE rc.id_cita = c.id_cita AND rc.tipo = 'entrada') AS entrada_consultorio
+  ${DESDE_CITA}
+  WHERE c.etapa_iot IN ('en_sala', 'en_consulta')`;
+
+/** Citas en curso (lectura). */
+async function citasEnCurso() {
+  const [filas] = await pool.query(SQL_CITAS_EN_CURSO);
+  return filas;
+}
+
+/** Citas en curso bloqueadas hasta terminar la transacción (llamar y finalizar a la vez). */
+async function citasEnCursoParaActualizar(conn) {
+  const [filas] = await conn.query(`${SQL_CITAS_EN_CURSO} FOR UPDATE OF c`);
+  return filas;
+}
+
+async function idConsultorio(conn, codigo) {
+  const [filas] = await conn.query('SELECT id_consultorio FROM consultorio WHERE codigo = ?', [codigo]);
+  return filas[0]?.id_consultorio ?? null;
+}
+
+async function insertarRegistroConsultorio(conn, { idConsultorio: consultorio, idCita, idUsuario, tipo, fechaHora }) {
+  await conn.query(
+    'INSERT INTO registro_consultorio (id_consultorio, id_cita, id_usuario, tipo, fecha_hora) VALUES (?, ?, ?, ?, ?)',
+    [consultorio, idCita, idUsuario, tipo, fechaHora],
+  );
+}
+
 module.exports = {
   conexion,
   buscarDispositivoPorHash,
@@ -139,4 +197,10 @@ module.exports = {
   citasDelDia,
   citaPorId,
   eventosDeCita,
+  asientosDeSala,
+  estadoDispositivo,
+  citasEnCurso,
+  citasEnCursoParaActualizar,
+  idConsultorio,
+  insertarRegistroConsultorio,
 };

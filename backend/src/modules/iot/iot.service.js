@@ -4,7 +4,11 @@ const crypto = require('crypto');
 const AppError = require('../../utils/AppError');
 const repo = require('./iot.repository');
 const hora = require('./iot.hora');
-const { COMANDO_VENCE_S, PREFIJO_QR, QR_MAXIMO, QR_VENTANA_MIN, TIPOS_COMANDO } = require('./iot.constants');
+const {
+  COMANDO_VENCE_S, PREFIJO_QR, QR_MAXIMO, QR_VENTANA_MIN, SIN_SENAL_S, TIPOS_COMANDO,
+} = require('./iot.constants');
+
+const CONSULTORIO = 'C1'; // la maqueta tiene un consultorio
 
 const FORMATO_TOKEN = /^[A-Za-z0-9_-]{43}$/;
 
@@ -143,6 +147,103 @@ async function recorrido(idCita) {
   };
 }
 
+// ---- Sala y consultorio (CA11–CA16, CA24, CA27) ----
+
+/** Momentos de una cita en curso como eventos, para armar el objeto `cita` completo. */
+const momentos = (c, extra = []) => [
+  ...(c.entrada_sala ? [{ tipo: 'escaneo', resultado: 'aprobado', en: c.entrada_sala }] : []),
+  ...(c.entrada_consultorio ? [{ tipo: 'consultorio_entrada', en: c.entrada_consultorio }] : []),
+  ...extra,
+];
+
+/** En espera: hoy, en sala y no cancelada (CA27), por hora, luego por llegada y por id. */
+function enEspera(citas, dia) {
+  return citas
+    .filter((c) => c.etapa_iot === 'en_sala' && c.estado !== 'cancelada' && c.fecha === dia)
+    .sort((a, b) => a.hora.localeCompare(b.hora)
+      || String(a.entrada_sala ?? '').localeCompare(String(b.entrada_sala ?? ''))
+      || a.id_cita - b.id_cita);
+}
+
+/** En consulta: cualquier cita con esa etapa, aunque se haya cancelado después (A27). */
+const enConsultaDe = (citas) => citas.find((c) => c.etapa_iot === 'en_consulta') ?? null;
+
+function estadoDelDispositivo(d, ahora) {
+  const ultimo = d?.ultimo_latido ? new Date(hora.aInstante(d.ultimo_latido)) : null;
+  return {
+    enLinea: Boolean(ultimo) && (ahora.getTime() - ultimo.getTime()) / 1000 <= SIN_SENAL_S,
+    ultimoLatido: hora.aInstante(d?.ultimo_latido ?? null),
+    comandosPendientes: Number(d?.pendientes ?? 0),
+  };
+}
+
+async function sala(ahora = new Date()) {
+  const { dia, mysql } = hora.enMexico(ahora);
+  const [asientos, enCurso, dispositivo] = await Promise.all([
+    repo.asientosDeSala(), repo.citasEnCurso(), repo.estadoDispositivo(mysql),
+  ]);
+  const espera = enEspera(enCurso, dia);
+  const consulta = enConsultaDe(enCurso);
+  return {
+    consultorio: CONSULTORIO,
+    capacidad: asientos.filter((a) => a.habilitado).length,
+    ocupacion: espera.length,
+    asientos: asientos.map((a) => ({
+      codigo: a.codigo,
+      habilitado: Boolean(a.habilitado),
+      ocupado: Boolean(a.ocupado),
+      ventilador: a.ventilador ? { codigo: a.ventilador, encendido: Boolean(a.encendido) } : null,
+    })),
+    enEspera: espera.map((c) => {
+      const { idCita, folio: f, paciente, hora: h } = citaCorta(c);
+      return { idCita, folio: f, paciente, hora: h };
+    }),
+    enConsulta: consulta ? citaCompleta(consulta, momentos(consulta)) : null,
+    dispositivo: estadoDelDispositivo(dispositivo, ahora),
+  };
+}
+
+async function llamarSiguiente(idUsuario, ahora = new Date()) {
+  const { dia, mysql } = hora.enMexico(ahora);
+  return enTransaccion(async (conn) => {
+    const enCurso = await repo.citasEnCursoParaActualizar(conn);
+    if (enConsultaDe(enCurso)) throw new AppError('Hay un paciente en consulta', 409);
+    const siguiente = enEspera(enCurso, dia)[0];
+    if (!siguiente) throw new AppError('No hay pacientes en sala', 409);
+
+    await repo.cambiarEtapa(conn, siguiente.id_cita, 'en_consulta');
+    await repo.insertarRegistroConsultorio(conn, {
+      idConsultorio: await repo.idConsultorio(conn, CONSULTORIO), idCita: siguiente.id_cita, idUsuario, tipo: 'entrada', fechaHora: mysql,
+    });
+    const idDispositivo = await repo.dispositivoActivo(conn);
+    if (idDispositivo) {
+      await repo.crearComando(conn, {
+        idDispositivo, tipo: TIPOS_COMANDO.PUERTA_2, idCita: siguiente.id_cita,
+        creadoEn: mysql, venceEn: hora.enMexico(hora.sumarSegundos(ahora, COMANDO_VENCE_S)).mysql,
+      });
+    }
+    const actualizada = { ...siguiente, etapa_iot: 'en_consulta', entrada_consultorio: mysql.replace(' ', 'T') };
+    return { cita: citaCompleta(actualizada, momentos(actualizada)) };
+  });
+}
+
+/** Registra la salida del consultorio; `citas.estado` no cambia: la cita se completa con el expediente (CA16). */
+async function finalizar(idUsuario, ahora = new Date()) {
+  const { mysql } = hora.enMexico(ahora);
+  return enTransaccion(async (conn) => {
+    const consulta = enConsultaDe(await repo.citasEnCursoParaActualizar(conn));
+    if (!consulta) throw new AppError('No hay ningún paciente en consulta', 409);
+
+    await repo.cambiarEtapa(conn, consulta.id_cita, 'atendida');
+    await repo.insertarRegistroConsultorio(conn, {
+      idConsultorio: await repo.idConsultorio(conn, CONSULTORIO), idCita: consulta.id_cita, idUsuario, tipo: 'salida', fechaHora: mysql,
+    });
+    const actualizada = { ...consulta, etapa_iot: 'atendida' };
+    return { cita: citaCompleta(actualizada, momentos(actualizada, [{ tipo: 'consultorio_salida', en: mysql.replace(' ', 'T') }])) };
+  });
+}
+
 module.exports = {
   folio, nombreCorto, citaCorta, etapaDe, citaCompleta, enTransaccion, obtenerQr, validarQr, citasHoy, recorrido,
+  sala, llamarSiguiente, finalizar,
 };
