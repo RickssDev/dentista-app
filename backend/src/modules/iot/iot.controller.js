@@ -41,6 +41,17 @@ exports.finalizar = catchAsync(async (req, res) => {
   ok(res, 'Consulta finalizada', await servicio.finalizar(req.user.id));
 });
 
+exports.cambiarModo = catchAsync(async (req, res) => {
+  const { modo } = v.cuerpoModo(req.body);
+  ok(res, 'Modo de la sala actualizado', await servicio.cambiarModo(modo, req.user.id));
+});
+
+exports.cambiarDispositivo = catchAsync(async (req, res) => {
+  const codigo = v.codigoDispositivo(req.params.codigo);
+  const { encendido } = v.cuerpoDispositivo(req.body);
+  ok(res, 'Dispositivo actualizado', await servicio.cambiarDispositivo(codigo, encendido, req.user.id));
+});
+
 // ---- Administrador ----
 exports.registros = catchAsync(async (req, res) => {
   ok(res, 'Registros', await servicio.registros(v.consultaRegistros(req.params.tipo, req.query)));

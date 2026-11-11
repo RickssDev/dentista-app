@@ -2,7 +2,7 @@
 // campos permitidos ya convertidos, o lanza AppError 400. Un `qr` de texto con otro formato no es
 // 400: el servicio lo registra como `formato_invalido` (A28, A35).
 const AppError = require('../../utils/AppError');
-const { ETAPAS, EVENTOS_POR_LOTE, TIPOS_REGISTRO } = require('./iot.constants');
+const { ETAPAS, EVENTOS_POR_LOTE, MODOS, TIPOS_REGISTRO } = require('./iot.constants');
 
 const MAX_ID = 2147483647; // INT de MySQL
 
@@ -84,6 +84,26 @@ function cuerpoEventos(cuerpo) {
   return eventos.map(evento);
 }
 
+// ---- Control manual de la sala (spec 020) ----
+
+function cuerpoModo(cuerpo) {
+  const { modo } = soloLlaves(cuerpo, ['modo']);
+  if (!MODOS.includes(modo)) invalido('Modo no válido');
+  return { modo };
+}
+
+/** Código de luz (asiento A1–A6) o ventilador (V1–V6); cualquier otro (puertas incluidas) no existe. */
+function codigoDispositivo(texto) {
+  if (typeof texto !== 'string' || !/^[AV][1-6]$/.test(texto)) throw new AppError('Dispositivo no encontrado', 404);
+  return texto;
+}
+
+function cuerpoDispositivo(cuerpo) {
+  const { encendido } = soloLlaves(cuerpo, ['encendido']);
+  if (typeof encendido !== 'boolean') invalido('El estado debe ser encendido: true o false');
+  return { encendido };
+}
+
 function cuerpoVacio(cuerpo) {
   soloLlaves(cuerpo ?? {}, []);
   return {};
@@ -97,4 +117,7 @@ module.exports = {
   consultaRegistros,
   cuerpoEventos,
   cuerpoVacio,
+  cuerpoModo,
+  codigoDispositivo,
+  cuerpoDispositivo,
 };

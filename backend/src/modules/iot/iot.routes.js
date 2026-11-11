@@ -1,5 +1,6 @@
 // Rutas del módulo maqueta IoT (/api/v1/iot). Cada ruta lleva su autenticación: JWT + rol para
-// personas y X-Device-Key para la maqueta. No hay rutas de edición ni borrado de registros (CA24).
+// personas y X-Device-Key para la maqueta. No hay rutas de edición ni borrado de registros (CA24);
+// los únicos PUT son los del control manual de la sala (spec 020).
 const express = require('express');
 const controller = require('./iot.controller');
 const requestId = require('../../middlewares/requestId');
@@ -23,6 +24,9 @@ router.get('/citas/:idCita/recorrido', ...personal, controller.recorrido);
 router.get('/sala', ...personal, controller.sala);
 router.post('/consultorio/llamar-siguiente', ...personal, controller.llamarSiguiente);
 router.post('/consultorio/finalizar', ...personal, controller.finalizar);
+// Control manual de la sala (spec 020): luces y ventiladores, nunca puertas
+router.put('/sala/modo', ...personal, controller.cambiarModo);
+router.put('/sala/dispositivos/:codigo', ...personal, controller.cambiarDispositivo);
 
 // Administrador
 router.get('/registros/:tipo', verifyToken, authorizeRoles('Administrador'), controller.registros);

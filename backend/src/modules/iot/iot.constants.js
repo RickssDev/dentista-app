@@ -19,7 +19,11 @@ const MOTIVOS = Object.freeze([
 ]);
 const ETAPAS = Object.freeze(['programada', 'en_sala', 'en_consulta', 'atendida', 'cancelada']);
 const TIPOS_REGISTRO = Object.freeze(['entradas', 'asientos', 'ventiladores', 'consultorio']);
-const TIPOS_COMANDO = Object.freeze({ PUERTA_1: 'ABRIR_PUERTA_1', PUERTA_2: 'ABRIR_PUERTA_2' });
+const TIPOS_COMANDO = Object.freeze({
+  PUERTA_1: 'ABRIR_PUERTA_1', PUERTA_2: 'ABRIR_PUERTA_2', MODO: 'MODO', DISPOSITIVO: 'DISPOSITIVO',
+});
+// Modo de la sala (spec 020): en automático luz y ventilador siguen al asiento
+const MODOS = Object.freeze(['automatico', 'manual']);
 
 module.exports = {
   QR_VENTANA_MIN,
@@ -37,4 +41,5 @@ module.exports = {
   ETAPAS,
   TIPOS_REGISTRO,
   TIPOS_COMANDO,
+  MODOS,
 };
