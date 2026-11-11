@@ -96,6 +96,33 @@ async function crearComando(conn, { idDispositivo, tipo, idCita, creadoEn, vence
   );
 }
 
+// ---- Citas de hoy y recorrido ----
+
+/** Citas de un día en orden de hora (y de id para empatar). */
+async function citasDelDia(dia) {
+  const [filas] = await pool.query(`SELECT ${COLUMNAS_CITA} ${DESDE_CITA} WHERE c.fecha_agendada = ? ORDER BY c.hora, c.id_cita`, [dia]);
+  return filas;
+}
+
+async function citaPorId(idCita) {
+  const [filas] = await pool.query(`SELECT ${COLUMNAS_CITA} ${DESDE_CITA} WHERE c.id_cita = ? LIMIT 1`, [idCita]);
+  return filas[0] ?? null;
+}
+
+/** Escaneos y movimientos del consultorio de una cita, en orden (instantes como texto). */
+async function eventosDeCita(idCita) {
+  const [filas] = await pool.query(
+    `SELECT 'escaneo' AS tipo, resultado, motivo, DATE_FORMAT(fecha_hora, '%Y-%m-%dT%H:%i:%s') AS en, id_registro_entrada AS orden
+       FROM registro_entrada WHERE id_cita = ?
+     UNION ALL
+     SELECT CONCAT('consultorio_', tipo) AS tipo, NULL, NULL, DATE_FORMAT(fecha_hora, '%Y-%m-%dT%H:%i:%s'), id_registro_consultorio
+       FROM registro_consultorio WHERE id_cita = ?
+     ORDER BY en, orden`,
+    [idCita, idCita],
+  );
+  return filas;
+}
+
 module.exports = {
   conexion,
   buscarDispositivoPorHash,
@@ -109,4 +136,7 @@ module.exports = {
   insertarRegistroEntrada,
   dispositivoActivo,
   crearComando,
+  citasDelDia,
+  citaPorId,
+  eventosDeCita,
 };

@@ -104,4 +104,45 @@ async function validarQr(texto, idUsuario, ahora = new Date()) {
   });
 }
 
-module.exports = { folio, nombreCorto, citaCorta, enTransaccion, obtenerQr, validarQr };
+// ---- Citas de hoy y recorrido (CA18, CA25, CA26) ----
+
+/** Etapa calculada: `cancelada` manda; si no, la etapa de la maqueta o `programada`. */
+const etapaDe = (c) => (c.estado === 'cancelada' ? 'cancelada' : c.etapa_iot ?? 'programada');
+
+async function citasHoy(etapa = null, ahora = new Date()) {
+  const filas = await repo.citasDelDia(hora.enMexico(ahora).dia);
+  return filas
+    .map((c) => {
+      const { idCita, folio: f, paciente, hora: h } = citaCorta(c);
+      return { idCita, folio: f, paciente, hora: h, etapa: etapaDe(c) };
+    })
+    .filter((c) => !etapa || c.etapa === etapa);
+}
+
+/** Objeto `cita` completo del contrato, con los momentos tomados de sus eventos. */
+function citaCompleta(c, eventos) {
+  const primero = (tipo, aprobado) => eventos.find((e) => e.tipo === tipo && (!aprobado || e.resultado === 'aprobado'));
+  return {
+    ...citaCorta(c),
+    etapa: etapaDe(c),
+    entradaSala: hora.aInstante(primero('escaneo', true)?.en),
+    entradaConsultorio: hora.aInstante(primero('consultorio_entrada')?.en),
+    salidaConsultorio: hora.aInstante(primero('consultorio_salida')?.en),
+  };
+}
+
+async function recorrido(idCita) {
+  const cita = await repo.citaPorId(idCita);
+  if (!cita) throw new AppError('Cita no encontrada', 404);
+  const eventos = await repo.eventosDeCita(idCita);
+  return {
+    cita: citaCompleta(cita, eventos),
+    eventos: eventos.map((e) => (e.tipo === 'escaneo'
+      ? { tipo: e.tipo, resultado: e.resultado, motivo: e.motivo ?? null, en: hora.aInstante(e.en) }
+      : { tipo: e.tipo, en: hora.aInstante(e.en) })),
+  };
+}
+
+module.exports = {
+  folio, nombreCorto, citaCorta, etapaDe, citaCompleta, enTransaccion, obtenerQr, validarQr, citasHoy, recorrido,
+};
