@@ -210,8 +210,9 @@ Tareas hechas y obsoletas por el cambio a Ionic; el código queda en el historia
   - nota: ejecutado en el contenedor del backend: dispositivo 1 "Simulador local" (hash de 64 caracteres). La clave no se mostró en pantalla: el comando la escribió directo en `maqueta-iot/simulador/.env` (ignorado por git). Prueba con la API local: `config`, `latido` y `eventos` → 200 con `X-Request-Id`; sin clave → 401; `/sala` sin sesión → 401
 
 ### Fase 3 · Simulador del ESP32
-- [ ] T048 Escribir el simulador sin dependencias — `maqueta-iot/simulador/simulador.mjs`, `maqueta-iot/simulador/.env.example` — hecho cuando: contra la API local lee la config, ejecuta y confirma `ABRIR_PUERTA_1/2` con `PUERTA_ABIERTA_MS`, `sentar A1`/`levantar A1` producen eventos de asiento y ventilador y envía latidos — cubre: CA4, CA10 — depende: T044, T047
+- [x] T048 Escribir el simulador sin dependencias — `maqueta-iot/simulador/simulador.mjs`, `maqueta-iot/simulador/.env.example` — hecho cuando: contra la API local lee la config, ejecuta y confirma `ABRIR_PUERTA_1/2` con `PUERTA_ABIERTA_MS`, `sentar A1`/`levantar A1` producen eventos de asiento y ventilador y envía latidos — cubre: CA4, CA10 — depende: T044, T047
   - nota: A34 — el simulador envía los eventos al instante y reintenta los pendientes
+  - nota: A34 — cada evento se envía al momento; si falla queda en cola y se reintenta en cada consulta de órdenes. Probado contra la API local: lee la config, abre la puerta 1 con una orden, la confirma y la cierra a los `PUERTA_ABIERTA_MS`; `sentar A1`/`levantar A1` registran A1 y V1 (secuencia 5) y el latido llega. Nunca escribe la clave
 - [ ] T049 Añadir el override de Docker para el simulador — `backend/docker-compose.iot.yml` — hecho cuando: `docker compose -f docker-compose.yml -f docker-compose.iot.yml up -d` levanta el simulador y `GET /iot/sala` muestra `enLinea: true` — depende: T048
 
 ### Fase 4 · Conexión app ↔ API y QR en la web
