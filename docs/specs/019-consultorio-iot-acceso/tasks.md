@@ -203,8 +203,9 @@ Tareas hechas y obsoletas por el cambio a Ionic; el código queda en el historia
 - [x] T057 Quitar `qr_token` y `etapa_iot` de la respuesta de citas por periodo — `backend/src/modules/citas/citas.repository.js`, `backend/tests/citas/citas-periodo.test.js` — hecho cuando: `getCitasPorPeriodo` lista columnas explícitas y el test comprueba que la respuesta de `/citas/filtro/:tipo` tiene exactamente las llaves de hoy, sin `qr_token` — depende: T031
   - nota: añadida por /analyze A11 (2026-11-10)
   - nota: 3 pruebas (diaria, semanal, mensual) fallaban con `SELECT *` (salían `qr_token` y `etapa_iot`) y pasan con columnas explícitas; la base simulada devuelve solo las columnas pedidas, como MySQL. SQL comprobado en el MySQL de Docker
-- [ ] T059 Probar que el expediente completa una cita atendida en la maqueta — `backend/tests/historial/finalizar-cita.test.js` — hecho cuando: con el repositorio de historial simulado, `finalizar-cita` sobre una cita `pendiente` con `etapa_iot='atendida'` deja `estado='completada'` — cubre: CA16 — depende: T031
+- [x] T059 Probar que el expediente completa una cita atendida en la maqueta — `backend/tests/historial/finalizar-cita.test.js` — hecho cuando: con el repositorio de historial simulado, `finalizar-cita` sobre una cita `pendiente` con `etapa_iot='atendida'` deja `estado='completada'` — cubre: CA16 — depende: T031
   - nota: añadida por /analyze A16 (2026-11-10)
+  - nota: pasa desde el principio (describe el comportamiento actual); comprobado rompiendo `historial.service` para que rechace citas con `etapa_iot` → falla; restaurado sin cambios en el código
 - [ ] T047 Escribir el script que registra un dispositivo — `backend/scripts/crear-dispositivo.js` — hecho cuando: en local imprime la clave una sola vez y guarda solo su SHA-256; ejecutado dentro del contenedor del backend — depende: T032
 
 ### Fase 3 · Simulador del ESP32
