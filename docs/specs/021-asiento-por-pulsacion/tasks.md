@@ -27,6 +27,7 @@ Ver [plan.md](plan.md): la prueba va antes del cambio; no hay dependencias, dato
 - [x] T004 Guardar y leer la ocupación de los asientos — `maqueta-iot/firmware/src/memoria.cpp`, `maqueta-iot/firmware/include/memoria.h` — hecho cuando: `pio run` compila — cubre: CA7 — depende: T001
   - nota: `pio run` compila. La ocupación va en un byte (un bit por asiento) en `Preferences`; se escribe solo cuando cambia un asiento
 - [ ] T005 Usar la pulsación y restaurar la ocupación en el loop — `maqueta-iot/firmware/src/main.cpp` — hecho cuando: `pio run` y `pio test -e native` pasan · verificación manual: en la placa, 2 s ocupa y suelto sigue ocupado, 2 s libera, una pulsación corta no cambia, en Sala de la app se ve, sin API sigue funcionando y tras reiniciar con EN el asiento conserva su estado — cubre: CA1, CA2, CA3, CA4, CA5, CA6, CA7 — depende: T003, T004
+  - nota: 2026-11-12 — código listo: `pio run` y `pio test -e native` (41) pasan, sin `delay()` en el loop; subido a la placa por COM7. Pendiente la verificación manual del usuario (incluida A1: conservar el estado tras reiniciar con EN)
 
 ## Integración y documentación
 - [ ] T090 Actualizar `docs/architecture.md` si cambió la estructura

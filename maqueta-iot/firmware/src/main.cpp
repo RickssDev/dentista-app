@@ -2,6 +2,7 @@
 // asientos, aplica la regla de luces y ventiladores (automática o manual), cierra las puertas a
 // tiempo y atiende la red cuando le toca. Sin delay() en el loop (T066).
 // Por el monitor serie (115200), para probar en mesa: 1 / 2 abren P1 / P2 · c cierra · e estado.
+// Asientos (spec 021): mantener el botón 2 s alterna libre/ocupado.
 #include <Arduino.h>
 #include "config.h"
 #include "hardware.h"
@@ -16,7 +17,8 @@ static logica::ConfigSala config;
 static logica::ControlSala control;
 static logica::ColaEventos cola;
 static logica::OrdenesEjecutadas ejecutadas;
-static logica::Antirrebote antirrebote[NUM_ASIENTOS];
+// Spec 021: mantener el botón PULSACION_ASIENTO_MS alterna libre/ocupado; al soltar, se queda
+static logica::PulsacionAsiento pulsacion[NUM_ASIENTOS];
 static logica::Puerta puerta[NUM_PUERTAS];
 static logica::AgendaRed agenda;  // una petición de red por vuelta (fix 2026-11-11)
 static bool ocupado[logica::MAX_ASIENTOS] = {};
@@ -49,8 +51,9 @@ static void cerrarPuertasVencidas(uint32_t ahora) {
 static void leerAsientos(uint32_t ahora) {
   for (uint8_t i = 0; i < NUM_ASIENTOS; i++) {
     if (!config.habilitado[i]) continue;
-    if (antirrebote[i].actualizar(hw::asientoPresionado(i), ahora)) {
-      ocupado[i] = antirrebote[i].estado();
+    if (pulsacion[i].actualizar(hw::asientoPresionado(i), ahora)) {
+      ocupado[i] = pulsacion[i].estado();
+      memoria::guardarOcupados(ocupado);  // CA7: se conserva tras un reinicio
       cola.agregar(TipoEvento::Asiento, CODIGO_ASIENTO[i], ocupado[i], ahora);
       Serial.printf("[asiento] %s %s\n", CODIGO_ASIENTO[i], ocupado[i] ? "ocupado" : "libre");
     }
@@ -184,7 +187,12 @@ void setup() {
   hw::iniciarVentiladores();
   hw::iniciarPuertas();
   config = memoria::configInicial();  // sin red: la guardada o la de config.h
-  for (uint8_t i = 0; i < NUM_ASIENTOS; i++) antirrebote[i] = logica::Antirrebote(ANTIRREBOTE_MS);
+  memoria::leerOcupados(ocupado);  // spec 021 CA7: cada asiento vuelve con el estado que tenía
+  for (uint8_t i = 0; i < NUM_ASIENTOS; i++) {
+    if (!config.habilitado[i]) ocupado[i] = false;
+    pulsacion[i] = logica::PulsacionAsiento(PULSACION_ASIENTO_MS, SUELTA_MINIMA_MS);
+    pulsacion[i].fijar(ocupado[i]);
+  }
   cola.iniciar(memoria::secuenciaGuardada(), 0);
   agenda.tiempos(consultaComandosMs, latidoMs);
   red::iniciar();
