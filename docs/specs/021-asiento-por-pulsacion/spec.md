@@ -20,20 +20,20 @@ es práctico. Afecta al personal que opera la maqueta.
   paciente se levantó.
 
 ## Criterios de aceptación
-- [ ] CA1 · Dado un asiento libre, cuando se mantiene presionado su botón 2 s, entonces queda ocupado:
+- [x] CA1 · Dado un asiento libre, cuando se mantiene presionado su botón 2 s, entonces queda ocupado:
   en menos de 1 s desde los 2 s se encienden su luz y, si lo tiene, su ventilador. Al soltar el botón
   sigue ocupado. Reemplaza 019 CA8 en cómo se ocupa un asiento.
-- [ ] CA2 · Dado un asiento ocupado, cuando se mantiene presionado su botón 2 s, entonces queda libre:
+- [x] CA2 · Dado un asiento ocupado, cuando se mantiene presionado su botón 2 s, entonces queda libre:
   en menos de 1 s se apagan su luz y su ventilador.
-- [ ] CA3 · Dada una pulsación de menos de 2 s, cuando se suelta, entonces el asiento no cambia ni se
+- [x] CA3 · Dada una pulsación de menos de 2 s, cuando se suelta, entonces el asiento no cambia ni se
   registra nada. Reemplaza 019 CA9 (antes, menos de 500 ms).
-- [ ] CA4 · Dado un botón que se sigue presionando más de 2 s, cuando pasa el tiempo, entonces el asiento
+- [x] CA4 · Dado un botón que se sigue presionando más de 2 s, cuando pasa el tiempo, entonces el asiento
   cambia una sola vez. Para volver a cambiarlo hay que soltar y presionar otros 2 s.
-- [ ] CA5 · Dado un asiento que cambia de estado, cuando ocurre, entonces se registra y se ve en la sala
+- [x] CA5 · Dado un asiento que cambia de estado, cuando ocurre, entonces se registra y se ve en la sala
   de la app igual que en la 019 (CA10, CA11), y todo funciona aunque la maqueta no tenga conexión.
-- [ ] CA6 · Dada la sala en modo manual (spec 020), cuando se ocupa o libera un asiento con su botón,
+- [x] CA6 · Dada la sala en modo manual (spec 020), cuando se ocupa o libera un asiento con su botón,
   entonces se registra la ocupación, pero su luz y su ventilador no cambian solos (020 CA8).
-- [ ] CA7 · Dado que la maqueta se reinicia, cuando vuelve a arrancar, entonces cada asiento conserva el
+- [x] CA7 · Dado que la maqueta se reinicia, cuando vuelve a arrancar, entonces cada asiento conserva el
   estado (ocupado o libre) que tenía antes del reinicio.
 
 ## Fuera de alcance
