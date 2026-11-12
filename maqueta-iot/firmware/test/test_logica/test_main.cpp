@@ -381,6 +381,76 @@ void test_fix_eventos_pendientes_se_reintentan_con_la_consulta() {
   TEST_ASSERT_TRUE(a.siguiente(2001, true, false, true) == TareaRed::Eventos);
 }
 
+// ---- Asiento por pulsación (spec 021: CA1–CA4) ----
+/** Mantiene `presionado` desde `desde` hasta `hasta` (incluido), leyendo cada 10 ms; cuenta los cambios. */
+static int mantener(PulsacionAsiento& p, bool presionado, uint32_t desde, uint32_t hasta) {
+  int cambios = 0;
+  for (uint32_t t = desde; t <= hasta; t += 10) cambios += p.actualizar(presionado, t) ? 1 : 0;
+  return cambios;
+}
+
+void test_021_dos_segundos_alterna_y_se_mantiene_al_soltar() {
+  PulsacionAsiento p(2000, 100);
+  TEST_ASSERT_EQUAL_INT(0, mantener(p, true, 0, 1990));
+  TEST_ASSERT_FALSE(p.estado());
+  TEST_ASSERT_TRUE(p.actualizar(true, 2000));  // en la lectura de los 2 s, con el botón aún presionado
+  TEST_ASSERT_TRUE(p.estado());
+  TEST_ASSERT_EQUAL_INT(0, mantener(p, false, 2010, 6000));
+  TEST_ASSERT_TRUE(p.estado());  // suelto: sigue ocupado
+}
+
+void test_021_otra_pulsacion_de_dos_segundos_libera() {
+  PulsacionAsiento p(2000, 100);
+  mantener(p, true, 0, 2000);
+  mantener(p, false, 2010, 3000);
+  TEST_ASSERT_EQUAL_INT(1, mantener(p, true, 3010, 5010));
+  TEST_ASSERT_FALSE(p.estado());
+}
+
+void test_021_una_pulsacion_corta_no_cambia() {
+  PulsacionAsiento p(2000, 100);
+  TEST_ASSERT_EQUAL_INT(0, mantener(p, true, 0, 1500));
+  TEST_ASSERT_EQUAL_INT(0, mantener(p, false, 1510, 6000));
+  TEST_ASSERT_FALSE(p.estado());
+}
+
+void test_021_mantenerla_mas_tiempo_cambia_una_sola_vez() {
+  PulsacionAsiento p(2000, 100);
+  TEST_ASSERT_EQUAL_INT(1, mantener(p, true, 0, 10000));
+  TEST_ASSERT_TRUE(p.estado());
+}
+
+void test_021_una_suelta_breve_no_corta_la_pulsacion() {
+  PulsacionAsiento p(2000, 100);
+  mantener(p, true, 0, 1000);
+  mantener(p, false, 1010, 1050);  // 50 ms de rebote
+  TEST_ASSERT_EQUAL_INT(1, mantener(p, true, 1060, 2000));
+}
+
+void test_021_una_suelta_real_reinicia_la_cuenta() {
+  PulsacionAsiento p(2000, 100);
+  mantener(p, true, 0, 1500);
+  mantener(p, false, 1510, 1800);  // 300 ms suelto: se acabó esa pulsación
+  TEST_ASSERT_EQUAL_INT(0, mantener(p, true, 1810, 3800));
+  TEST_ASSERT_TRUE(p.actualizar(true, 3810));  // 2 s desde la nueva pulsación
+}
+
+void test_021_parte_del_estado_guardado() {
+  PulsacionAsiento p(2000, 100);
+  p.fijar(true);
+  TEST_ASSERT_TRUE(p.estado());
+  TEST_ASSERT_EQUAL_INT(1, mantener(p, true, 0, 2000));
+  TEST_ASSERT_FALSE(p.estado());
+}
+
+void test_021_funciona_al_desbordar_millis() {
+  PulsacionAsiento p(2000, 100);
+  TEST_ASSERT_EQUAL_INT(0, mantener(p, true, 0xFFFFF830u, 0xFFFFFFF0u));
+  int cambios = 0;
+  for (uint32_t t = 0; t <= 0x00000700u; t += 10) cambios += p.actualizar(true, t) ? 1 : 0;
+  TEST_ASSERT_EQUAL_INT(1, cambios);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_un_toque_corto_no_cuenta);
@@ -416,5 +486,13 @@ int main(int, char**) {
   RUN_TEST(test_fix_la_espera_crece_hasta_30_s_y_un_exito_la_reinicia);
   RUN_TEST(test_fix_ordenes_y_latido_con_su_frecuencia_y_eventos_sin_saturar);
   RUN_TEST(test_fix_eventos_pendientes_se_reintentan_con_la_consulta);
+  RUN_TEST(test_021_dos_segundos_alterna_y_se_mantiene_al_soltar);
+  RUN_TEST(test_021_otra_pulsacion_de_dos_segundos_libera);
+  RUN_TEST(test_021_una_pulsacion_corta_no_cambia);
+  RUN_TEST(test_021_mantenerla_mas_tiempo_cambia_una_sola_vez);
+  RUN_TEST(test_021_una_suelta_breve_no_corta_la_pulsacion);
+  RUN_TEST(test_021_una_suelta_real_reinicia_la_cuenta);
+  RUN_TEST(test_021_parte_del_estado_guardado);
+  RUN_TEST(test_021_funciona_al_desbordar_millis);
   return UNITY_END();
 }

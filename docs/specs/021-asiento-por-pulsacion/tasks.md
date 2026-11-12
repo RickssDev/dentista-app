@@ -18,7 +18,8 @@ Ver [plan.md](plan.md): la prueba va antes del cambio; no hay dependencias, dato
   - nota: la constante es del firmware: la API no la manda en `config`, así que no cambia el contrato de los endpoints
 
 ## Tests (antes de implementar)
-- [ ] T002 Probar la pulsación de asiento en la lógica — `maqueta-iot/firmware/test/test_logica/test_main.cpp`, `maqueta-iot/firmware/lib/logica/logica.h` — hecho cuando: `pio test -e native` falla por la razón esperada — cubre: CA1, CA2, CA3, CA4
+- [x] T002 Probar la pulsación de asiento en la lógica — `maqueta-iot/firmware/test/test_logica/test_main.cpp`, `maqueta-iot/firmware/lib/logica/logica.h` — hecho cuando: `pio test -e native` falla por la razón esperada — cubre: CA1, CA2, CA3, CA4
+  - nota: 8 casos nuevos; con la firma vacía fallan 7 (el de la pulsación corta pasa porque no espera cambios; se comprueba rompiendo el código en T003)
 
 ## Implementación
 - [ ] T003 Implementar `PulsacionAsiento` — `maqueta-iot/firmware/lib/logica/logica.cpp` — hecho cuando: T002 pasa — cubre: CA1, CA2, CA3, CA4 — depende: T002

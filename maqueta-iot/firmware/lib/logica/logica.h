@@ -191,4 +191,31 @@ class AgendaRed {
   uint32_t espera_ = ESPERA_INICIAL_MS;
 };
 
+// ---- Asiento por pulsación (spec 021) ----
+
+/**
+ * Mantener el botón `pulsacionMs` alterna el asiento entre libre y ocupado, una sola vez por
+ * pulsación; al soltarlo, el estado se queda (CA1–CA4). Una suelta de menos de `sueltaMs` es rebote
+ * del contacto y no corta la pulsación.
+ */
+class PulsacionAsiento {
+ public:
+  explicit PulsacionAsiento(uint32_t pulsacionMs = 2000, uint32_t sueltaMs = 100);
+  /** Estado de partida (p. ej. el guardado en flash antes de un reinicio, CA7). */
+  void fijar(bool ocupado);
+  /** Devuelve true en la lectura en que el asiento cambia de estado. */
+  bool actualizar(bool presionado, uint32_t ahora);
+  bool estado() const { return ocupado_; }
+
+ private:
+  uint32_t pulsacionMs_;
+  uint32_t sueltaMs_;
+  bool ocupado_ = false;
+  bool enPulsacion_ = false;
+  bool disparado_ = false;
+  bool soltando_ = false;
+  uint32_t desde_ = 0;
+  uint32_t soltadoDesde_ = 0;
+};
+
 }  // namespace logica

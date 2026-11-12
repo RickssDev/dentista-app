@@ -202,4 +202,9 @@ void AgendaRed::resultado(bool exito, uint32_t ahora) {
   pausaDesde_ = ahora;
 }
 
+// ---- Sin implementar (spec 021, T003) ----
+PulsacionAsiento::PulsacionAsiento(uint32_t pulsacionMs, uint32_t sueltaMs) : pulsacionMs_(pulsacionMs), sueltaMs_(sueltaMs) {}
+void PulsacionAsiento::fijar(bool) {}
+bool PulsacionAsiento::actualizar(bool, uint32_t) { return false; }
+
 }  // namespace logica
