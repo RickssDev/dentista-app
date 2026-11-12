@@ -29,5 +29,6 @@ En una spec inferida, `[x]` significa "un test existente cubre este criterio" y 
 | [018](018-base-tests-autenticacion/spec.md) | Base de tests, integración continua y autenticación | Calidad | released | — |
 | [019](019-consultorio-iot-acceso/spec.md) | Maqueta del consultorio: acceso con QR, sala y turno | Maqueta IoT | approved | — |
 | [020](020-control-manual-sala/spec.md) | Maqueta: control manual de la sala | Maqueta IoT | approved | — |
+| [021](021-asiento-por-pulsacion/spec.md) | Maqueta: asiento por pulsación | Maqueta IoT | approved | — |
 
 Las pantallas de cada feature están en el inventario de vistas de [docs/design/system.md](../design/system.md).
