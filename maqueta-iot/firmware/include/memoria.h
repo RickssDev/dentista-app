@@ -12,6 +12,10 @@ logica::ConfigSala configPorDefecto();
 logica::ConfigSala configInicial();
 void guardarConfig(const logica::ConfigSala& config);
 
+/** Spec 021: ocupación de los asientos, para conservarla tras un reinicio (CA7). */
+void leerOcupados(bool destino[logica::MAX_ASIENTOS]);
+void guardarOcupados(const bool ocupados[logica::MAX_ASIENTOS]);
+
 uint32_t secuenciaGuardada();
 void guardarSecuencia(uint32_t secuencia);
 

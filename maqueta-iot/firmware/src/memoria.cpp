@@ -10,6 +10,7 @@ static const char* ESPACIO = "maqueta";
 static const char* CLAVE_CONFIG = "config";
 static const char* CLAVE_VERSION = "version";
 static const char* CLAVE_SECUENCIA = "secuencia";
+static const char* CLAVE_OCUPADOS = "ocupados";  // un bit por asiento
 static const uint8_t VERSION_CONFIG = 1;  // si cambia ConfigSala, se sube y la guardada se ignora
 
 logica::ConfigSala configPorDefecto() {
@@ -41,6 +42,25 @@ void guardarConfig(const logica::ConfigSala& config) {
   if (!p.begin(ESPACIO, false)) return;
   p.putBytes(CLAVE_CONFIG, &config, sizeof(config));
   p.putUChar(CLAVE_VERSION, VERSION_CONFIG);
+  p.end();
+}
+
+void leerOcupados(bool destino[logica::MAX_ASIENTOS]) {
+  Preferences p;
+  uint8_t bits = 0;
+  if (p.begin(ESPACIO, true)) {
+    bits = p.getUChar(CLAVE_OCUPADOS, 0);
+    p.end();
+  }
+  for (uint8_t i = 0; i < logica::MAX_ASIENTOS; i++) destino[i] = (bits >> i) & 1;
+}
+
+void guardarOcupados(const bool ocupados[logica::MAX_ASIENTOS]) {
+  uint8_t bits = 0;
+  for (uint8_t i = 0; i < logica::MAX_ASIENTOS; i++) bits |= static_cast<uint8_t>(ocupados[i] ? 1 : 0) << i;
+  Preferences p;
+  if (!p.begin(ESPACIO, false)) return;
+  p.putUChar(CLAVE_OCUPADOS, bits);  // solo cuando cambia un asiento: pocas escrituras
   p.end();
 }
 
