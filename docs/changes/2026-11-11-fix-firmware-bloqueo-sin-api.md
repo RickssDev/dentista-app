@@ -1,6 +1,6 @@
 ---
 lane: fix
-status: open
+status: done
 base: aaf2690
 relates: [019]
 covers: [CA8]
@@ -50,7 +50,7 @@ cambios de contrato, datos ni seguridad.
   explica el síntoma de unos 12 s. No hay otro sitio con el mismo patrón: el único lugar que llama a la red es `atenderRed()`.
 - Peor caso que queda: con la PC apagada o inalcanzable, una sola petición puede tardar hasta 1 s en conectar,
   una vez por pausa (de 2 a 30 s); con la PC encendida y la API detenida, la conexión se rechaza al instante.
-- Verificación en la placa: pendiente (subir el firmware y probar el botón con Docker detenido).
+- Verificación en la placa OK 2026-11-12 (usuario): con la API detenida (`docker stop backend-backend-1`), el botón de A1 enciende su LED en menos de un segundo ("si ya responde en segundos el led"); al volver la API, el ESP32 se reconecta solo.
 
 ## Decisiones
 | Fecha | Tipo | Pregunta / conflicto | Decisión | Fuente |
