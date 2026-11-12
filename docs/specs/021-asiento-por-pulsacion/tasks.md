@@ -22,7 +22,8 @@ Ver [plan.md](plan.md): la prueba va antes del cambio; no hay dependencias, dato
   - nota: 8 casos nuevos; con la firma vacía fallan 7 (el de la pulsación corta pasa porque no espera cambios; se comprueba rompiendo el código en T003)
 
 ## Implementación
-- [ ] T003 Implementar `PulsacionAsiento` — `maqueta-iot/firmware/lib/logica/logica.cpp` — hecho cuando: T002 pasa — cubre: CA1, CA2, CA3, CA4 — depende: T002
+- [x] T003 Implementar `PulsacionAsiento` — `maqueta-iot/firmware/lib/logica/logica.cpp` — hecho cuando: T002 pasa — cubre: CA1, CA2, CA3, CA4 — depende: T002
+  - nota: 41 pruebas nativas en verde; comprobado rompiéndolo (alternar sin esperar los 2 s → fallan 5, entre ellas la de la pulsación corta, que pasaba con la firma vacía) y restaurado
 - [ ] T004 Guardar y leer la ocupación de los asientos — `maqueta-iot/firmware/src/memoria.cpp`, `maqueta-iot/firmware/include/memoria.h` — hecho cuando: `pio run` compila — cubre: CA7 — depende: T001
 - [ ] T005 Usar la pulsación y restaurar la ocupación en el loop — `maqueta-iot/firmware/src/main.cpp` — hecho cuando: `pio run` y `pio test -e native` pasan · verificación manual: en la placa, 2 s ocupa y suelto sigue ocupado, 2 s libera, una pulsación corta no cambia, en Sala de la app se ve, sin API sigue funcionando y tras reiniciar con EN el asiento conserva su estado — cubre: CA1, CA2, CA3, CA4, CA5, CA6, CA7 — depende: T003, T004
 

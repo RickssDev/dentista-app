@@ -202,9 +202,36 @@ void AgendaRed::resultado(bool exito, uint32_t ahora) {
   pausaDesde_ = ahora;
 }
 
-// ---- Sin implementar (spec 021, T003) ----
+// ---- Asiento por pulsación (spec 021) ----
+
 PulsacionAsiento::PulsacionAsiento(uint32_t pulsacionMs, uint32_t sueltaMs) : pulsacionMs_(pulsacionMs), sueltaMs_(sueltaMs) {}
-void PulsacionAsiento::fijar(bool) {}
-bool PulsacionAsiento::actualizar(bool, uint32_t) { return false; }
+
+void PulsacionAsiento::fijar(bool ocupado) { ocupado_ = ocupado; }
+
+bool PulsacionAsiento::actualizar(bool presionado, uint32_t ahora) {
+  if (presionado) {
+    soltando_ = false;
+    if (!enPulsacion_) {  // empieza una pulsación
+      enPulsacion_ = true;
+      disparado_ = false;
+      desde_ = ahora;
+    }
+    if (!disparado_ && ahora - desde_ >= pulsacionMs_) {  // cumplió el tiempo: alterna una sola vez
+      ocupado_ = !ocupado_;
+      disparado_ = true;
+      return true;
+    }
+    return false;
+  }
+  if (!enPulsacion_) return false;
+  if (!soltando_) {  // empieza a soltarse: aún puede ser rebote
+    soltando_ = true;
+    soltadoDesde_ = ahora;
+  } else if (ahora - soltadoDesde_ >= sueltaMs_) {  // suelto de verdad: termina la pulsación
+    enPulsacion_ = false;
+    soltando_ = false;
+  }
+  return false;
+}
 
 }  // namespace logica
