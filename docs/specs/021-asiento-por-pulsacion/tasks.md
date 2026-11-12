@@ -14,7 +14,8 @@ Formato:
 Ver [plan.md](plan.md): la prueba va antes del cambio; no hay dependencias, datos ni rutas nuevas.
 
 ## Preparación
-- [ ] T001 Añadir las constantes de la pulsación — `maqueta-iot/firmware/include/config.h`, `maqueta-iot/docs/API_IOT.md` — hecho cuando: `PULSACION_ASIENTO_MS` y `SUELTA_MINIMA_MS` existen en `config.h` y la tabla §1 del contrato lista `PULSACION_ASIENTO_MS`
+- [x] T001 Añadir las constantes de la pulsación — `maqueta-iot/firmware/include/config.h`, `maqueta-iot/docs/API_IOT.md` — hecho cuando: `PULSACION_ASIENTO_MS` y `SUELTA_MINIMA_MS` existen en `config.h` y la tabla §1 del contrato lista `PULSACION_ASIENTO_MS`
+  - nota: la constante es del firmware: la API no la manda en `config`, así que no cambia el contrato de los endpoints
 
 ## Tests (antes de implementar)
 - [ ] T002 Probar la pulsación de asiento en la lógica — `maqueta-iot/firmware/test/test_logica/test_main.cpp`, `maqueta-iot/firmware/lib/logica/logica.h` — hecho cuando: `pio test -e native` falla por la razón esperada — cubre: CA1, CA2, CA3, CA4

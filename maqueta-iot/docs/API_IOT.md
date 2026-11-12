@@ -24,6 +24,7 @@ firmware y simulador las reciben de `GET /dispositivo/config`; la app en `app/sr
 | `LATIDO_MS` | 30000 | ms | firmware, simulador | CA12 |
 | `SIN_SENAL_S` | 90 | s sin latido → sin conexión | backend | CA12 |
 | `ANTIRREBOTE_MS` | 500 | ms | firmware | CA8, CA9 |
+| `PULSACION_ASIENTO_MS` | 2000 | ms que se mantiene el botón para alternar ocupado/libre | firmware (`config.h`) | spec 021 CA1–CA4 |
 | `REFRESCO_APP_MS` | 3000 | ms | app | CA11 |
 | `ENVIO_EVENTOS` | inmediato al cambiar; reintento de pendientes en cada consulta de comandos | — | firmware, simulador | CA11 |
 | `CAPACIDAD_POR_DEFECTO` | asientos habilitados | — | backend | CA6 |

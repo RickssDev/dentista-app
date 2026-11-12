@@ -35,6 +35,10 @@ constexpr uint32_t PUERTA_ABIERTA_MS = 5000;
 constexpr uint32_t CONSULTA_COMANDOS_MS = 2000;
 constexpr uint32_t LATIDO_MS = 30000;
 constexpr uint32_t ANTIRREBOTE_MS = 500;
+// Spec 021: el botón de un asiento alterna ocupado/libre tras mantenerlo presionado este tiempo
+constexpr uint32_t PULSACION_ASIENTO_MS = 2000;
+// Una suelta más corta que esto es rebote del contacto: no corta la pulsación
+constexpr uint32_t SUELTA_MINIMA_MS = 100;
 constexpr uint32_t TIMEOUT_HTTP_MS = 3000;      // respuesta: ninguna llamada espera más que esto
 constexpr uint32_t TIMEOUT_CONEXION_MS = 1000;  // conectar con la PC en la red local (si no está, no tarda más)
 
