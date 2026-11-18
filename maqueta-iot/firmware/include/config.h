@@ -19,6 +19,9 @@ constexpr uint8_t PIN_LED[NUM_ASIENTOS] = {16, 17, 18, 19, 21, 22};
 constexpr uint8_t NUM_VENTILADORES = 2;
 constexpr const char* CODIGO_VENTILADOR[NUM_VENTILADORES] = {"V1", "V3"};
 constexpr uint8_t PIN_VENTILADOR[NUM_VENTILADORES] = {4, 14};  // GPIO14 da un pulso al arrancar: normal
+// Nivel que enciende el ventilador: true con transistor (TIP110) o relevador que activa en alto; false con
+// los módulos de relevador que activan en bajo ("low level trigger")
+constexpr bool VENTILADOR_ACTIVO_EN_ALTO = true;
 // Asiento al que pertenece cada ventilador por defecto (sin config de la API): V1→A1, V3→A3
 constexpr int8_t ASIENTO_DE_VENTILADOR[NUM_VENTILADORES] = {0, 2};
 

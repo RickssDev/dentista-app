@@ -12,6 +12,8 @@ constexpr uint8_t PIN_LED[NUM_ASIENTOS] = {14, 15, 16, 17, 18, 19};      // A0�
 constexpr uint8_t NUM_VENTILADORES = 2;
 constexpr const char* CODIGO_VENTILADOR[NUM_VENTILADORES] = {"V1", "V3"};
 constexpr uint8_t PIN_VENTILADOR[NUM_VENTILADORES] = {5, 6};             // a la base del TIP110 (1 kΩ o 220–330 Ω)
+// true: transistor o relevador que activa en alto · false: módulo de relevador que activa en bajo
+constexpr bool VENTILADOR_ACTIVO_EN_ALTO = true;
 constexpr int8_t ASIENTO_DE_VENTILADOR[NUM_VENTILADORES] = {0, 2};       // V1→A1, V3→A3
 
 constexpr uint8_t NUM_PUERTAS = 2;

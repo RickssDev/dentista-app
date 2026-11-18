@@ -39,7 +39,7 @@ static void aplicarSalidas() {
   for (uint8_t v = 0; v < NUM_VENTILADORES; v++) {
     if (deseadas.ventilador[v] == aplicadas.ventilador[v]) continue;
     aplicadas.ventilador[v] = deseadas.ventilador[v];
-    digitalWrite(PIN_VENTILADOR[v], deseadas.ventilador[v] ? HIGH : LOW);
+    digitalWrite(PIN_VENTILADOR[v], deseadas.ventilador[v] == VENTILADOR_ACTIVO_EN_ALTO ? HIGH : LOW);
     imprimir(F("[ventilador] "), CODIGO_VENTILADOR[v], deseadas.ventilador[v] ? F("encendido") : F("apagado"));
   }
 }
@@ -75,7 +75,7 @@ void setup() {
   for (uint8_t v = 0; v < NUM_VENTILADORES; v++) {
     config.ventiladorDeAsiento[ASIENTO_DE_VENTILADOR[v]] = static_cast<int8_t>(v);
     pinMode(PIN_VENTILADOR[v], OUTPUT);
-    digitalWrite(PIN_VENTILADOR[v], LOW);  // ventiladores apagados al arrancar (valor seguro)
+    digitalWrite(PIN_VENTILADOR[v], VENTILADOR_ACTIVO_EN_ALTO ? LOW : HIGH);  // apagados al arrancar (valor seguro)
   }
   for (uint8_t i = 0; i < NUM_PUERTAS; i++) {
     servo[i].attach(PIN_SERVO[i]);
