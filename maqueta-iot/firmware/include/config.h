@@ -7,8 +7,10 @@
 // ---- Asientos A1–A6: botón a GND, presionado = LOW = ocupado ----
 constexpr uint8_t NUM_ASIENTOS = 6;
 constexpr const char* CODIGO_ASIENTO[NUM_ASIENTOS] = {"A1", "A2", "A3", "A4", "A5", "A6"};
-constexpr uint8_t PIN_ASIENTO[NUM_ASIENTOS] = {32, 33, 25, 26, 27, 34};  // A6 en 34: 10 kΩ externa a 3V3
-constexpr bool PULLUP_INTERNO[NUM_ASIENTOS] = {true, true, true, true, true, false};
+// A6 en el GPIO 5 (pull-up interno, sin resistencia externa): no presionar A6 al encender, porque el
+// GPIO 5 interviene en el arranque (ficha 2026-11-18-chore-asiento-a6-gpio5)
+constexpr uint8_t PIN_ASIENTO[NUM_ASIENTOS] = {32, 33, 25, 26, 27, 5};
+constexpr bool PULLUP_INTERNO[NUM_ASIENTOS] = {true, true, true, true, true, true};
 
 // ---- LED de cada asiento (GPIO → 220 Ω → ánodo; cátodo a GND) ----
 constexpr uint8_t PIN_LED[NUM_ASIENTOS] = {16, 17, 18, 19, 21, 22};
