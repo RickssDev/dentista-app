@@ -49,6 +49,7 @@ Fuente tipográfica: Plus Jakarta Sans (OFL-1.1) como recurso de la app, no como
 | Librería | Versión | Fecha | Licencia | Registro | Uso |
 |---|---|---|---|---|---|
 | bblanchon/ArduinoJson | 7.4.3 | 2026-03-02 | MIT | registry.platformio.org | JSON |
+| arduino-libraries/Servo | 1.3.0 | 2025-11-06 | LGPL-2.1 | registry.platformio.org | servos en el banco de pruebas del Arduino UNO (`env:uno`, ficha 2026-11-17); no entra en el firmware del ESP32 |
 | madhephaestus/ESP32Servo | 3.2.1 | 2026-05-31 | LGPL-2.1 o posterior (cabecera de `src/ESP32Servo.h`; confirmada al instalar, 2026-11-11) | registry.platformio.org | servos SG90 |
 
 Si la licencia de ESP32Servo no resulta compatible, se controla el servo con el PWM del ESP32
