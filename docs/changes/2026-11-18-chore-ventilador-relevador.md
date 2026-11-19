@@ -32,6 +32,10 @@ la constante pasa a ser un arreglo por ventilador: `{false, true}` (V1 en el HON
 `pio run -e esp32dev` y `pio run -e uno` compilan; con el UNO, al arrancar ninguno queda activado y `v`/`w`
 los activan.
 
+2026-11-18 (prueba en el ESP32): con 3.3 V en alto el HONG WEI (alimentado a 5 V y sin jumper H/L) no se
+apaga. Se intercala un NPN PN2222A (D4 → 1–10 kΩ → base, emisor a GND, colector a IN), que invierte la señal:
+en el ESP32, V1 pasa a `true` (`{true, true}`); el UNO, sin transistor, sigue con `{false, true}`.
+
 ## Decisiones
 | Fecha | Tipo | Pregunta / conflicto | Decisión | Fuente |
 |---|---|---|---|---|

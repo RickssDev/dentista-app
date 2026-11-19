@@ -20,8 +20,9 @@ constexpr uint8_t NUM_VENTILADORES = 2;
 constexpr const char* CODIGO_VENTILADOR[NUM_VENTILADORES] = {"V1", "V3"};
 constexpr uint8_t PIN_VENTILADOR[NUM_VENTILADORES] = {4, 14};  // GPIO14 da un pulso al arrancar: normal
 // Nivel que enciende cada ventilador: true con transistor (TIP110) o relevador que activa en alto; false con
-// los módulos de relevador que activan en bajo ("low level trigger"). V1: relevador HONG WEI (bajo), V3: HW-482 (alto)
-constexpr bool VENTILADOR_ACTIVO_EN_ALTO[NUM_VENTILADORES] = {false, true};
+// los módulos de relevador que activan en bajo ("low level trigger"). V1: HONG WEI (activa en bajo, pero con 3.3 V
+// no se apaga) detrás de un NPN PN2222A que invierte la señal → alto; V3: HW-482 (alto)
+constexpr bool VENTILADOR_ACTIVO_EN_ALTO[NUM_VENTILADORES] = {true, true};
 // Asiento al que pertenece cada ventilador por defecto (sin config de la API): V1→A1, V3→A3
 constexpr int8_t ASIENTO_DE_VENTILADOR[NUM_VENTILADORES] = {0, 2};
 
