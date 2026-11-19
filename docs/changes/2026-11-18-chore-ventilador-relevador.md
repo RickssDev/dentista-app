@@ -27,6 +27,11 @@ No escala: sin cambio de comportamiento con el valor por defecto; sin contrato, 
 `pio run -e esp32dev` y `pio run -e uno` compilan. La prueba con el módulo de relevador la hace el usuario en
 el UNO; si su módulo activa en bajo, se cambia la constante a `false`.
 
+2026-11-18 (prueba en el UNO): el módulo HONG WEI (JQC3F-05VDC-C) activa en bajo y el HW-482 en alto, así que
+la constante pasa a ser un arreglo por ventilador: `{false, true}` (V1 en el HONG WEI, V3 en el HW-482).
+`pio run -e esp32dev` y `pio run -e uno` compilan; con el UNO, al arrancar ninguno queda activado y `v`/`w`
+los activan.
+
 ## Decisiones
 | Fecha | Tipo | Pregunta / conflicto | Decisión | Fuente |
 |---|---|---|---|---|

@@ -7,17 +7,17 @@
 
 namespace hw {
 
-static uint8_t nivel(bool encendido) { return encendido == VENTILADOR_ACTIVO_EN_ALTO ? HIGH : LOW; }
+static uint8_t nivel(uint8_t v, bool encendido) { return encendido == VENTILADOR_ACTIVO_EN_ALTO[v] ? HIGH : LOW; }
 
 void iniciarVentiladores() {
   for (uint8_t i = 0; i < NUM_VENTILADORES; i++) {
     pinMode(PIN_VENTILADOR[i], OUTPUT);
-    digitalWrite(PIN_VENTILADOR[i], nivel(false));  // arranca apagado (valor seguro)
+    digitalWrite(PIN_VENTILADOR[i], nivel(i, false));  // arranca apagado (valor seguro)
   }
 }
 
 void ponerVentilador(uint8_t ventilador, bool encendido) {
-  if (ventilador < NUM_VENTILADORES) digitalWrite(PIN_VENTILADOR[ventilador], nivel(encendido));
+  if (ventilador < NUM_VENTILADORES) digitalWrite(PIN_VENTILADOR[ventilador], nivel(ventilador, encendido));
 }
 
 }  // namespace hw
