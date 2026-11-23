@@ -36,6 +36,11 @@ los activan.
 apaga. Se intercala un NPN PN2222A (D4 → 1–10 kΩ → base, emisor a GND, colector a IN), que invierte la señal:
 en el ESP32, V1 pasa a `true` (`{true, true}`); el UNO, sin transistor, sigue con `{false, true}`.
 
+2026-11-23 (maqueta montada): el botón de A1 encendía el motor de A3, porque en la maqueta el motor de A1 quedó en
+el relevador del GPIO 14 (HW-482) y el de A3 en el del GPIO 4 (HONG WEI + PN2222A). A petición del usuario se
+corrige en el firmware y no en los cables: `PIN_VENTILADOR` pasa a `{14, 4}` (V1 → GPIO 14, V3 → GPIO 4); el nivel
+sigue `{true, true}`. `pio run -e esp32dev` compila y se subió a la placa; `pio test -e native`: 41/41.
+
 ## Decisiones
 | Fecha | Tipo | Pregunta / conflicto | Decisión | Fuente |
 |---|---|---|---|---|

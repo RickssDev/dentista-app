@@ -18,10 +18,11 @@ constexpr uint8_t PIN_LED[NUM_ASIENTOS] = {16, 17, 18, 19, 21, 22};
 // ---- Ventiladores instalados (GPIO → 1 kΩ → base del transistor) ----
 constexpr uint8_t NUM_VENTILADORES = 2;
 constexpr const char* CODIGO_VENTILADOR[NUM_VENTILADORES] = {"V1", "V3"};
-constexpr uint8_t PIN_VENTILADOR[NUM_VENTILADORES] = {4, 14};  // GPIO14 da un pulso al arrancar: normal
+// En la maqueta, el motor de A1 quedó en el relevador del GPIO 14 y el de A3 en el del GPIO 4
+constexpr uint8_t PIN_VENTILADOR[NUM_VENTILADORES] = {14, 4};  // GPIO14 da un pulso al arrancar: normal
 // Nivel que enciende cada ventilador: true con transistor (TIP110) o relevador que activa en alto; false con
-// los módulos de relevador que activan en bajo ("low level trigger"). V1: HONG WEI (activa en bajo, pero con 3.3 V
-// no se apaga) detrás de un NPN PN2222A que invierte la señal → alto; V3: HW-482 (alto)
+// los módulos de relevador que activan en bajo ("low level trigger"). V1 (GPIO 14): HW-482 (alto); V3 (GPIO 4):
+// HONG WEI (activa en bajo, pero con 3.3 V no se apaga) detrás de un NPN PN2222A que invierte la señal → alto
 constexpr bool VENTILADOR_ACTIVO_EN_ALTO[NUM_VENTILADORES] = {true, true};
 // Asiento al que pertenece cada ventilador por defecto (sin config de la API): V1→A1, V3→A3
 constexpr int8_t ASIENTO_DE_VENTILADOR[NUM_VENTILADORES] = {0, 2};
